@@ -45,6 +45,11 @@ object ProfitTrackerEvents {
             return
         }
 
+        if (message.string.startsWith("You dug out a Griffin Burrow!") || message.string.startsWith("You finished the Griffin burrow chain!")) {
+            increment("BURROWS")
+            return
+        }
+
         ChatUtils.parseRareDrop(message.string)?.let { result ->
             val skyblockId = SkyblockItems.idFromName(result.item) ?: return@let
             if (skyblockId in rareDropItems) increment(skyblockId)
@@ -55,9 +60,8 @@ object ProfitTrackerEvents {
             if (result.isTreasure && skyblockId in treasureItems) increment(skyblockId)
         }
 
-        if (message.string.startsWith("You dug out a Griffin Burrow!") || message.string.startsWith("You finished the Griffin burrow chain!")) {
-            increment("BURROWS")
-        }
+        if (ChatUtils.parseMythFish(message.string)) increment("MYTH_THE_FISH")
+        if (ChatUtils.parseMythDye(message.string)) increment("MYTHOLOGICAL_DYE")
     }
 
     private fun increment(skyblockId: String, amount: Long = 1L) {

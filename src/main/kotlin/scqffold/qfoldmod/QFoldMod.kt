@@ -3,7 +3,9 @@ package scqffold.qfoldmod
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
+import scqffold.qfoldmod.api.AuctionApi
 import scqffold.qfoldmod.api.BazaarApi
+import scqffold.qfoldmod.api.ItemCategories.auctionItems
 import scqffold.qfoldmod.api.ItemCategories.bazaarItems
 import scqffold.qfoldmod.commands.QFoldCommands
 import scqffold.qfoldmod.events.ChatListener
@@ -29,9 +31,11 @@ object QFoldMod : ClientModInitializer {
 
 		QFoldCommands.register()
 
+		AuctionApi.fetchLowestBins(auctionItems) { prices ->
+			ProfitData.updatePrices(prices)
+		}
 		BazaarApi.fetchPrices(bazaarItems.toList()) { prices ->
 			ProfitData.updatePrices(prices)
-			logger.info("Bazaar prices updated: $prices")
 		}
 	}
 }

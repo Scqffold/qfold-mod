@@ -10,12 +10,10 @@ data class SackDropResult(val itemName: String, val amount: Int)
 
 object ChatUtils {
 
-    // RARE DROP! Minos Relic (+346 ✯ Magic Find)
     private val rareDrop = Regex("""^RARE DROP! (.+?)(?:\s+\(\+(\d+) ✯ Magic Find\))?$""")
-
-    // Oi! You dug out a Stranded Nymph!
-    // RARE DROP! You dug out a Griffin Feather!
     private val dugOut = Regex("""^(.+?)! You dug out a (.+?)!$""")
+    private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
+    private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
 
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
@@ -35,6 +33,9 @@ object ChatUtils {
         val isTreasure = prefix == "RARE DROP"
         return DugOutResult(mob, isTreasure)
     }
+
+    fun parseMythFish(message: String): Boolean = mythFish.matches(message)
+    fun parseMythDye(message: String): Boolean = mythDye.matches(message)
 
     fun sendMessage(message: String) {
         mc.player?.displayClientMessage(
