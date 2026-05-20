@@ -9,7 +9,10 @@ object ItemCategories {
         "DAEDALUS_STICK",
         "BRAIDED_GRIFFIN_FEATHER",
         "GRIFFIN_FEATHER",
-        "MYTHOS_FRAGMENT"
+        "MYTHOS_FRAGMENT",
+        "ENCHANTED_GOLD",
+        "ANCIENT_CLAW",
+        "ENCHANTED_ANCIENT_CLAW"
     )
 
     val auctionItems = setOf(
@@ -22,6 +25,12 @@ object ItemCategories {
         "WASHED_UP_SOUVENIR",
         "MYTH_THE_FISH",
         "MYTHOLOGICAL_DYE"
+    )
+
+    val sackNameToIdMap = mapOf(
+        "Enchanted Gold Ingot" to "ENCHANTED_GOLD",
+        "Ancient Claw" to "ANCIENT_CLAW",
+        "Enchanted Ancient Claw" to "ENCHANTED_ANCIENT_CLAW"
     )
 
     fun isBazaar(skyblockId: String) = skyblockId in bazaarItems

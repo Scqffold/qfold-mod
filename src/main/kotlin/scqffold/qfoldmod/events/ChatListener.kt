@@ -13,7 +13,6 @@ object ChatListener {
     }
 
     private fun onChatMessage(message: Component) {
-        val text = message.string
-        ProfitTrackerEvents.onChatMessage(text)
+        ProfitTrackerEvents.onChatMessage(message)
     }
 }

@@ -1,7 +1,14 @@
 package scqffold.qfoldmod.utils
 
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.HoverEvent
+import scqffold.qfoldmod.QFoldMod.logger
 import scqffold.qfoldmod.QFoldMod.mc
+import java.util.Optional
+
+private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
+
+data class SackDropResult(val itemName: String, val amount: Int)
 
 object ChatUtils {
 
@@ -17,7 +24,8 @@ object ChatUtils {
 
     fun parseRareDrop(message: String): RareDropResult? {
         val match = rareDrop.matchEntire(message) ?: return null
-        val item = match.groupValues[1]
+        val rawItem = match.groupValues[1]
+        val item = if (rawItem == "Enchanted Book (Chimera I)") "Chimera" else rawItem
         val mf = match.groupValues[2].toIntOrNull() ?: -1
         return RareDropResult(item, mf)
     }
@@ -35,5 +43,29 @@ object ChatUtils {
             Component.literal("§8[§6QFoldMod§8] §r$message"),
             false
         )
+    }
+
+    fun parseSackMessageDirect(message: Component): List<SackDropResult> {
+        val discoveredDrops = mutableListOf<SackDropResult>()
+        val plainText = message.string
+
+        if (plainText.startsWith("[Sacks]")) {
+            message.siblings.forEach { part ->
+                if (part.string.contains(" item")) {
+                    val hover = part.style.hoverEvent
+                    if (hover != null) {
+                        if (hover is HoverEvent.ShowText) {
+                            val plainTooltipText = hover.value().string
+                            sackItemRegex.findAll(plainTooltipText).forEach { match ->
+                                val amount = match.groupValues[1].replace(",", "").toIntOrNull() ?: 0
+                                val item = match.groupValues[2].trim()
+                                discoveredDrops.add(SackDropResult(item, amount))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return discoveredDrops
     }
 }

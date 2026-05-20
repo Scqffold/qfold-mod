@@ -82,7 +82,10 @@ object ConfigManager {
         "WASHED_UP_SOUVENIR"            to 0.0,
         "MYTH_THE_FISH"                 to 0.0,
         "MYTHOLOGICAL_DYE"              to 0.0,
-        "CROWN_MULTIPLIER"              to 2.7
+        "ENCHANTED_GOLD"                to 0.0,
+        "ANCIENT_CLAW"                  to 0.0,
+        "ENCHANTED_ANCIENT_CLAW"        to 0.0,
+        "CROWN_COINS"              to 2.7
     )
 
     private val defaultProfitCounts = mapOf(
@@ -102,6 +105,9 @@ object ConfigManager {
         "WASHED_UP_SOUVENIR"            to 0L,
         "MYTH_THE_FISH"                 to 0L,
         "MYTHOLOGICAL_DYE"              to 0L,
+        "ENCHANTED_GOLD"                to 0L,
+        "ANCIENT_CLAW"                  to 0L,
+        "ENCHANTED_ANCIENT_CLAW"        to 0L,
         "BURROWS"                       to 0L,
         "CROWN_COINS"                   to 0L
     )

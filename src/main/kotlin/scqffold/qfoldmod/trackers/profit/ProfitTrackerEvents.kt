@@ -1,5 +1,8 @@
 package scqffold.qfoldmod.trackers.profit
 
+import net.minecraft.network.chat.Component
+import scqffold.qfoldmod.QFoldMod.logger
+import scqffold.qfoldmod.api.ItemCategories.sackNameToIdMap
 import scqffold.qfoldmod.api.SkyblockItems
 import scqffold.qfoldmod.tracker.TrackerState
 import scqffold.qfoldmod.utils.ChatUtils
@@ -27,17 +30,34 @@ object ProfitTrackerEvents {
         "MYTH_THE_FISH"
     )
 
-    fun onChatMessage(message: String) {
+    fun onChatMessage(message: Component) {
+        if (message.string.contains("[QFoldMod]")) return
         if (!TrackerState.isRunning) return
 
-        ChatUtils.parseRareDrop(message)?.let { result ->
+        val sackDrops = ChatUtils.parseSackMessageDirect(message)
+
+        if (sackDrops.isNotEmpty()) {
+            sackDrops.forEach { drop ->
+                if (sackNameToIdMap.containsKey(drop.itemName)) {
+                    val skyblockId = sackNameToIdMap[drop.itemName]
+                    if (skyblockId != null) increment(skyblockId, drop.amount.toLong())
+                }
+            }
+            return
+        }
+
+        ChatUtils.parseRareDrop(message.string)?.let { result ->
             val skyblockId = SkyblockItems.idFromName(result.item) ?: return@let
             if (skyblockId in rareDropItems) increment(skyblockId)
         }
 
-        ChatUtils.parseDugOut(message)?.let { result ->
+        ChatUtils.parseDugOut(message.string)?.let { result ->
             val skyblockId = SkyblockItems.idFromName(result.mob) ?: return@let
             if (result.isTreasure && skyblockId in treasureItems) increment(skyblockId)
+        }
+
+        if (message.string.startsWith("You dug out a Griffin Burrow!") || message.string.startsWith("You finished the Griffin burrow chain!")) {
+            increment("BURROWS")
         }
     }
 

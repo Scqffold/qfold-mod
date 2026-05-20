@@ -46,17 +46,19 @@ object ProfitTracker {
                 ),
                 ProfitTrackerLine("Myth the Fish",           "MYTH_THE_FISH",                  labelColor = "§c"),
                 ProfitTrackerLine("Mythological Dye",        "MYTHOLOGICAL_DYE",               labelColor = "§2"),
+                ProfitTrackerLine("Enchanted Gold",          "ENCHANTED_GOLD",                 labelColor = "§a"),
+                ProfitTrackerLine("Ancient Claw",            "ANCIENT_CLAW",                   labelColor = "§9"),
+                ProfitTrackerLine("Enchanted Ancient Claw",  "ENCHANTED_ANCIENT_CLAW",         labelColor = "§5"),
                 TrackerLine(
                     label = "",
                     labelColor = "§r",
                     valueColor = "§r",
                     getValue = {
-                        val crownValue = 0.0
-                        val multiplier = ProfitData.getPrice("CROWN_MULTIPLIER")
+                        val crownValue = ProfitData.getCrownCoins().toDouble()
+                        val multiplier = ProfitData.getPrice("CROWN_COINS")
                         val totalValue = crownValue * multiplier
                         val elapsedHours = TrackerState.getElapsedMs() / 3_600_000.0
                         val crownPerHour = if (elapsedHours > 0) crownValue / elapsedHours else 0.0
-
                         val totalStr = "§6${NumberFormatUtils.formatCoins(totalValue)}"
                         val crownStr = "§6${NumberFormatUtils.formatCoins(crownValue)}"
                         val rateStr = "§b${NumberFormatUtils.formatCoins(crownPerHour)}"

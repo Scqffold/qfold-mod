@@ -4,6 +4,7 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomData
+import scqffold.qfoldmod.QFoldMod.logger
 import kotlin.jvm.optionals.getOrNull
 
 object ItemUtils {
@@ -27,4 +28,19 @@ object ItemUtils {
             val uuid = customData.getString("uuid").getOrNull()
             return uuid?.takeIf { it.isNotBlank() }
         }
+
+    inline fun <reified T> ItemStack.skyblockData(tag: String): T? {
+        if (this.isEmpty) return null
+        val customData = this.customData
+        if (!customData.contains(tag)) return null
+        return when (T::class) {
+            String::class -> customData.getString(tag).getOrNull()?.takeIf { it.isNotBlank() } as T?
+            Long::class -> customData.getLong(tag).getOrNull() as T?
+            Int::class -> customData.getInt(tag).getOrNull() as T?
+            Float::class -> customData.getFloat(tag).getOrNull() as T?
+            Double::class -> customData.getDouble(tag).getOrNull() as T?
+            Boolean::class -> customData.getBoolean(tag).getOrNull() as T?
+            else -> null
+        }
+    }
 }

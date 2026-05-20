@@ -20,6 +20,7 @@ object ProfitData {
 
     fun getCount(skyblockId: String): Long = counts[skyblockId] ?: 0L
     fun getPrice(skyblockId: String): Double = prices[skyblockId] ?: 0.0
+    fun getCrownCoins(): Long = counts["CROWN_COINS"] ?: 0L
     fun getLineValue(skyblockId: String): Double = getCount(skyblockId) * getPrice(skyblockId)
 
     fun updateCount(skyblockId: String, count: Long) {
@@ -28,14 +29,21 @@ object ProfitData {
         ConfigManager.saveProfitCounts(counts)
     }
 
-    private fun recalculateTotal() {
-        totalProfit = counts.keys.sumOf { getLineValue(it) }
-    }
-
     fun updatePrices(newPrices: Map<String, Double>) {
         prices.putAll(newPrices)
         ConfigManager.savePrices(prices)
         recalculateTotal()
+    }
+
+    fun updateCrownCoins(coins: Long) {
+        val current = counts["CROWN_COINS"] ?: 0L
+        counts["CROWN_COINS"] = current + coins
+        recalculateTotal()
+        ConfigManager.saveProfitCounts(counts)
+    }
+
+    private fun recalculateTotal() {
+        totalProfit = counts.keys.sumOf { getLineValue(it) }
     }
 
     fun getBurrows(): Long = counts["BURROWS"] ?: 0L
