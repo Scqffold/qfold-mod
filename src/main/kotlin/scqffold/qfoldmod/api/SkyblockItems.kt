@@ -1,0 +1,28 @@
+package scqffold.qfoldmod.api
+
+object SkyblockItems {
+
+    val idToName = mapOf(
+        "ENCHANTMENT_ULTIMATE_CHIMERA_1" to "Chimera",
+        "SHIMMERING_WOOL"               to "Shimmering Wool",
+        "MANTI_CORE"                    to "Manti-core",
+        "MINOS_RELIC"                   to "Minos Relic",
+        "FATEFUL_STINGER"               to "Fateful Stinger",
+        "BRAIN_FOOD"                    to "Brain Food",
+        "DAEDALUS_STICK"                to "Daedalus Stick",
+        "BRAIDED_GRIFFIN_FEATHER"       to "Braided Griffin Feather",
+        "GRIFFIN_FEATHER"               to "Griffin Feather",
+        "MYTHOS_FRAGMENT"               to "Mythos Fragment",
+        "DWARF_TURTLE_SHELMET"          to "Dwarf Turtle Shelmet",
+        "ANTIQUE_REMEDIES"              to "Antique Remedies",
+        "CROCHET_TIGER_PLUSHIE"         to "Crochet Tiger Plushie",
+        "WASHED_UP_SOUVENIR"            to "Washed-Up Souvenir",
+        "MYTH_THE_FISH"                 to "Myth the Fish",
+        "MYTHOLOGICAL_DYE"              to "Mythological Dye"
+    )
+
+    val nameToId = idToName.entries.associate { (k, v) -> v to k }
+
+    fun nameFromId(id: String): String? = idToName[id]
+    fun idFromName(name: String): String? = nameToId[name]
+}

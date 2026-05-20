@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "qfold-mod",
+	"version": "${version}",
+	"name": "qfold mod",
+	"description": "A mod for Hypixel SkyBlock.",
+	"authors": [
+		"Scqffold"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/qfold-mod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"client": [
+			{
+				"adapter": "kotlin",
+				"value": "scqffold.qfoldmod.QFoldMod"
+			}
+		]
+	},
+	"mixins": [
+		"qfold-mod.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*",
+		"fabric-language-kotlin": "*"
+	}
+}
