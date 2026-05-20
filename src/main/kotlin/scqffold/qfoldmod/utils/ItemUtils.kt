@@ -4,7 +4,6 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomData
-import scqffold.qfoldmod.QFoldMod.logger
 import kotlin.jvm.optionals.getOrNull
 
 object ItemUtils {

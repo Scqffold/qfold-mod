@@ -2,9 +2,7 @@ package scqffold.qfoldmod.utils
 
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
-import scqffold.qfoldmod.QFoldMod.logger
 import scqffold.qfoldmod.QFoldMod.mc
-import java.util.Optional
 
 private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
 

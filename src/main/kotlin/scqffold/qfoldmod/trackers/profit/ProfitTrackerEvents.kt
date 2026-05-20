@@ -1,7 +1,6 @@
 package scqffold.qfoldmod.trackers.profit
 
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.QFoldMod.logger
 import scqffold.qfoldmod.api.ItemCategories.sackNameToIdMap
 import scqffold.qfoldmod.api.SkyblockItems
 import scqffold.qfoldmod.tracker.TrackerState
