@@ -1,0 +1,15 @@
+package scqffold.qfoldmod.trackers.mob
+
+import scqffold.qfoldmod.hud.TrackerLine
+
+class MobTrackerLine(
+    label: String,
+    val mobName: String
+) : TrackerLine(label, "§2", "§2", { "" }) {
+
+    override fun format(): String {
+        val count = MobData.getCount(mobName)
+        val chance = MobData.getMobChance(mobName)
+        return "§2$label§7: §b$count §7($chance)"
+    }
+}

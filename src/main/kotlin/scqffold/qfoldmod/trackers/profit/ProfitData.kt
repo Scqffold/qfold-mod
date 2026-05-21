@@ -1,32 +1,33 @@
 package scqffold.qfoldmod.trackers.profit
 
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.tracker.TrackerState
 
 object ProfitData {
 
-    private val counts = mutableMapOf<String, Long>()
+    private val counts get() = TrackerState.getSession().profit.toMutableMap()
     private val prices = mutableMapOf<String, Double>()
 
     var totalProfit: Double = 0.0
         private set
 
     fun load() {
-        counts.clear()
         prices.clear()
-        counts.putAll(ConfigManager.loadProfitCounts())
         prices.putAll(ConfigManager.loadPrices())
         recalculateTotal()
     }
 
     fun getCount(skyblockId: String): Long = counts[skyblockId] ?: 0L
     fun getPrice(skyblockId: String): Double = prices[skyblockId] ?: 0.0
-    fun getCrownCoins(): Long = counts["CROWN_COINS"] ?: 0L
+    fun getCrownCoins(): Long = getCount("CROWN_COINS")
+    fun getBurrows(): Long = TrackerState.getSession().burrows
     fun getLineValue(skyblockId: String): Double = getCount(skyblockId) * getPrice(skyblockId)
 
     fun updateCount(skyblockId: String, count: Long) {
-        counts[skyblockId] = count
+        val updated = counts.apply { this[skyblockId] = count }
+        TrackerState.updateSession(TrackerState.getSession().copy(profit = updated))
+        TrackerState.save()
         recalculateTotal()
-        ConfigManager.saveProfitCounts(counts)
     }
 
     fun updatePrices(newPrices: Map<String, Double>) {
@@ -35,16 +36,25 @@ object ProfitData {
         recalculateTotal()
     }
 
-    fun updateCrownCoins(coins: Long) {
-        val current = counts["CROWN_COINS"] ?: 0L
-        counts["CROWN_COINS"] = current + coins
+    fun updateCrownCoins(delta: Long) {
+        val current = getCount("CROWN_COINS")
+        updateCount("CROWN_COINS", current + delta)
+    }
+
+    fun incrementBurrows() {
+        val session = TrackerState.getSession()
+        TrackerState.updateSession(session.copy(burrows = session.burrows + 1))
+        TrackerState.save()
+    }
+
+    fun reset() {
+        val zeroed = ConfigManager.defaultProfitCounts.toMutableMap()
+        TrackerState.updateSession(TrackerState.getSession().copy(profit = zeroed))
+        TrackerState.save()
         recalculateTotal()
-        ConfigManager.saveProfitCounts(counts)
     }
 
     private fun recalculateTotal() {
         totalProfit = counts.keys.sumOf { getLineValue(it) }
     }
-
-    fun getBurrows(): Long = counts["BURROWS"] ?: 0L
 }

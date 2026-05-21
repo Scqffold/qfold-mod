@@ -12,6 +12,7 @@ import scqffold.qfoldmod.events.ChatListener
 import scqffold.qfoldmod.events.HelmetListener
 
 import scqffold.qfoldmod.features.TrackerFeature
+import scqffold.qfoldmod.tracker.TrackerState
 import scqffold.qfoldmod.trackers.profit.CrownTracker
 import scqffold.qfoldmod.trackers.profit.ProfitData
 
@@ -21,6 +22,7 @@ object QFoldMod : ClientModInitializer {
 
 	override fun onInitializeClient() {
 		logger.info("QFoldMod initialized for 1.21.11!")
+		TrackerState.init()
 		TrackerFeature.init()
 		TrackerFeature.register()
 

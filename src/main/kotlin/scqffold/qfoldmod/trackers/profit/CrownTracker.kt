@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.trackers.profit
 
 import net.minecraft.world.item.ItemStack
+import scqffold.qfoldmod.tracker.TrackerState
 import scqffold.qfoldmod.utils.ChatUtils.sendMessage
 import scqffold.qfoldmod.utils.ItemUtils.skyblockData
 import scqffold.qfoldmod.utils.ItemUtils.skyblockId
@@ -14,11 +15,22 @@ object CrownTracker {
     private var lastTrackedCoins: Long = -1L
 
     fun init() {
+        reset()
+    }
+
+    fun reset() {
         trackedUuid = null
         lastTrackedCoins = -1L
     }
 
     fun onHelmetChanged(newHelmet: ItemStack) {
+        if (!TrackerState.isRunning) {
+            if (lastTrackedCoins != -1L || trackedUuid != null) {
+                stopTracking()
+            }
+            return
+        }
+
         if (newHelmet.skyblockId != "CROWN_OF_AVARICE") return
         val uuid = newHelmet.skyblockUuid ?: return
         val coins = newHelmet.skyblockData<Long>("collected_coins") ?: 0L
@@ -34,5 +46,9 @@ object CrownTracker {
             ProfitData.updateCrownCoins(coins - lastTrackedCoins)
             lastTrackedCoins = coins
         }
+    }
+
+    fun stopTracking() {
+        reset()
     }
 }

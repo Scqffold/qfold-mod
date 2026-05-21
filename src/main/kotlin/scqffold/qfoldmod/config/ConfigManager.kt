@@ -12,13 +12,20 @@ object ConfigManager {
     private val subDir = File(configDir, "qfoldmod").also { it.mkdirs() }
     private val guiConfigFile = File(configDir, "qfoldmod.json")
     private val pricesFile = File(subDir, "prices.json")
-    private val profitFile = File(subDir, "profit.json")
+    private val sessionFile = File(subDir, "session.json")
 
     // GUI config
-    data class TrackerPosition(val x: Int = 5, val y: Int = 5, val scale: Float = 1.0f)
+    data class TrackerConfig(val x: Int = 5, val y: Int = 5, val scale: Float = 1.0f, val enabled: Boolean = true)
     data class GuiConfig(
-        val profitTracker: TrackerPosition = TrackerPosition(5, 5, 1.0f),
-        val mobTracker: TrackerPosition = TrackerPosition(5, 100, 1.0f)
+        val profitTracker: TrackerConfig = TrackerConfig(5, 5, 1.0f),
+        val mobTracker: TrackerConfig = TrackerConfig(5, 100, 1.0f)
+    )
+
+    data class SessionConfig(
+        val elapsedMs: Long = 0L,
+        val burrows: Long = 0L,
+        val profit: Map<String, Long> = defaultProfitCounts,
+        val mobs: Map<String, Long> = emptyMap()
     )
 
     fun loadGuiConfig(): GuiConfig {
@@ -26,8 +33,30 @@ object ConfigManager {
         return gson.fromJson(guiConfigFile.readText(), GuiConfig::class.java)
     }
 
+    fun saveSession(session: SessionConfig) {
+        sessionFile.writeText(gson.toJson(session))
+    }
+
     fun saveGuiConfig(config: GuiConfig) {
         guiConfigFile.writeText(gson.toJson(config))
+    }
+
+    fun loadSession(): SessionConfig {
+        if (!sessionFile.exists()) {
+            val default = SessionConfig()
+            saveSession(default)
+            return default
+        }
+        val json = gson.fromJson(sessionFile.readText(), JsonObject::class.java)
+        val elapsedMs = json.get("elapsedMs")?.asLong ?: 0L
+        val burrows = json.get("burrows")?.asLong ?: 0L
+        val profit = json.getAsJsonObject("profit")
+            ?.entrySet()?.associate { it.key to it.value.asLong }
+            ?: defaultProfitCounts
+        val mobs = json.getAsJsonObject("mobs")
+            ?.entrySet()?.associate { it.key to it.value.asLong }
+            ?: defaultMobCounts
+        return SessionConfig(elapsedMs, burrows, defaultProfitCounts + profit, mobs)
     }
 
     // Prices
@@ -45,70 +74,65 @@ object ConfigManager {
         pricesFile.writeText(gson.toJson(prices))
     }
 
-    // Profit (item counts)
-    fun loadProfitCounts(): Map<String, Long> {
-        if (!profitFile.exists()) {
-            profitFile.writeText(gson.toJson(defaultProfitCounts))
-            return defaultProfitCounts
-        }
-        val json = gson.fromJson(profitFile.readText(), JsonObject::class.java)
-        return json.entrySet().associate { it.key to it.value.asLong }
-    }
-
-    fun saveProfitCounts(counts: Map<String, Long>) {
-        profitFile.writeText(gson.toJson(counts))
-    }
-
-    fun resetProfitCounts() {
-        val zeros = loadProfitCounts().keys.associateWith { 0L }
-        profitFile.writeText(gson.toJson(zeros))
-    }
-
     // Defaults
-    private val defaultPrices = mapOf(
-        "ENCHANTMENT_ULTIMATE_CHIMERA_1" to 0.0,
-        "SHIMMERING_WOOL"               to 0.0,
-        "MANTI_CORE"                    to 0.0,
-        "MINOS_RELIC"                   to 0.0,
-        "FATEFUL_STINGER"               to 0.0,
-        "BRAIN_FOOD"                    to 0.0,
-        "DAEDALUS_STICK"                to 0.0,
-        "BRAIDED_GRIFFIN_FEATHER"       to 0.0,
-        "GRIFFIN_FEATHER"               to 0.0,
-        "MYTHOS_FRAGMENT"               to 0.0,
-        "DWARF_TURTLE_SHELMET"          to 250_000.0,
-        "ANTIQUE_REMEDIES"              to 250_000.0,
-        "CROCHET_TIGER_PLUSHIE"         to 250_000.0,
-        "WASHED_UP_SOUVENIR"            to 0.0,
-        "MYTH_THE_FISH"                 to 0.0,
-        "MYTHOLOGICAL_DYE"              to 0.0,
-        "ENCHANTED_GOLD"                to 0.0,
-        "ANCIENT_CLAW"                  to 0.0,
-        "ENCHANTED_ANCIENT_CLAW"        to 0.0,
-        "CROWN_COINS"              to 2.7
+    val defaultProfitCounts = mapOf(
+        "ENCHANTMENT_ULTIMATE_CHIMERA_1" to 0L,
+        "SHIMMERING_WOOL"                to 0L,
+        "MANTI_CORE"                     to 0L,
+        "MINOS_RELIC"                    to 0L,
+        "FATEFUL_STINGER"                to 0L,
+        "BRAIN_FOOD"                     to 0L,
+        "DAEDALUS_STICK"                 to 0L,
+        "BRAIDED_GRIFFIN_FEATHER"        to 0L,
+        "GRIFFIN_FEATHER"                to 0L,
+        "MYTHOS_FRAGMENT"                to 0L,
+        "DWARF_TURTLE_SHELMET"           to 0L,
+        "ANTIQUE_REMEDIES"               to 0L,
+        "CROCHET_TIGER_PLUSHIE"          to 0L,
+        "WASHED_UP_SOUVENIR"             to 0L,
+        "MYTH_THE_FISH"                  to 0L,
+        "MYTHOLOGICAL_DYE"               to 0L,
+        "ENCHANTED_GOLD"                 to 0L,
+        "ANCIENT_CLAW"                   to 0L,
+        "ENCHANTED_ANCIENT_CLAW"         to 0L,
+        "CROWN_COINS"                    to 0L
     )
 
-    private val defaultProfitCounts = mapOf(
-        "ENCHANTMENT_ULTIMATE_CHIMERA_1" to 0L,
-        "SHIMMERING_WOOL"               to 0L,
-        "MANTI_CORE"                    to 0L,
-        "MINOS_RELIC"                   to 0L,
-        "FATEFUL_STINGER"               to 0L,
-        "BRAIN_FOOD"                    to 0L,
-        "DAEDALUS_STICK"                to 0L,
-        "BRAIDED_GRIFFIN_FEATHER"       to 0L,
-        "GRIFFIN_FEATHER"               to 0L,
-        "MYTHOS_FRAGMENT"               to 0L,
-        "DWARF_TURTLE_SHELMET"          to 0L,
-        "ANTIQUE_REMEDIES"              to 0L,
-        "CROCHET_TIGER_PLUSHIE"         to 0L,
-        "WASHED_UP_SOUVENIR"            to 0L,
-        "MYTH_THE_FISH"                 to 0L,
-        "MYTHOLOGICAL_DYE"              to 0L,
-        "ENCHANTED_GOLD"                to 0L,
-        "ANCIENT_CLAW"                  to 0L,
-        "ENCHANTED_ANCIENT_CLAW"        to 0L,
-        "BURROWS"                       to 0L,
-        "CROWN_COINS"                   to 0L
+    private val defaultPrices = mapOf(
+        "ENCHANTMENT_ULTIMATE_CHIMERA_1" to 0.0,
+        "SHIMMERING_WOOL"                to 0.0,
+        "MANTI_CORE"                     to 0.0,
+        "MINOS_RELIC"                    to 0.0,
+        "FATEFUL_STINGER"                to 0.0,
+        "BRAIN_FOOD"                     to 0.0,
+        "DAEDALUS_STICK"                 to 0.0,
+        "BRAIDED_GRIFFIN_FEATHER"        to 0.0,
+        "GRIFFIN_FEATHER"                to 0.0,
+        "MYTHOS_FRAGMENT"                to 0.0,
+        "DWARF_TURTLE_SHELMET"           to 250_000.0,
+        "ANTIQUE_REMEDIES"               to 250_000.0,
+        "CROCHET_TIGER_PLUSHIE"          to 250_000.0,
+        "WASHED_UP_SOUVENIR"             to 0.0,
+        "MYTH_THE_FISH"                  to 0.0,
+        "MYTHOLOGICAL_DYE"               to 0.0,
+        "ENCHANTED_GOLD"                 to 0.0,
+        "ANCIENT_CLAW"                   to 0.0,
+        "ENCHANTED_ANCIENT_CLAW"         to 0.0,
+        "CROWN_COINS"                    to 0.0
+    )
+
+    val defaultMobCounts = mapOf(
+        "Minos Inquisitor" to 0L,
+        "King Minos"       to 0L,
+        "Manticore"        to 0L,
+        "Sphinx"           to 0L,
+        "Minos Champion"   to 0L,
+        "Minotaur"         to 0L,
+        "Gaia Construct"   to 0L,
+        "Harpy"            to 0L,
+        "Cretan Bull"      to 0L,
+        "Stranded Nymph"   to 0L,
+        "Siamese Lynxes"   to 0L,
+        "Minos Hunter"     to 0L
     )
 }

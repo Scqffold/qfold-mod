@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.trackers.profit
 
 import scqffold.qfoldmod.hud.TrackerLine
+import scqffold.qfoldmod.trackers.mob.MobData
 import scqffold.qfoldmod.utils.NumberFormatUtils
 
 open class ProfitTrackerLine(
@@ -8,12 +9,18 @@ open class ProfitTrackerLine(
     val skyblockId: String,
     labelColor: String = "§9",
     val coinColor: String = "§6",
-    val countColor: String = "§b"
+    val countColor: String = "§b",
+    val dropSource: String? = null
 ) : TrackerLine(label, labelColor, "§f", { "" }) {
 
     override fun format(): String {
         val coins = NumberFormatUtils.formatCoins(ProfitData.getLineValue(skyblockId))
         val count = NumberFormatUtils.formatItemCount(ProfitData.getCount(skyblockId))
-        return "$coinColor$coins | $labelColor$label§7: $countColor$count"
+        val chance = if (dropSource != null) {
+            val mobCount = MobData.getCount(dropSource)
+            val itemCount = ProfitData.getCount(skyblockId)
+            " §7(${MobData.getDropChance(itemCount, mobCount)})"
+        } else ""
+        return "$coinColor$coins | $labelColor$label§7: $countColor$count$chance"
     }
 }

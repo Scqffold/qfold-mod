@@ -10,23 +10,43 @@ object TrackerState {
     private var elapsedMs: Long = 0L
     private var startTimeMs: Long = 0L
 
+    private var currentSession = ConfigManager.SessionConfig()
+
+    fun init() {
+        currentSession = ConfigManager.loadSession()
+        elapsedMs = currentSession.elapsedMs
+    }
+
+    fun getSession() = currentSession
+
+    fun updateSession(session: ConfigManager.SessionConfig) {
+        currentSession = session
+    }
+
     fun start() {
         if (isRunning) return
         isRunning = true
         startTimeMs = System.currentTimeMillis()
+        save()
     }
 
     fun stop() {
         if (!isRunning) return
         elapsedMs += System.currentTimeMillis() - startTimeMs
         isRunning = false
+        save()
     }
 
     fun reset() {
         isRunning = false
         elapsedMs = 0L
         startTimeMs = 0L
-        ConfigManager.resetProfitCounts()
+        currentSession = ConfigManager.SessionConfig()
+        save()
+    }
+
+    fun save() {
+        ConfigManager.saveSession(currentSession.copy(elapsedMs = getElapsedMs()))
     }
 
     fun getElapsedMs(): Long {

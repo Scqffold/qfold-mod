@@ -9,9 +9,10 @@ private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
 data class SackDropResult(val itemName: String, val amount: Int)
 
 object ChatUtils {
+    private var isSending = false
 
     private val rareDrop = Regex("""^RARE DROP! (.+?)(?:\s+\(\+(\d+) ✯ Magic Find\))?$""")
-    private val dugOut = Regex("""^(.+?)! You dug out a (.+?)!$""")
+    private val dugOut = Regex("""^(.+?)!\s*You dug out (?:a )?(.+?)!(.*)$""")
     private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
     private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
 
@@ -19,6 +20,7 @@ object ChatUtils {
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
 
     fun parseRareDrop(message: String): RareDropResult? {
+        if (isSending) return null
         val match = rareDrop.matchEntire(message) ?: return null
         val rawItem = match.groupValues[1]
         val item = if (rawItem == "Enchanted Book (Chimera I)") "Chimera" else rawItem
@@ -27,6 +29,7 @@ object ChatUtils {
     }
 
     fun parseDugOut(message: String): DugOutResult? {
+        if (isSending) return null
         val match = dugOut.matchEntire(message) ?: return null
         val prefix = match.groupValues[1]
         val mob = match.groupValues[2]
@@ -34,18 +37,28 @@ object ChatUtils {
         return DugOutResult(mob, isTreasure)
     }
 
-    fun parseMythFish(message: String): Boolean = mythFish.matches(message)
-    fun parseMythDye(message: String): Boolean = mythDye.matches(message)
+    fun parseMythFish(message: String): Boolean {
+        if (isSending) return false
+        return mythFish.matches(message)
+    }
+    fun parseMythDye(message: String): Boolean {
+        if (isSending) return false
+        return mythDye.matches(message)
+    }
 
     fun sendMessage(message: String) {
+        if (isSending) return
+        isSending = true
         mc.player?.displayClientMessage(
             Component.literal("§8[§6QFoldMod§8] §r$message"),
             false
         )
+        isSending = false
     }
 
     fun parseSackMessageDirect(message: Component): List<SackDropResult> {
         val discoveredDrops = mutableListOf<SackDropResult>()
+        if (isSending) return discoveredDrops
         val plainText = message.string
 
         if (plainText.startsWith("[Sacks]")) {
