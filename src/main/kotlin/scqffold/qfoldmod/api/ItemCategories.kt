@@ -19,10 +19,6 @@ object ItemCategories {
         "SHIMMERING_WOOL",
         "MANTI_CORE",
         "MINOS_RELIC",
-        "DWARF_TURTLE_SHELMET",
-        "ANTIQUE_REMEDIES",
-        "CROCHET_TIGER_PLUSHIE",
-        "WASHED_UP_SOUVENIR",
         "MYTH_THE_FISH",
         "MYTHOLOGICAL_DYE"
     )

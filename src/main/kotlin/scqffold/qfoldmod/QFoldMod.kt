@@ -7,6 +7,7 @@ import scqffold.qfoldmod.api.AuctionApi
 import scqffold.qfoldmod.api.BazaarApi
 import scqffold.qfoldmod.api.ItemCategories.auctionItems
 import scqffold.qfoldmod.api.ItemCategories.bazaarItems
+import scqffold.qfoldmod.api.NpcPrices
 import scqffold.qfoldmod.commands.QFoldCommands
 import scqffold.qfoldmod.events.ChatListener
 import scqffold.qfoldmod.events.HelmetListener
@@ -39,5 +40,6 @@ object QFoldMod : ClientModInitializer {
 		BazaarApi.fetchPrices(bazaarItems.toList()) { prices ->
 			ProfitData.updatePrices(prices)
 		}
+		ProfitData.updatePrices(NpcPrices.prices)
 	}
 }
