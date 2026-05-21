@@ -45,25 +45,7 @@ object QFoldCommands {
             .build()
 
         val alias = literal("qfold")
-            .then(literal("start").executes { start() })
-            .then(literal("stop").executes { stop() })
-            .then(literal("reset").executes { reset() })
-            .then(literal("crown")
-                .then(argument<FabricClientCommandSource, String>("emptyPrice", string())
-                    .then(argument<FabricClientCommandSource, String>("fullPrice", string())
-                        .executes { ctx ->
-                            val empty = getString(ctx, "emptyPrice").toLongOrNull()
-                            val full = getString(ctx, "fullPrice").toLongOrNull()
-                            if (empty == null || full == null) {
-                                ChatUtils.sendMessage("§cInvalid values. Usage: /qf crown <emptyPrice> <fullPrice>")
-                                0
-                            } else {
-                                crown(empty, full)
-                            }
-                        }
-                    )
-                )
-            )
+            .redirect(root)
             .build()
 
         dispatcher.root.addChild(root)
