@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.tracker
 
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.utils.ChatUtils
 
 object TrackerState {
 
@@ -9,6 +10,7 @@ object TrackerState {
 
     private var elapsedMs: Long = 0L
     private var startTimeMs: Long = 0L
+    private var autoStopAtMs: Long = -1L
 
     private var currentSession = ConfigManager.SessionConfig()
 
@@ -23,10 +25,11 @@ object TrackerState {
         currentSession = session
     }
 
-    fun start() {
+    fun start(autoStopSeconds: Long = -1L) {
         if (isRunning) return
         isRunning = true
         startTimeMs = System.currentTimeMillis()
+        autoStopAtMs = if (autoStopSeconds > 0) elapsedMs + (autoStopSeconds * 1000L) else -1L
         save()
     }
 
@@ -34,6 +37,7 @@ object TrackerState {
         if (!isRunning) return
         elapsedMs += System.currentTimeMillis() - startTimeMs
         isRunning = false
+        autoStopAtMs = -1L
         save()
     }
 
@@ -41,8 +45,17 @@ object TrackerState {
         isRunning = false
         elapsedMs = 0L
         startTimeMs = 0L
+        autoStopAtMs = -1L
         currentSession = ConfigManager.SessionConfig()
         save()
+    }
+
+    fun tick() {
+        if (!isRunning) return
+        if (autoStopAtMs != -1L && getElapsedMs() >= autoStopAtMs) {
+            stop()
+            ChatUtils.sendMessage("§eTimer stopped automatically.")
+        }
     }
 
     fun save() {

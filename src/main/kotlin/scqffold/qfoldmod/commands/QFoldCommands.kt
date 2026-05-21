@@ -23,7 +23,20 @@ object QFoldCommands {
 
     private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
         val root = literal("qf")
-            .then(literal("start").executes { start() })
+            .then(literal("start")
+                .executes { start(-1L) }
+                .then(argument<FabricClientCommandSource, String>("seconds", string())
+                    .executes { ctx ->
+                        val seconds = getString(ctx, "seconds").toLongOrNull()
+                        if (seconds == null || seconds <= 0) {
+                            ChatUtils.sendMessage("§cInvalid duration. Usage: /qf start <seconds>")
+                            0
+                        } else {
+                            start(seconds)
+                        }
+                    }
+                )
+            )
             .then(literal("stop").executes { stop() })
             .then(literal("reset").executes { reset() })
             .then(literal("crown")
@@ -52,13 +65,25 @@ object QFoldCommands {
         dispatcher.root.addChild(alias)
     }
 
-    private fun start(): Int {
-        TrackerState.start()
-        ChatUtils.sendMessage("§aTimer started.")
+    private fun start(autoStopSeconds: Long): Int {
+        if (TrackerState.isRunning) {
+            ChatUtils.sendMessage("§cTracker is already running.")
+            return 0
+        }
+        TrackerState.start(autoStopSeconds)
+        val msg = if (autoStopSeconds > 0)
+            "§aTimer started for §f${autoStopSeconds}s§a."
+        else
+            "§aTimer started."
+        ChatUtils.sendMessage(msg)
         return 1
     }
 
     private fun stop(): Int {
+        if (!TrackerState.isRunning) {
+            ChatUtils.sendMessage("§cTracker is not running.")
+            return 0
+        }
         TrackerState.stop()
         CrownTracker.stopTracking()
         ChatUtils.sendMessage("§cTimer stopped.")
