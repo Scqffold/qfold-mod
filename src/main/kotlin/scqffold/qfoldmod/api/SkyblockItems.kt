@@ -18,7 +18,7 @@ object SkyblockItems {
         "CROCHET_TIGER_PLUSHIE"         to "Crochet Tiger Plushie",
         "WASHED_UP_SOUVENIR"            to "Washed-Up Souvenir",
         "MYTH_THE_FISH"                 to "Myth the Fish",
-        "MYTHOLOGICAL_DYE"              to "Mythological Dye"
+        "DYE_MYTHOLOGICAL"              to "Mythological Dye"
     )
 
     val nameToId = idToName.entries.associate { (k, v) -> v to k }

@@ -20,7 +20,7 @@ object ItemCategories {
         "MANTI_CORE",
         "MINOS_RELIC",
         "MYTH_THE_FISH",
-        "MYTHOLOGICAL_DYE"
+        "DYE_MYTHOLOGICAL"
     )
 
     val sackNameToIdMap = mapOf(

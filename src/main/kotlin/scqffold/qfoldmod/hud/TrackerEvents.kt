@@ -88,7 +88,7 @@ object TrackerEvents {
 
         // specific chat messages
         if (ChatUtils.parseMythFish(text)) incrementItem("MYTH_THE_FISH")
-        if (ChatUtils.parseMythDye(text)) incrementItem("MYTHOLOGICAL_DYE")
+        if (ChatUtils.parseMythDye(text)) incrementItem("DYE_MYTHOLOGICAL")
     }
 
     private fun incrementItem(skyblockId: String, amount: Long = 1L) {
