@@ -15,7 +15,7 @@ object ChatUtils {
     private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
     private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
     private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
-    private val shardDrop = Regex("""^(?:CHARM|NAGA|SALT) You charmed a (.+?) and (?:captured (\d+) Shards from it|captured its Shard)\.$""")
+    private val shardDrop = Regex("""^§.§l(?:CHARM|NAGA|SALT)§7 You charmed a §.(.+?)§7 and captured (?:§9(\d+) Shards §7from it|its §9Shard§7)\.$""")
 
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
@@ -94,14 +94,5 @@ object ChatUtils {
             }
         }
         return discoveredDrops
-    }
-/* DEBUG */
-    private val shardDebug = Regex(""".*[Ss]hard.*""")
-
-    fun debugShardMessage(message: Component): String? {
-        if (isSending) return null
-        val plainText = message.string
-        if (!shardDebug.containsMatchIn(plainText)) return null
-        return plainText
     }
 }

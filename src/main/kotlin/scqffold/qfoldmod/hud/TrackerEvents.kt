@@ -18,12 +18,6 @@ object TrackerEvents {
 
         val text = message.string
 
-        /* Debug */
-        val debug = ChatUtils.debugShardMessage(message)
-        if (debug != null) {
-            ChatUtils.sendMessage("RAW: '$debug'")
-        }
-
         // sack drops
         val sackDrops = ChatUtils.parseSackMessageDirect(message)
         if (sackDrops.isNotEmpty()) {
