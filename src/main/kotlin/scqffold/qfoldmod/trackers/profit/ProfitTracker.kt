@@ -49,9 +49,15 @@ object ProfitTracker {
                 ),
                 ProfitTrackerLine("Myth the Fish",           "MYTH_THE_FISH",                  labelColor = "§c"),
                 ProfitTrackerLine("Mythological Dye",        "DYE_MYTHOLOGICAL",               labelColor = "§2"),
-                ProfitTrackerLine("Enchanted Gold",          "ENCHANTED_GOLD",                 labelColor = "§a"),
-                ProfitTrackerLine("Ancient Claw",            "ANCIENT_CLAW",                   labelColor = "§9"),
-                ProfitTrackerLine("Enchanted Ancient Claw",  "ENCHANTED_ANCIENT_CLAW",         labelColor = "§5"),
+                TrackerLine(
+                    label = "",
+                    labelColor = "§a",
+                    valueColor = "§r",
+                    getValue = {
+                        val (count, value) = ProfitData.getTotals(ItemCategories.sackItems)
+                        "§6${NumberFormatUtils.formatCoins(value)} | §aSack Items§7: §b${NumberFormatUtils.formatItemCount(count)}"
+                    }
+                ),
                 TrackerLine(
                     label = "",
                     labelColor = "§r",
