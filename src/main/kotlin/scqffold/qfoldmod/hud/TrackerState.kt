@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.tracker
 
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.features.BurrowSpeedFeature
 import scqffold.qfoldmod.utils.ChatUtils
 
 object TrackerState {
@@ -30,6 +31,7 @@ object TrackerState {
         isRunning = true
         startTimeMs = System.currentTimeMillis()
         autoStopAtMs = if (autoStopSeconds > 0) elapsedMs + (autoStopSeconds * 1000L) else -1L
+        BurrowSpeedFeature.onTrackerStart()
         save()
     }
 
@@ -46,6 +48,7 @@ object TrackerState {
         elapsedMs = 0L
         startTimeMs = 0L
         autoStopAtMs = -1L
+        BurrowSpeedFeature.resetSession()
         currentSession = ConfigManager.SessionConfig()
         save()
     }

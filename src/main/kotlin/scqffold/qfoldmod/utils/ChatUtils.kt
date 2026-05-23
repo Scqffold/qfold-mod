@@ -20,6 +20,11 @@ object ChatUtils {
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
 
+    fun isBurrowDug(text: String): Boolean {
+        return text.startsWith("You dug out a Griffin Burrow!") ||
+                text.startsWith("You finished the Griffin burrow chain!")
+    }
+
     fun parseRareDrop(message: String): RareDropResult? {
         if (isSending) return null
         val match = rareDrop.matchEntire(message) ?: return null
@@ -89,5 +94,14 @@ object ChatUtils {
             }
         }
         return discoveredDrops
+    }
+/* DEBUG */
+    private val shardDebug = Regex(""".*[Ss]hard.*""")
+
+    fun debugShardMessage(message: Component): String? {
+        if (isSending) return null
+        val plainText = message.string
+        if (!shardDebug.containsMatchIn(plainText)) return null
+        return plainText
     }
 }

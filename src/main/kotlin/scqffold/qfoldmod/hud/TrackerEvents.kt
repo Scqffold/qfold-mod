@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.api.SkyblockItems.sackNameToIdMap
 import scqffold.qfoldmod.api.SkyblockItems
+import scqffold.qfoldmod.features.BurrowSpeedFeature
 import scqffold.qfoldmod.tracker.TrackerState
 import scqffold.qfoldmod.trackers.mob.MobData
 import scqffold.qfoldmod.trackers.profit.ProfitData
@@ -17,6 +18,12 @@ object TrackerEvents {
 
         val text = message.string
 
+        /* Debug */
+        val debug = ChatUtils.debugShardMessage(message)
+        if (debug != null) {
+            ChatUtils.sendMessage("RAW: '$debug'")
+        }
+
         // sack drops
         val sackDrops = ChatUtils.parseSackMessageDirect(message)
         if (sackDrops.isNotEmpty()) {
@@ -28,10 +35,12 @@ object TrackerEvents {
         }
 
         // burrows
-        if (text.startsWith("You dug out a Griffin Burrow!") ||
-            text.startsWith("You finished the Griffin burrow chain!")) {
+        if (ChatUtils.isBurrowDug(text)) {
+            if (TrackerState.isRunning) {
+                val activeTime = TrackerState.getElapsedMs()
+                BurrowSpeedFeature.onBurrowDug(activeTime)
+            }
             ProfitData.incrementBurrows()
-            return
         }
 
         // rare drops

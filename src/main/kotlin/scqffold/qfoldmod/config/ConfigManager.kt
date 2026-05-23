@@ -18,7 +18,8 @@ object ConfigManager {
     data class TrackerConfig(val x: Int = 5, val y: Int = 5, val scale: Float = 1.0f, val enabled: Boolean = true)
     data class GuiConfig(
         val profitTracker: TrackerConfig = TrackerConfig(5, 5, 1.0f),
-        val mobTracker: TrackerConfig = TrackerConfig(5, 100, 1.0f)
+        val mobTracker: TrackerConfig = TrackerConfig(5, 100, 1.0f),
+        val burrowSpeedTracker: TrackerConfig = TrackerConfig(300, 200, 1.0f, true)
     )
 
     data class SessionConfig(

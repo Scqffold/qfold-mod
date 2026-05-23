@@ -23,4 +23,14 @@ object NumberFormatUtils {
     fun formatItemCount(value: Long): String {
         return "%,d".format(value)
     }
+
+    fun formatTimeSplit(msDiff: Long): String {
+        val seconds = msDiff / 1000.0
+        val formattedValue = "%.2f".format(Math.abs(seconds))
+        if (formattedValue == "0.00") return "§f0.00"
+        return when {
+            msDiff > 0 -> "§c+$formattedValue"
+            else -> "§a-$formattedValue"
+        }
+    }
 }

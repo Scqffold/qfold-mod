@@ -14,8 +14,11 @@ object TrackerFeature {
     fun init() {
         ProfitTracker.init()
         MobTracker.init()
-        profitTrackerEnabled = ConfigManager.loadGuiConfig().profitTracker.enabled
-        mobTrackerEnabled = ConfigManager.loadGuiConfig().mobTracker.enabled
+        BurrowSpeedFeature.init()
+
+        val config = ConfigManager.loadGuiConfig()
+        profitTrackerEnabled = config.profitTracker.enabled
+        mobTrackerEnabled = config.mobTracker.enabled
     }
 
     fun register() {
@@ -24,6 +27,9 @@ object TrackerFeature {
         }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("qfoldmod", "mob_tracker")) { graphics, _ ->
             if (mobTrackerEnabled) MobTracker.tracker.draw(graphics)
+        }
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("qfoldmod", "burrow_speed_tracker")) { graphics, _ ->
+            BurrowSpeedFeature.draw(graphics)
         }
     }
 }
