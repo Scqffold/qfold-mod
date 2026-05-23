@@ -13,9 +13,10 @@ object SkyblockItems {
         "BRAIDED_GRIFFIN_FEATHER"       to "Braided Griffin Feather",
         "GRIFFIN_FEATHER"               to "Griffin Feather",
         "MYTHOS_FRAGMENT"               to "Mythos Fragment",
-        "DWARF_TURTLE_SHELMET"          to "Dwarf Turtle Shelmet",
         "ANTIQUE_REMEDIES"              to "Antique Remedies",
+        "CRETAN_URN"                    to "Cretan Urn",
         "CROCHET_TIGER_PLUSHIE"         to "Crochet Tiger Plushie",
+        "DWARF_TURTLE_SHELMET"          to "Dwarf Turtle Shelmet",
         "WASHED_UP_SOUVENIR"            to "Washed-Up Souvenir",
         "MYTH_THE_FISH"                 to "Myth the Fish",
         "DYE_MYTHOLOGICAL"              to "Mythological Dye"

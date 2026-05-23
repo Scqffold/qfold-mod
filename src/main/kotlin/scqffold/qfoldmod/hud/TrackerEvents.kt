@@ -18,9 +18,10 @@ object TrackerEvents {
         "FATEFUL_STINGER",
         "BRAIN_FOOD",
         "DAEDALUS_STICK",
-        "DWARF_TURTLE_SHELMET",
         "ANTIQUE_REMEDIES",
+        "CRETAN_URN",
         "CROCHET_TIGER_PLUSHIE",
+        "DWARF_TURTLE_SHELMET",
         "WASHED_UP_SOUVENIR",
         "ENCHANTMENT_ULTIMATE_CHIMERA_1"
     )

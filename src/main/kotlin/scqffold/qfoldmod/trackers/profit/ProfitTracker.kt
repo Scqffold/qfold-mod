@@ -34,9 +34,10 @@ object ProfitTracker {
                     valueColor = "§r",
                     getValue = {
                         val petItems = listOf(
-                            "DWARF_TURTLE_SHELMET",
                             "ANTIQUE_REMEDIES",
                             "CROCHET_TIGER_PLUSHIE",
+                            "CRETAN_URN",
+                            "DWARF_TURTLE_SHELMET",
                             "WASHED_UP_SOUVENIR"
                         )
                         val count = petItems.sumOf { ProfitData.getCount(it) }
