@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.trackers.profit
 
 import scqffold.qfoldmod.api.BazaarApi
+import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
@@ -30,19 +31,20 @@ object ProfitTracker {
                 ProfitTrackerLine("Mythos Fragment",         "MYTHOS_FRAGMENT",                labelColor = "§9"),
                 TrackerLine(
                     label = "",
-                    labelColor = "§9",
+                    labelColor = "§5",
                     valueColor = "§r",
                     getValue = {
-                        val petItems = listOf(
-                            "ANTIQUE_REMEDIES",
-                            "CROCHET_TIGER_PLUSHIE",
-                            "CRETAN_URN",
-                            "DWARF_TURTLE_SHELMET",
-                            "WASHED_UP_SOUVENIR"
-                        )
-                        val count = petItems.sumOf { ProfitData.getCount(it) }
-                        val value = petItems.sumOf { ProfitData.getLineValue(it) }
+                        val (count, value) = ProfitData.getTotals(ItemCategories.petItems)
                         "§6${NumberFormatUtils.formatCoins(value)} | §5Pet Items§7: §b${NumberFormatUtils.formatItemCount(count)}"
+                    }
+                ),
+                TrackerLine(
+                    label = "",
+                    labelColor = "§f",
+                    valueColor = "§r",
+                    getValue = {
+                        val (count, value) = ProfitData.getTotals(ItemCategories.shards)
+                        "§6${NumberFormatUtils.formatCoins(value)} | §fShards§7: §b${NumberFormatUtils.formatItemCount(count)}"
                     }
                 ),
                 ProfitTrackerLine("Myth the Fish",           "MYTH_THE_FISH",                  labelColor = "§c"),

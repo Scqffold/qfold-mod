@@ -4,6 +4,7 @@ import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.tracker.TrackerState
 
 object ProfitData {
+    data class CategoryTotals(val count: Long, val totalValue: Double)
 
     private val counts get() = TrackerState.getSession().profit.toMutableMap()
     private val prices = mutableMapOf<String, Double>()
@@ -52,6 +53,12 @@ object ProfitData {
         TrackerState.updateSession(TrackerState.getSession().copy(profit = zeroed))
         TrackerState.save()
         recalculateTotal()
+    }
+
+    fun getTotals(category: Collection<String>): CategoryTotals {
+        val count = category.sumOf { getCount(it) }
+        val value = category.sumOf { getLineValue(it) }
+        return CategoryTotals(count, value)
     }
 
     private fun recalculateTotal() {

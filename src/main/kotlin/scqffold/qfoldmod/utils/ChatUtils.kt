@@ -4,17 +4,18 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import scqffold.qfoldmod.QFoldMod.mc
 
-private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
-
-data class SackDropResult(val itemName: String, val amount: Int)
-
 object ChatUtils {
     private var isSending = false
+
+    data class SackDropResult(val itemName: String, val amount: Int)
+    data class ShardResult(val mobName: String, val amount: Int)
 
     private val rareDrop = Regex("""^RARE DROP! (.+?)(?:\s+\(\+(\d+) ✯ Magic Find\))?$""")
     private val dugOut = Regex("""^(RARE DROP|Danger|Good grief|Oi|Oh|Uh oh|Woah|Yikes)!\s*You dug out (?:a )?(.+?)!(.*)$""")
     private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
     private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
+    private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
+    private val shardDrop = Regex("""^(?:CHARM|NAGA|SALT) You charmed a (.+?) and (?:captured (\d+) Shards from it|captured its Shard)\.$""")
 
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
@@ -35,6 +36,15 @@ object ChatUtils {
         val mob = match.groupValues[2]
         val isTreasure = prefix == "RARE DROP"
         return DugOutResult(mob, isTreasure)
+    }
+
+    fun parseShardDrop(message: String): ShardResult? {
+        if (isSending) return null
+        val match = shardDrop.matchEntire(message) ?: return null
+        val mobName = match.groupValues[1]
+        val countText = match.groupValues[2]
+        val count = if (countText.isEmpty()) 1 else countText.toIntOrNull() ?: 0
+        return ShardResult(mobName, count)
     }
 
     fun parseMythFish(message: String): Boolean {

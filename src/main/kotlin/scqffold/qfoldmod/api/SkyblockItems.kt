@@ -24,6 +24,17 @@ object SkyblockItems {
 
     val nameToId = idToName.entries.associate { (k, v) -> v to k }
 
-    fun nameFromId(id: String): String? = idToName[id]
-    fun idFromName(name: String): String? = nameToId[name]
+    val sackNameToIdMap = mapOf(
+        "Enchanted Gold Ingot" to "ENCHANTED_GOLD",
+        "Ancient Claw" to "ANCIENT_CLAW",
+        "Enchanted Ancient Claw" to "ENCHANTED_ANCIENT_CLAW"
+    )
+
+    val mobToShard = mapOf(
+        "Cretan Bull" to "SHARD_CRETAN_BULL",
+        "Harpy" to "SHARD_HARPY",
+        "King Minos" to "SHARD_KING_MINOS",
+        "Minotaur" to "SHARD_MINOTAUR",
+        "Sphinx" to "SHARD_SPHINX"
+    )
 }
