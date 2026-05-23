@@ -2,7 +2,6 @@ package scqffold.qfoldmod.events
 
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.api.ItemCategories
-import scqffold.qfoldmod.api.SkyblockItems.sackNameToIdMap
 import scqffold.qfoldmod.api.SkyblockItems
 import scqffold.qfoldmod.features.BurrowSpeedFeature
 import scqffold.qfoldmod.tracker.TrackerState
@@ -22,7 +21,7 @@ object TrackerEvents {
         val sackDrops = ChatUtils.parseSackMessageDirect(message)
         if (sackDrops.isNotEmpty()) {
             sackDrops.forEach { drop ->
-                val skyblockId = sackNameToIdMap[drop.itemName] ?: return@forEach
+                val skyblockId = SkyblockItems.sackNameToIdMap[drop.itemName] ?: return@forEach
                 incrementItem(skyblockId, drop.amount.toLong())
             }
             return
