@@ -12,7 +12,7 @@ object ChatUtils {
     private var isSending = false
 
     private val rareDrop = Regex("""^RARE DROP! (.+?)(?:\s+\(\+(\d+) ✯ Magic Find\))?$""")
-    private val dugOut = Regex("""^(.+?)!\s*You dug out (?:a )?(.+?)!(.*)$""")
+    private val dugOut = Regex("""^(RARE DROP|Danger|Good grief|Oi|Oh|Uh oh|Woah|Yikes)!\s*You dug out (?:a )?(.+?)!(.*)$""")
     private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
     private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
 
