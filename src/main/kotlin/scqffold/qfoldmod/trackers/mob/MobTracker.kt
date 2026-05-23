@@ -37,7 +37,7 @@ object MobTracker {
                         val elapsedHours = TrackerState.getElapsedMs() / 3_600_000.0
                         val perHour = if (elapsedHours > 0) total / elapsedHours else 0.0
                         val totalStr = "§a${NumberFormatUtils.formatItemCount(total)}"
-                        val rateStr = "§7(§b${NumberFormatUtils.formatItemCount(perHour.toLong())}§7/hr)"
+                        val rateStr = "§7(§b${NumberFormatUtils.formatItemRate(perHour)}§7/hr)"
                         "$totalStr $rateStr"
                     }
                 )

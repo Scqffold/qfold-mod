@@ -24,6 +24,10 @@ object NumberFormatUtils {
         return "%,d".format(value)
     }
 
+    fun formatItemRate(value: Double): String {
+        return "%,.2f".format(value)
+    }
+
     fun formatTimeSplit(msDiff: Long): String {
         val seconds = msDiff / 1000.0
         val formattedValue = "%.2f".format(Math.abs(seconds))
