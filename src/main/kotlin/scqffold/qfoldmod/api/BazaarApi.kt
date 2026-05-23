@@ -31,7 +31,7 @@ object BazaarApi {
                 for (id in productIds) {
                     val product = products.getAsJsonObject(id) ?: continue
                     val quickStatus = product.getAsJsonObject("quick_status")
-                    prices[id] = quickStatus.get("sellPrice").asDouble
+                    prices[id] = quickStatus.get("buyPrice").asDouble
                 }
 
                 onComplete(prices)
