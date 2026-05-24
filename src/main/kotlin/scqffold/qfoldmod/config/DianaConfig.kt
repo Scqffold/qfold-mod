@@ -7,8 +7,7 @@ import java.io.File
 
 object DianaConfig {
     private val dianaSubDir = File(ConfigManager.modSubDir, "diana").also { it.mkdirs() }
-
-    private val dianaGUIFile = File(dianaSubDir, "dianagui.json")
+    private val dianaConfigFile = File(dianaSubDir, "dianaconfig.json")
     private val dianaPricesFile = File(dianaSubDir, "prices.json")
     private val dianaSessionFile = File(dianaSubDir, "session.json")
 
@@ -32,12 +31,12 @@ object DianaConfig {
     }
 
     fun loadDianaGuiConfig(): GuiConfig {
-        if (!dianaGUIFile.exists()) saveDianaGuiConfig(GuiConfig())
-        return ConfigManager.gson.fromJson(dianaGUIFile.readText(), GuiConfig::class.java)
+        if (!dianaConfigFile.exists()) saveDianaGuiConfig(GuiConfig())
+        return ConfigManager.gson.fromJson(dianaConfigFile.readText(), GuiConfig::class.java)
     }
 
     fun saveDianaGuiConfig(config: GuiConfig) {
-        dianaGUIFile.writeText(ConfigManager.gson.toJson(config))
+        dianaConfigFile.writeText(ConfigManager.gson.toJson(config))
     }
 
     fun loadDianaSession(): SessionConfig {
