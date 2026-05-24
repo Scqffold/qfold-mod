@@ -1,19 +1,19 @@
-package scqffold.qfoldmod.events
+package scqffold.qfoldmod.features.diana.events
 
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.api.SkyblockItems
-import scqffold.qfoldmod.features.BurrowSpeedFeature
-import scqffold.qfoldmod.hud.TrackerState
-import scqffold.qfoldmod.trackers.mob.MobData
-import scqffold.qfoldmod.trackers.profit.ProfitData
-import scqffold.qfoldmod.trackers.profit.ProfitTracker
-import scqffold.qfoldmod.utils.ChatUtils
+import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
+import scqffold.qfoldmod.features.diana.data.MobData
+import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.features.diana.hud.ProfitTracker
 
-object TrackerEvents {
+object DianaTrackerEvents {
     fun onChatMessage(message: Component) {
         if (message.string.contains("[QFoldMod]")) return
-        if (!TrackerState.isRunning) return
+        if (!DianaTrackerState.isRunning) return
 
         val text = message.string
 
@@ -29,8 +29,8 @@ object TrackerEvents {
 
         // burrows
         if (ChatUtils.isBurrowDug(text)) {
-            if (TrackerState.isRunning) {
-                val activeTime = TrackerState.getElapsedMs()
+            if (DianaTrackerState.isRunning) {
+                val activeTime = DianaTrackerState.getElapsedMs()
                 BurrowSpeedFeature.onBurrowDug(activeTime)
             }
             ProfitData.incrementBurrows()

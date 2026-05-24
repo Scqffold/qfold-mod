@@ -1,5 +1,6 @@
-package scqffold.qfoldmod.trackers.mob
+package scqffold.qfoldmod.features.diana.hud
 
+import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.hud.TrackerLine
 
 class MobTrackerLine(

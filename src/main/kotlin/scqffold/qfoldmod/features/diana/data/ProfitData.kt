@@ -1,7 +1,7 @@
-package scqffold.qfoldmod.trackers.profit
+package scqffold.qfoldmod.features.diana.data
 
-import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.hud.TrackerState
+import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 
 object ProfitData {
     data class CategoryTotals(val count: Long, val totalValue: Double)
@@ -14,28 +14,28 @@ object ProfitData {
 
     fun load() {
         prices.clear()
-        prices.putAll(ConfigManager.loadPrices())
+        prices.putAll(DianaConfig.loadPrices())
         counts.clear()
-        counts.putAll(TrackerState.getSession().profit)
+        counts.putAll(DianaTrackerState.getSession().profit)
         recalculateTotal()
     }
 
     fun getCount(skyblockId: String): Long = counts[skyblockId] ?: 0L
     fun getPrice(skyblockId: String): Double = prices[skyblockId] ?: 0.0
     fun getCrownCoins(): Long = getCount("CROWN_COINS")
-    fun getBurrows(): Long = TrackerState.getSession().burrows
+    fun getBurrows(): Long = DianaTrackerState.getSession().burrows
     fun getLineValue(skyblockId: String): Double = getCount(skyblockId) * getPrice(skyblockId)
 
     fun updateCount(skyblockId: String, count: Long) {
         counts[skyblockId] = count
-        TrackerState.updateSession(TrackerState.getSession().copy(profit = counts.toMap()))
-        TrackerState.save()
+        DianaTrackerState.updateSession(DianaTrackerState.getSession().copy(profit = counts.toMap()))
+        DianaTrackerState.save()
         recalculateTotal()
     }
 
     fun updatePrices(newPrices: Map<String, Double>) {
         prices.putAll(newPrices)
-        ConfigManager.savePrices(prices)
+        DianaConfig.savePrices(prices)
         recalculateTotal()
     }
 
@@ -49,16 +49,16 @@ object ProfitData {
     }
 
     fun incrementBurrows() {
-        val session = TrackerState.getSession()
-        TrackerState.updateSession(session.copy(burrows = session.burrows + 1))
-        TrackerState.save()
+        val session = DianaTrackerState.getSession()
+        DianaTrackerState.updateSession(session.copy(burrows = session.burrows + 1))
+        DianaTrackerState.save()
     }
 
     fun reset() {
         counts.clear()
-        counts.putAll(ConfigManager.defaultProfitCounts)
-        TrackerState.updateSession(TrackerState.getSession().copy(profit = counts.toMap()))
-        TrackerState.save()
+        counts.putAll(DianaDefaults.profitCounts)
+        DianaTrackerState.updateSession(DianaTrackerState.getSession().copy(profit = counts.toMap()))
+        DianaTrackerState.save()
         recalculateTotal()
     }
 

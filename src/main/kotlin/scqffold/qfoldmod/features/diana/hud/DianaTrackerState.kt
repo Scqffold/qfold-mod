@@ -1,10 +1,11 @@
-package scqffold.qfoldmod.hud
+package scqffold.qfoldmod.features.diana.hud
 
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.features.BurrowSpeedFeature
-import scqffold.qfoldmod.utils.ChatUtils
+import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 
-object TrackerState {
+object DianaTrackerState {
 
     var isRunning: Boolean = false
         private set
@@ -13,20 +14,25 @@ object TrackerState {
     private var startTimeMs: Long = 0L
     private var autoStopAtMs: Long = -1L
 
-    private var currentSession = ConfigManager.SessionConfig()
+    private var currentSession = DianaConfig.SessionConfig()
 
     fun init() {
-        currentSession = ConfigManager.loadSession()
+        currentSession = DianaConfig.loadDianaSession()
         elapsedMs = currentSession.elapsedMs
     }
 
     fun getSession() = currentSession
 
-    fun updateSession(session: ConfigManager.SessionConfig) {
+    fun updateSession(session: DianaConfig.SessionConfig) {
         currentSession = session
     }
 
     fun start(autoStopSeconds: Long = -1L) {
+        if (!ConfigManager.mainConfig.masterToggles.diana) {
+            isRunning = false
+            return
+        }
+
         if (isRunning) return
         isRunning = true
         startTimeMs = System.currentTimeMillis()
@@ -49,11 +55,16 @@ object TrackerState {
         startTimeMs = 0L
         autoStopAtMs = -1L
         BurrowSpeedFeature.resetSession()
-        currentSession = ConfigManager.SessionConfig()
+        currentSession = DianaConfig.SessionConfig()
         save()
     }
 
     fun tick() {
+        if (!ConfigManager.mainConfig.masterToggles.diana) {
+            isRunning = false
+            return
+        }
+
         if (!isRunning) return
         if (autoStopAtMs != -1L && getElapsedMs() >= autoStopAtMs) {
             stop()
@@ -62,7 +73,7 @@ object TrackerState {
     }
 
     fun save() {
-        ConfigManager.saveSession(currentSession.copy(elapsedMs = getElapsedMs()))
+        DianaConfig.saveDianaSession(currentSession.copy(elapsedMs = getElapsedMs()))
     }
 
     fun getElapsedMs(): Long {

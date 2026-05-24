@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.api
 
-import scqffold.qfoldmod.trackers.profit.ProfitData
+import scqffold.qfoldmod.features.diana.data.ProfitData
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 

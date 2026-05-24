@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.utils
+package scqffold.qfoldmod.core.utils
 
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag

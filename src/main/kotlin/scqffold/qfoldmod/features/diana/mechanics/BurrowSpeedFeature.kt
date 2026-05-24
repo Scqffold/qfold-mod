@@ -1,26 +1,32 @@
-package scqffold.qfoldmod.features
+package scqffold.qfoldmod.features.diana.mechanics
 
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.hud.TrackerState
-import scqffold.qfoldmod.trackers.profit.ProfitData
-import scqffold.qfoldmod.utils.HudTextRendererUtils
-import scqffold.qfoldmod.utils.NumberFormatUtils
+import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.core.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.NumberFormatUtils
 
 object BurrowSpeedFeature {
 
-    private var featureEnabled = false
-    private var configY: Int? = null
-    private var lastBurrowSessionTime = 0L
-    private var displayString = ""
-    private var displayExpiryTime = 0L
     private var hasDugSinceStart = false
+    private var lastBurrowSessionTime = 0L
+    private var displayExpiryTime = 0L
+    private var displayString = ""
+    private var configY: Int? = null
 
     fun init() {
-        val config = ConfigManager.loadGuiConfig()
-        featureEnabled = config.burrowSpeedTracker.enabled
-        configY = config.burrowSpeedTracker.y
-        resetSession()
+        val dianaConfig = DianaConfig.loadDianaGuiConfig()
+        configY = dianaConfig.burrowSpeedTracker.y
+    }
+
+    fun register() {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("qfoldmod", "burrow_speed_tracker")) { graphics, _ ->
+            if (!ConfigManager.mainConfig.runtimeToggles.diana.burrowSpeed) return@addLast
+            draw(graphics)
+        }
     }
 
     fun onTrackerStart() {
@@ -28,7 +34,7 @@ object BurrowSpeedFeature {
     }
 
     fun onBurrowDug(currentSessionMs: Long) {
-        if (!featureEnabled) return
+        if (!ConfigManager.mainConfig.runtimeToggles.diana.burrowSpeed) return
 
         val realWorldTime = System.currentTimeMillis()
         val persistentBurrowCount = ProfitData.getBurrows()
@@ -54,7 +60,7 @@ object BurrowSpeedFeature {
     }
 
     fun draw(graphics: GuiGraphics) {
-        if (!featureEnabled || !TrackerState.isRunning || !hasDugSinceStart) return
+        if (!hasDugSinceStart) return
         if (System.currentTimeMillis() > displayExpiryTime) return
 
         val finalY = configY ?: (HudTextRendererUtils.screenHeight() / 2 + 20)

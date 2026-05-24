@@ -1,11 +1,12 @@
-package scqffold.qfoldmod.trackers.profit
+package scqffold.qfoldmod.features.diana.mechanics
 
 import net.minecraft.world.item.ItemStack
-import scqffold.qfoldmod.hud.TrackerState
-import scqffold.qfoldmod.utils.ChatUtils.sendMessage
-import scqffold.qfoldmod.utils.ItemUtils.skyblockData
-import scqffold.qfoldmod.utils.ItemUtils.skyblockId
-import scqffold.qfoldmod.utils.ItemUtils.skyblockUuid
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
+import scqffold.qfoldmod.core.utils.ChatUtils.sendMessage
+import scqffold.qfoldmod.core.utils.ItemUtils.skyblockData
+import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
+import scqffold.qfoldmod.core.utils.ItemUtils.skyblockUuid
+import scqffold.qfoldmod.features.diana.data.ProfitData
 
 object CrownTracker {
 
@@ -24,7 +25,7 @@ object CrownTracker {
     }
 
     fun onHelmetChanged(newHelmet: ItemStack) {
-        if (!TrackerState.isRunning) {
+        if (!DianaTrackerState.isRunning) {
             if (lastTrackedCoins != -1L || trackedUuid != null) {
                 stopTracking()
             }

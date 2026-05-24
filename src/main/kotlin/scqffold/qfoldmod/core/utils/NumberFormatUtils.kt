@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.utils
+package scqffold.qfoldmod.core.utils
 
 object NumberFormatUtils {
 

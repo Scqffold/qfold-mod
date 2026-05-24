@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.utils
+package scqffold.qfoldmod.core.utils
 
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent

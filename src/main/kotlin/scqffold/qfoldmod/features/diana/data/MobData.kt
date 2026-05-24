@@ -1,6 +1,6 @@
-package scqffold.qfoldmod.trackers.mob
+package scqffold.qfoldmod.features.diana.data
 
-import scqffold.qfoldmod.hud.TrackerState
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 
 object MobData {
     private val mobCounts = mutableMapOf<String, Long>()
@@ -8,7 +8,7 @@ object MobData {
 
     fun load() {
         mobCounts.clear()
-        mobCounts.putAll(TrackerState.getSession().mobs)
+        mobCounts.putAll(DianaTrackerState.getSession().mobs)
         recalculateTotal()
     }
 
@@ -20,17 +20,17 @@ object MobData {
         val current = mobCounts[mobName] ?: 0L
         mobCounts[mobName] = current + 1L
         totalMobs++
-        val session = TrackerState.getSession()
-        TrackerState.updateSession(session.copy(mobs = mobCounts.toMap()))
-        TrackerState.save()
+        val session = DianaTrackerState.getSession()
+        DianaTrackerState.updateSession(session.copy(mobs = mobCounts.toMap()))
+        DianaTrackerState.save()
     }
 
     fun reset() {
         mobCounts.clear()
         totalMobs = 0L
-        val session = TrackerState.getSession()
-        TrackerState.updateSession(session.copy(mobs = emptyMap()))
-        TrackerState.save()
+        val session = DianaTrackerState.getSession()
+        DianaTrackerState.updateSession(session.copy(mobs = emptyMap()))
+        DianaTrackerState.save()
     }
 
     fun getDropChance(itemCount: Long, mobCount: Long): String {

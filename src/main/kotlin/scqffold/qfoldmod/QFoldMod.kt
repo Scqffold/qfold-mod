@@ -4,41 +4,39 @@ import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
-import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.commands.QFoldCommands
-import scqffold.qfoldmod.events.ChatListener
-import scqffold.qfoldmod.events.HelmetListener
+import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.core.events.ChatListener
+import scqffold.qfoldmod.core.events.HelmetListener
+import scqffold.qfoldmod.features.diana.DianaFeatures
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 
-import scqffold.qfoldmod.features.TrackerFeature
-import scqffold.qfoldmod.hud.TrackerState
-import scqffold.qfoldmod.trackers.mob.MobData
-import scqffold.qfoldmod.trackers.profit.CrownTracker
-import scqffold.qfoldmod.trackers.profit.ProfitData
+import scqffold.qfoldmod.features.general.TrackerFeature
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 
 object QFoldMod : ClientModInitializer {
     val logger = LoggerFactory.getLogger("qfold-mod")
 	val mc: Minecraft by lazy { Minecraft.getInstance() }
 
 	override fun onInitializeClient() {
-		logger.info("QFoldMod initialized for 1.21.11!")
-		TrackerState.init()
-		TrackerFeature.init()
-		TrackerFeature.register()
+		logger.info("QFoldMod initializing...")
 
+		ConfigManager.init()
+
+		DianaTrackerState.init()
 		ChatListener.register()
 		HelmetListener.register()
 
-		CrownTracker.init()
-
 		QFoldCommands.register()
 
+		TrackerFeature.init()
+		TrackerFeature.register()
+
 		ClientTickEvents.END_CLIENT_TICK.register {
-			TrackerState.tick()
+			DianaTrackerState.tick()
 		}
 
-		ProfitData.load()
-		MobData.load()
-
-		PriceSyncManager.startSyncLoop()
+		if (ConfigManager.mainConfig.masterToggles.diana) DianaFeatures.enable()
+		if (ConfigManager.mainConfig.masterToggles.dungeons) DungeonsFeatures.enable()
 	}
 }

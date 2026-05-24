@@ -2,7 +2,7 @@ package scqffold.qfoldmod.hud
 
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 
 class Tracker(
     val header: String,

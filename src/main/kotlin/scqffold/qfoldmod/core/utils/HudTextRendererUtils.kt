@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.utils
+package scqffold.qfoldmod.core.utils
 
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component

@@ -1,11 +1,11 @@
-package scqffold.qfoldmod.trackers.profit
+package scqffold.qfoldmod.features.diana.hud
 
 import scqffold.qfoldmod.api.ItemCategories
-import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.config.DianaConfig
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
-import scqffold.qfoldmod.hud.TrackerState
-import scqffold.qfoldmod.utils.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.diana.data.ProfitData
 
 object ProfitTracker {
 
@@ -13,7 +13,7 @@ object ProfitTracker {
 
     fun init() {
         ProfitData.load()
-        val guiConfig = ConfigManager.loadGuiConfig().profitTracker
+        val guiConfig = DianaConfig.loadDianaGuiConfig().profitTracker
 
         tracker = Tracker(
             header = "§e§lProfit",
@@ -65,7 +65,7 @@ object ProfitTracker {
                         val crownValue = ProfitData.getCrownCoins().toDouble()
                         val multiplier = ProfitData.getPrice("CROWN_COINS")
                         val totalValue = crownValue * multiplier
-                        val elapsedHours = TrackerState.getElapsedMs() / 3_600_000.0
+                        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
                         val crownPerHour = if (elapsedHours > 0) crownValue / elapsedHours else 0.0
                         val totalStr = "§6${NumberFormatUtils.formatCoins(totalValue)}"
                         val crownStr = "§6${NumberFormatUtils.formatCoins(crownValue)}"
@@ -79,7 +79,7 @@ object ProfitTracker {
                     valueColor = "§a",
                     getValue = {
                         val total = ProfitData.totalProfit
-                        val elapsedHours = TrackerState.getElapsedMs() / 3_600_000.0
+                        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
                         val perHour = if (elapsedHours > 0) total / elapsedHours else 0.0
                         val totalStr = "§a${NumberFormatUtils.formatCoins(total)}"
                         val rateStr = "§7(§b${NumberFormatUtils.formatCoins(perHour)}§7/hr§7)"
@@ -92,7 +92,7 @@ object ProfitTracker {
                     valueColor = "§b",
                     getValue = {
                         val burrows = ProfitData.getBurrows()
-                        val elapsedHours = TrackerState.getElapsedMs() / 3_600_000.0
+                        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
                         val perHour = if (elapsedHours > 0) burrows / elapsedHours else 0.0
                         val countStr = "§f${NumberFormatUtils.formatItemCount(burrows)}"
                         val rateStr = "§7(§b${NumberFormatUtils.formatItemRate(perHour)}§7/hr§7)"
@@ -104,8 +104,8 @@ object ProfitTracker {
                     labelColor = "§e",
                     valueColor = "§f",
                     getValue = {
-                        val color = if (TrackerState.isRunning) "§b" else "§7"
-                        "$color${TrackerState.getFormattedTime()}"
+                        val color = if (DianaTrackerState.isRunning) "§b" else "§7"
+                        "$color${DianaTrackerState.getFormattedTime()}"
                     }
                 )
             ),

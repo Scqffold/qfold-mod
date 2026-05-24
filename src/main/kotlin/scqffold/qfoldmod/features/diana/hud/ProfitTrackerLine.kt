@@ -1,8 +1,9 @@
-package scqffold.qfoldmod.trackers.profit
+package scqffold.qfoldmod.features.diana.hud
 
 import scqffold.qfoldmod.hud.TrackerLine
-import scqffold.qfoldmod.trackers.mob.MobData
-import scqffold.qfoldmod.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.diana.data.MobData
+import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.diana.data.ProfitData
 
 open class ProfitTrackerLine(
     label: String,
