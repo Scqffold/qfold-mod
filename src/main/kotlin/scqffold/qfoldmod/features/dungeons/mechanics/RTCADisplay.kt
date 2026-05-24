@@ -3,6 +3,7 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.resources.Identifier
+import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.MenuScraperUtils
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClass
@@ -26,7 +27,9 @@ object RTCADisplay {
 
     fun register() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("qfoldmod", "rtca_display")) { graphics, _ ->
-            if (!shouldRender || displayLines.isEmpty()) return@addLast
+            if (!ConfigManager.mainConfig.runtimeToggles.dungeons.rtcaDisplay || !shouldRender || displayLines.isEmpty()) {
+                return@addLast
+            }
             val xAnchor = 5
             var yAnchor = 5
             for (line in displayLines) {
@@ -42,11 +45,13 @@ object RTCADisplay {
                 val cleanName = snapshot.displayName.replace("§[0-9a-fk-orxX]".toRegex(), "").trim()
                 val baseClassName = cleanName.split(" ")[0]
                 val verifiedClass = DungeonsClass.fromRawName(baseClassName) ?: continue
+
                 val extractedData = DungeonsClassData.fromLore(verifiedClass, snapshot.displayName, snapshot.loreLines)
 
                 if (extractedData != null) {
-                    val currentLevel = extractedData.targetLevel - 1
-                    val remainingXp = if (currentLevel >= 49) 0L else DungeonsXP.getXpLeftToMax(currentLevel, extractedData.currentXp)
+                    val currentLevel = extractedData.currentLevel
+                    val remainingXp = if (currentLevel >= 50) 0L else DungeonsXP.getXpLeftToMax(currentLevel, extractedData.currentXp)
+
                     xpLeftMap[verifiedClass] = remainingXp
                 }
             }
