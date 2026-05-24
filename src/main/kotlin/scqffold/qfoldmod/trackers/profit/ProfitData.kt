@@ -1,12 +1,12 @@
 package scqffold.qfoldmod.trackers.profit
 
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 
 object ProfitData {
     data class CategoryTotals(val count: Long, val totalValue: Double)
 
-    private val counts get() = TrackerState.getSession().profit.toMutableMap()
+    private val counts = mutableMapOf<String, Long>()
     private val prices = mutableMapOf<String, Double>()
 
     var totalProfit: Double = 0.0
@@ -15,6 +15,8 @@ object ProfitData {
     fun load() {
         prices.clear()
         prices.putAll(ConfigManager.loadPrices())
+        counts.clear()
+        counts.putAll(TrackerState.getSession().profit)
         recalculateTotal()
     }
 
@@ -25,8 +27,8 @@ object ProfitData {
     fun getLineValue(skyblockId: String): Double = getCount(skyblockId) * getPrice(skyblockId)
 
     fun updateCount(skyblockId: String, count: Long) {
-        val updated = counts.apply { this[skyblockId] = count }
-        TrackerState.updateSession(TrackerState.getSession().copy(profit = updated))
+        counts[skyblockId] = count
+        TrackerState.updateSession(TrackerState.getSession().copy(profit = counts.toMap()))
         TrackerState.save()
         recalculateTotal()
     }
@@ -36,6 +38,10 @@ object ProfitData {
         ConfigManager.savePrices(prices)
         recalculateTotal()
     }
+
+    fun updateNpcPrices(npcPrices: Map<String, Double>) = updatePrices(npcPrices)
+    fun updateBazaarPrices(bazaarPrices: Map<String, Double>) = updatePrices(bazaarPrices)
+    fun updateAuctionPrices(auctionPrices: Map<String, Double>) = updatePrices(auctionPrices)
 
     fun updateCrownCoins(delta: Long) {
         val current = getCount("CROWN_COINS")
@@ -49,8 +55,9 @@ object ProfitData {
     }
 
     fun reset() {
-        val zeroed = ConfigManager.defaultProfitCounts.toMutableMap()
-        TrackerState.updateSession(TrackerState.getSession().copy(profit = zeroed))
+        counts.clear()
+        counts.putAll(ConfigManager.defaultProfitCounts)
+        TrackerState.updateSession(TrackerState.getSession().copy(profit = counts.toMap()))
         TrackerState.save()
         recalculateTotal()
     }

@@ -1,23 +1,33 @@
 package scqffold.qfoldmod.trackers.mob
 
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 
 object MobData {
+    private val mobCounts = mutableMapOf<String, Long>()
+    private var totalMobs: Long = 0L
 
-    fun getCount(mobName: String): Long = TrackerState.getSession().mobs[mobName] ?: 0L
+    fun load() {
+        mobCounts.clear()
+        mobCounts.putAll(TrackerState.getSession().mobs)
+        recalculateTotal()
+    }
 
-    fun getTotalMobs(): Long = TrackerState.getSession().mobs.values.sum()
+    fun getCount(mobName: String): Long = mobCounts[mobName] ?: 0L
+
+    fun getTotalMobs(): Long = totalMobs
 
     fun incrementMob(mobName: String) {
+        val current = mobCounts[mobName] ?: 0L
+        mobCounts[mobName] = current + 1L
+        totalMobs++
         val session = TrackerState.getSession()
-        val updated = session.mobs.toMutableMap().apply {
-            this[mobName] = (this[mobName] ?: 0L) + 1L
-        }
-        TrackerState.updateSession(session.copy(mobs = updated))
+        TrackerState.updateSession(session.copy(mobs = mobCounts.toMap()))
         TrackerState.save()
     }
 
     fun reset() {
+        mobCounts.clear()
+        totalMobs = 0L
         val session = TrackerState.getSession()
         TrackerState.updateSession(session.copy(mobs = emptyMap()))
         TrackerState.save()
@@ -32,5 +42,9 @@ object MobData {
         val total = getTotalMobs()
         if (total == 0L) return "N/A"
         return "%.2f%%".format(getCount(mobName).toDouble() / total.toDouble() * 100.0)
+    }
+
+    private fun recalculateTotal() {
+        totalMobs = mobCounts.values.sum()
     }
 }

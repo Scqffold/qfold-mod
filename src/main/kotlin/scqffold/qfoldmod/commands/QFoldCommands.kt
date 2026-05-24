@@ -7,7 +7,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 import scqffold.qfoldmod.trackers.mob.MobData
 import scqffold.qfoldmod.trackers.profit.CrownTracker
 import scqffold.qfoldmod.trackers.profit.ProfitData

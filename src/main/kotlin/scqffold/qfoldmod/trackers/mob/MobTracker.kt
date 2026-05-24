@@ -3,7 +3,7 @@ package scqffold.qfoldmod.trackers.mob
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 import scqffold.qfoldmod.utils.NumberFormatUtils
 
 object MobTracker {

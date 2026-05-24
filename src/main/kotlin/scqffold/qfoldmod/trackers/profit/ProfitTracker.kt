@@ -1,11 +1,10 @@
 package scqffold.qfoldmod.trackers.profit
 
-import scqffold.qfoldmod.api.BazaarApi
 import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 import scqffold.qfoldmod.utils.NumberFormatUtils
 
 object ProfitTracker {
@@ -114,19 +113,6 @@ object ProfitTracker {
             y = guiConfig.y,
             scale = guiConfig.scale
         )
-
-        BazaarApi.fetchPrices(
-            listOf(
-                "GRIFFIN_FEATHER",
-                "BRAIDED_GRIFFIN_FEATHER",
-                "DAEDALUS_STICK",
-                "MYTHOS_FRAGMENT",
-                "BRAIN_FOOD",
-                "FATEFUL_STINGER"
-            )
-        ) { prices ->
-            ProfitData.updatePrices(prices)
-        }
     }
 
     fun updateLine(skyblockId: String, count: Long) {

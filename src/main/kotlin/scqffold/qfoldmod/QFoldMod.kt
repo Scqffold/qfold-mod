@@ -4,17 +4,14 @@ import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
-import scqffold.qfoldmod.api.AuctionApi
-import scqffold.qfoldmod.api.BazaarApi
-import scqffold.qfoldmod.api.ItemCategories.auctionItems
-import scqffold.qfoldmod.api.ItemCategories.bazaarItems
-import scqffold.qfoldmod.api.NpcPrices
+import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.commands.QFoldCommands
 import scqffold.qfoldmod.events.ChatListener
 import scqffold.qfoldmod.events.HelmetListener
 
 import scqffold.qfoldmod.features.TrackerFeature
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
+import scqffold.qfoldmod.trackers.mob.MobData
 import scqffold.qfoldmod.trackers.profit.CrownTracker
 import scqffold.qfoldmod.trackers.profit.ProfitData
 
@@ -39,12 +36,9 @@ object QFoldMod : ClientModInitializer {
 			TrackerState.tick()
 		}
 
-		AuctionApi.fetchLowestBins(auctionItems) { prices ->
-			ProfitData.updatePrices(prices)
-		}
-		BazaarApi.fetchPrices(bazaarItems.toList()) { prices ->
-			ProfitData.updatePrices(prices)
-		}
-		ProfitData.updatePrices(NpcPrices.prices)
+		ProfitData.load()
+		MobData.load()
+
+		PriceSyncManager.startSyncLoop()
 	}
 }

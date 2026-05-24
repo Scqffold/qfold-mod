@@ -2,7 +2,7 @@ package scqffold.qfoldmod.features
 
 import net.minecraft.client.gui.GuiGraphics
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 import scqffold.qfoldmod.trackers.profit.ProfitData
 import scqffold.qfoldmod.utils.HudTextRendererUtils
 import scqffold.qfoldmod.utils.NumberFormatUtils

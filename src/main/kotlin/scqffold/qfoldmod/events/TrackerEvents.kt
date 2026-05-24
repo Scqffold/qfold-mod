@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.api.SkyblockItems
 import scqffold.qfoldmod.features.BurrowSpeedFeature
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 import scqffold.qfoldmod.trackers.mob.MobData
 import scqffold.qfoldmod.trackers.profit.ProfitData
 import scqffold.qfoldmod.trackers.profit.ProfitTracker

@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.trackers.profit
 
 import net.minecraft.world.item.ItemStack
-import scqffold.qfoldmod.tracker.TrackerState
+import scqffold.qfoldmod.hud.TrackerState
 import scqffold.qfoldmod.utils.ChatUtils.sendMessage
 import scqffold.qfoldmod.utils.ItemUtils.skyblockData
 import scqffold.qfoldmod.utils.ItemUtils.skyblockId

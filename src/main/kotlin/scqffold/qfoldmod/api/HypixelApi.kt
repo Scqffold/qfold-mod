@@ -9,11 +9,12 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
-object AuctionApi {
+object HypixelApi {
 
     private val client = HttpClient.newHttpClient()
     private val scope = CoroutineScope(Dispatchers.IO)
-    private const val BASE_URL = "https://sky.coflnet.com/api/auctions/tag"
+    private const val AUCTION_URL = "https://sky.coflnet.com/api/auctions/tag"
+    private const val BAZAAR_URL = "https://api.hypixel.net/skyblock/bazaar"
 
     fun fetchLowestBins(
         itemIds: Collection<String>,
@@ -38,7 +39,7 @@ object AuctionApi {
     private fun fetchLowestBin(itemId: String): Double? {
         return try {
             val request = HttpRequest.newBuilder()
-                .uri(URI.create("$BASE_URL/$itemId/active/bin"))
+                .uri(URI.create("$AUCTION_URL/$itemId/active/bin"))
                 .GET()
                 .build()
 
@@ -51,6 +52,32 @@ object AuctionApi {
         } catch (e: Exception) {
             e.printStackTrace()
             null
+        }
+    }
+
+    fun fetchBazaarPrices(productIds: Collection<String>, onComplete: (Map<String, Double>) -> Unit) {
+        scope.launch {
+            try {
+                val request = HttpRequest.newBuilder()
+                    .uri(URI.create(BAZAAR_URL))
+                    .GET()
+                    .build()
+
+                val response = client.send(request, HttpResponse.BodyHandlers.ofString())
+                val json = JsonParser.parseString(response.body()).asJsonObject
+                val products = json.getAsJsonObject("products")
+
+                val prices = mutableMapOf<String, Double>()
+                for (id in productIds) {
+                    val product = products.getAsJsonObject(id) ?: continue
+                    val quickStatus = product.getAsJsonObject("quick_status")
+                    prices[id] = quickStatus.get("buyPrice").asDouble
+                }
+
+                onComplete(prices)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 }

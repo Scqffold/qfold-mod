@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.tracker
+package scqffold.qfoldmod.hud
 
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.BurrowSpeedFeature
