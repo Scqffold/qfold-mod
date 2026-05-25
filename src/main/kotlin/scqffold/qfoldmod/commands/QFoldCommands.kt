@@ -17,9 +17,17 @@ object QFoldCommands {
     private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
         // Build the base command hub
         val root = literal("qf")
-            .then(DianaCommands.createDianaBranch())
+            .then(
+                literal("diana")
+                    .then(DianaCommands.createDianaBranch())
+                    .executes {
+                        ChatUtils.sendMessage("§6QFoldMod §7- Use §e/qf diana <start|stop|reset|crown>§7 for options.")
+                        1
+                    }
+            )
             .executes {
-                ChatUtils.sendMessage("§6QFoldMod §7- Use §e/qf diana <start|stop|reset|crown>§7 for options.")
+                val mc = net.minecraft.client.Minecraft.getInstance()
+                mc.execute { mc.setScreen(scqffold.qfoldmod.gui.QFoldScreen()) }
                 1
             }
             .build()
