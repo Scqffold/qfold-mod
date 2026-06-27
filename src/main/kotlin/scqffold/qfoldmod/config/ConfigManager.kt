@@ -2,6 +2,7 @@ package scqffold.qfoldmod.config
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
 import net.fabricmc.loader.api.FabricLoader
 import java.io.File
 
@@ -36,7 +37,9 @@ object ConfigManager {
     )
 
     data class DungeonsToggles(
-        val rtcaDisplay: Boolean = true
+        val lastBreathTracker: Boolean = true,
+        val rtcaDisplay: Boolean = true,
+        val terminalTitleFilter: Boolean = true
     )
 
     fun init() {
@@ -46,11 +49,43 @@ object ConfigManager {
     }
 
     fun loadMainConfig(): MainConfig {
-        if (!mainConfigFile.exists()) saveMainConfig(MainConfig())
-        return gson.fromJson(mainConfigFile.readText(), MainConfig::class.java)
+        if (!mainConfigFile.exists()) {
+            val default = MainConfig()
+            mainConfigFile.writeText(gson.toJson(default))
+            return default
+        }
+        return try {
+            val defaultJsonTree = gson.toJsonTree(MainConfig()).asJsonObject
+            val existingJsonTree = gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
+            deepMergeJson(defaultJsonTree, existingJsonTree)
+            val merged = gson.fromJson(defaultJsonTree, MainConfig::class.java)
+            mainConfigFile.writeText(gson.toJson(merged))
+            merged
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val default = MainConfig()
+            mainConfigFile.writeText(gson.toJson(default))
+            default
+        }
     }
 
     fun saveMainConfig(config: MainConfig) {
         mainConfigFile.writeText(gson.toJson(config))
+    }
+
+    fun deepMergeJson(target: JsonObject, source: JsonObject?) {
+        if (source == null) return
+        for ((key, sourceElement) in source.entrySet()) {
+            if (target.has(key)) {
+                val targetElement = target.get(key)
+                if (targetElement.isJsonObject && sourceElement.isJsonObject) {
+                    deepMergeJson(targetElement.asJsonObject, sourceElement.asJsonObject)
+                } else {
+                    target.add(key, sourceElement)
+                }
+            } else {
+                target.add(key, sourceElement)
+            }
+        }
     }
 }

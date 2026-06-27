@@ -11,6 +11,12 @@ object DianaConfig {
     private val dianaPricesFile = File(dianaSubDir, "prices.json")
     private val dianaSessionFile = File(dianaSubDir, "session.json")
 
+    var guiConfig: GuiConfig = GuiConfig()
+        private set
+
+    var sessionConfig: SessionConfig = SessionConfig()
+        private set
+
     data class GuiConfig(
         val profitTracker: TrackerConfig = TrackerConfig(5, 5, 1.0f),
         val mobTracker: TrackerConfig = TrackerConfig(5, 100, 1.0f),
@@ -26,36 +32,56 @@ object DianaConfig {
     )
 
     fun init() {
-        loadDianaGuiConfig()
-        loadDianaSession()
+        guiConfig = loadDianaGuiConfig()
+        saveDianaGuiConfig(guiConfig)
+
+        sessionConfig = loadDianaSession()
+        saveDianaSession(sessionConfig)
     }
 
     fun loadDianaGuiConfig(): GuiConfig {
-        if (!dianaConfigFile.exists()) saveDianaGuiConfig(GuiConfig())
-        return ConfigManager.gson.fromJson(dianaConfigFile.readText(), GuiConfig::class.java)
+        if (!dianaConfigFile.exists()) return GuiConfig()
+        return try {
+            val defaultJson = ConfigManager.gson.toJsonTree(GuiConfig()).asJsonObject
+            val existingJson = ConfigManager.gson.fromJson(dianaConfigFile.readText(), JsonObject::class.java)
+            ConfigManager.deepMergeJson(defaultJson, existingJson)
+            val merged = ConfigManager.gson.fromJson(defaultJson, GuiConfig::class.java)
+            dianaConfigFile.writeText(ConfigManager.gson.toJson(merged))
+            merged
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val default = GuiConfig()
+            dianaConfigFile.writeText(ConfigManager.gson.toJson(default))
+            default
+        }
     }
 
     fun saveDianaGuiConfig(config: GuiConfig) {
+        guiConfig = config
         dianaConfigFile.writeText(ConfigManager.gson.toJson(config))
     }
 
     fun loadDianaSession(): SessionConfig {
         if (!dianaSessionFile.exists()) {
-            val default = SessionConfig()
-            saveDianaSession(default)
-            return default
+            return SessionConfig(mobs = DianaDefaults.mobCounts)
         }
-        val json = ConfigManager.gson.fromJson(dianaSessionFile.readText(), JsonObject::class.java)
-        val elapsedMs = json.get("elapsedMs")?.asLong ?: 0L
-        val burrows = json.get("burrows")?.asLong ?: 0L
-
-        val profit = json.getAsJsonObject("profit")?.entrySet()?.associate { it.key to it.value.asLong } ?: emptyMap()
-        val mobs = json.getAsJsonObject("mobs")?.entrySet()?.associate { it.key to it.value.asLong } ?: emptyMap()
-
-        return SessionConfig(elapsedMs, burrows, DianaDefaults.profitCounts + profit, DianaDefaults.mobCounts + mobs)
+        return try {
+            val defaultJson = ConfigManager.gson.toJsonTree(SessionConfig(mobs = DianaDefaults.mobCounts)).asJsonObject
+            val existingJson = ConfigManager.gson.fromJson(dianaSessionFile.readText(), JsonObject::class.java)
+            ConfigManager.deepMergeJson(defaultJson, existingJson)
+            val merged = ConfigManager.gson.fromJson(defaultJson, SessionConfig::class.java)
+            dianaSessionFile.writeText(ConfigManager.gson.toJson(merged))
+            merged
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val default = SessionConfig(mobs = DianaDefaults.mobCounts)
+            dianaSessionFile.writeText(ConfigManager.gson.toJson(default))
+            default
+        }
     }
 
     fun saveDianaSession(session: SessionConfig) {
+        sessionConfig = session
         dianaSessionFile.writeText(ConfigManager.gson.toJson(session))
     }
 
@@ -64,9 +90,17 @@ object DianaConfig {
             dianaPricesFile.writeText(ConfigManager.gson.toJson(DianaDefaults.prices))
             return DianaDefaults.prices
         }
-        val json = ConfigManager.gson.fromJson(dianaPricesFile.readText(), JsonObject::class.java)
-        val loaded = json.entrySet().associate { it.key to it.value.asDouble }
-        return NpcPrices.prices + loaded
+        return try {
+            val defaultJson = ConfigManager.gson.toJsonTree(DianaDefaults.prices).asJsonObject
+            val existingJson = ConfigManager.gson.fromJson(dianaPricesFile.readText(), JsonObject::class.java)
+            ConfigManager.deepMergeJson(defaultJson, existingJson)
+            val json = ConfigManager.gson.fromJson(defaultJson, JsonObject::class.java)
+            val loaded = json.entrySet().associate { it.key to it.value.asDouble }
+            NpcPrices.prices + loaded
+        } catch (e: Exception) {
+            e.printStackTrace()
+            DianaDefaults.prices
+        }
     }
 
     fun savePrices(prices: Map<String, Double>) {

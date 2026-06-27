@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.config
 
+import com.google.gson.JsonObject
 import java.io.File
 
 object DungeonsConfig {
@@ -17,19 +18,24 @@ object DungeonsConfig {
 
     fun init() {
         currentConfig = loadDungeonsConfig()
+        saveDungeonsConfig(currentConfig)
     }
 
     fun loadDungeonsConfig(): DungeonFeaturesConfig {
         if (!dungeonsConfigFile.exists()) {
-            val default = DungeonFeaturesConfig()
-            saveDungeonsConfig(default)
-            return default
+            return DungeonFeaturesConfig()
         }
         return try {
-            ConfigManager.gson.fromJson(dungeonsConfigFile.readText(), DungeonFeaturesConfig::class.java) ?: DungeonFeaturesConfig()
-        } catch (_: Exception) {
+            val defaultJson = ConfigManager.gson.toJsonTree(DungeonFeaturesConfig()).asJsonObject
+            val existingJson = ConfigManager.gson.fromJson(dungeonsConfigFile.readText(), JsonObject::class.java)
+            ConfigManager.deepMergeJson(defaultJson, existingJson)
+            val merged = ConfigManager.gson.fromJson(defaultJson, DungeonFeaturesConfig::class.java)
+            dungeonsConfigFile.writeText(ConfigManager.gson.toJson(merged))
+            merged
+        } catch (e: Exception) {
+            e.printStackTrace()
             val default = DungeonFeaturesConfig()
-            saveDungeonsConfig(default)
+            dungeonsConfigFile.writeText(ConfigManager.gson.toJson(default))
             default
         }
     }
