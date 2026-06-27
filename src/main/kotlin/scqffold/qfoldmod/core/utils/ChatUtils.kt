@@ -20,6 +20,11 @@ object ChatUtils {
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
 
+    fun matchesRegex(message: String, regex: Regex): Boolean {
+        if (isSending) return false
+        return regex.matches(message)
+    }
+
     fun isBurrowDug(text: String): Boolean {
         return text.startsWith("You dug out a Griffin Burrow!") ||
                 text.startsWith("You finished the Griffin burrow chain!")
@@ -65,7 +70,7 @@ object ChatUtils {
         if (isSending) return
         isSending = true
         mc.player?.displayClientMessage(
-            Component.literal("§8[§6QFoldMod§8] §r$message"),
+            Component.literal("§8[§6QF§8] §r$message"),
             false
         )
         isSending = false

@@ -3,7 +3,9 @@
 	"package": "scqffold.qfoldmod.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin"
+		"ClientPacketMixin",
+		"GuiMixin",
+		"MinecraftMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

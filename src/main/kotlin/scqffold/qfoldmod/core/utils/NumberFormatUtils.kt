@@ -37,4 +37,8 @@ object NumberFormatUtils {
             else -> "§a-$formattedValue"
         }
     }
+
+    fun formatTicks(ticks: Long): String {
+        return "%.2f".format(ticks / 20.0)
+    }
 }
