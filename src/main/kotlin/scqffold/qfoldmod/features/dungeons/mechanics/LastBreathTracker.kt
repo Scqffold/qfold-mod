@@ -44,8 +44,8 @@ object LastBreathTracker {
     }
 
     fun handleIncomingEntity(packet: ClientboundAddEntityPacket) {
-        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.lastBreathTracker) return
-        if (!expectingLastBreathArrow || DungeonUtils.phase2StartTick == -1L) {
+        if (!expectingLastBreathArrow) return
+        if (DungeonUtils.phase2StartTick == -1L) {
             expectingLastBreathArrow = false
             return
         }

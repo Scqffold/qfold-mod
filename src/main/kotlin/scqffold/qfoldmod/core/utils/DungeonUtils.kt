@@ -14,8 +14,7 @@ object DungeonUtils {
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { _ ->
             if (phase2StartTick != -1L && tickCounter++ % 20 == 0) {
-                if (!LocationUtils.currentArea.contains("The Catacombs", ignoreCase = true)) {
-                    println("[QFold-Dungeons] 🗺️ Player left Dungeon floor. Resetting phase 2 tracking.")
+                if (!LocationUtils.currentArea.contains("Catacombs", ignoreCase = true)) {
                     reset()
                 }
             }
@@ -25,7 +24,6 @@ object DungeonUtils {
 
     fun triggerPhase2Start() {
         phase2StartTick = LastBreathTracker.currentServerWorldTick
-        println("[QFold-Dungeons] ⚔️ Phase 2 Started at Server Tick: $phase2StartTick")
     }
 
     fun triggerPhase2End() {
