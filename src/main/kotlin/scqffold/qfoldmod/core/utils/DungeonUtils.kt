@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.core.utils
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
 
 object DungeonUtils {
@@ -9,11 +9,9 @@ object DungeonUtils {
     var phase2StartTick: Long = -1L
         private set
 
-    private var tickCounter = 0
-
     fun init() {
-        ClientTickEvents.END_CLIENT_TICK.register { _ ->
-            if (phase2StartTick != -1L && tickCounter++ % 20 == 0) {
+        ServerTickEvent.register {
+            if (phase2StartTick != -1L) {
                 if (!LocationUtils.currentArea.contains("Catacombs", ignoreCase = true)) {
                     reset()
                 }
@@ -27,6 +25,7 @@ object DungeonUtils {
     }
 
     fun triggerPhase2End() {
+        ChatUtils.sendMessage("§Phase 2 completed in §e${NumberFormatUtils.formatTicks(LastBreathTracker.currentServerWorldTick - phase2StartTick)}s§a.")
         if (phase2StartTick != -1L) {
             reset()
         }

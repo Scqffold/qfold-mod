@@ -1,11 +1,11 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.world.entity.EntityType
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
@@ -20,10 +20,8 @@ object LastBreathTracker {
     private var expectingLastBreathArrow = false
 
     fun init() {
-        ClientTickEvents.END_CLIENT_TICK.register { mc ->
-            if (mc.level != null && !mc.isPaused) {
-                currentServerWorldTick++
-            }
+        ServerTickEvent.register {
+            currentServerWorldTick++
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> reset() }
     }
