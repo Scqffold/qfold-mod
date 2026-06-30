@@ -18,10 +18,10 @@ object ConfigManager {
         private set
 
     data class MainConfig(
-        val masterToggles: BootToggles = BootToggles(),
+        val masterToggles: MasterToggles = MasterToggles(),
         val runtimeToggles: RuntimeToggles = RuntimeToggles()
     )
-    data class BootToggles(
+    data class MasterToggles(
         val diana: Boolean = true,
         val dungeons: Boolean = true
     )
