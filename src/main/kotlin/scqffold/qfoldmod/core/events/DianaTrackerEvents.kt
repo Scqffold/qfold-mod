@@ -1,14 +1,14 @@
-package scqffold.qfoldmod.features.diana.events
+package scqffold.qfoldmod.core.events
 
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.api.SkyblockItems
 import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
-import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.hud.ProfitTracker
+import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 
 object DianaTrackerEvents {
     fun onChatMessage(message: Component) {

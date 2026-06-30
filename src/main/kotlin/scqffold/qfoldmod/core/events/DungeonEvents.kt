@@ -1,7 +1,7 @@
-package scqffold.qfoldmod.features.dungeons.events
+package scqffold.qfoldmod.core.events
 
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.core.utils.ChatUtils.matchesRegex
+import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
 
 object DungeonEvents {
@@ -10,9 +10,9 @@ object DungeonEvents {
 
     fun onChatMessage(message: Component) {
         val cleanText = message.string.trim()
-        if (matchesRegex(cleanText, P2StartRegex)) {
+        if (ChatUtils.matchesRegex(cleanText, P2StartRegex)) {
             DungeonUtils.triggerPhase2Start()
-        } else if (matchesRegex(cleanText, P3StartRegex)) {
+        } else if (ChatUtils.matchesRegex(cleanText, P3StartRegex)) {
             DungeonUtils.triggerPhase2End()
         }
     }
