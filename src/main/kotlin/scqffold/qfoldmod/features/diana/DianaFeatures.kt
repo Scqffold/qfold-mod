@@ -32,7 +32,7 @@ object DianaFeatures {
             ),
             BoolFeature(
                 name = "Burrow Speed",
-                description = "Tracks time between burrows",
+                description = "Shows last burrow to average time comparison",
                 contentHeight = 24,
                 getter = { ConfigManager.mainConfig.runtimeToggles.diana.burrowSpeed },
                 configPath = "runtimeToggles.diana.burrowSpeed"
