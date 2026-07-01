@@ -32,6 +32,19 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             width = width,
             height = height
         )
+        collapseAll()
+    }
+
+    private fun collapseAll() {
+        animProgress.clear()
+        categories.forEach { cat ->
+            cat.features.forEach { collapseFeature(it) }
+        }
+    }
+
+    private fun collapseFeature(feature: Feature) {
+        feature.expanded = false
+        feature.dropdown.forEach { collapseFeature(it) }
     }
 
     private fun updateAnimations() {
