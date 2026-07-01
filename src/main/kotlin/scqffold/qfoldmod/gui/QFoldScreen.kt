@@ -26,16 +26,18 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         Category("Diana", listOf(
             Feature("Burrow Splits", "Tracks time between burrows", contentHeight = 20, dropdown = listOf(
                 Feature("Show in HUD", "Displays splits on your HUD", contentHeight = 16),
+                Feature("Auto Reset", "Resets splits each new burrow session", contentHeight = 16),
+                Feature("Auto Reset", "Resets splits each new burrow session", contentHeight = 16),
                 Feature("Auto Reset", "Resets splits each new burrow session", contentHeight = 16)
             )),
             Feature("Shard Tracker", "Tracks shards per mob", contentHeight = 20, dropdown = listOf(
                 Feature("Show in HUD", "Displays shard count on HUD", contentHeight = 16),
                 Feature("Per Mob Breakdown", "Shows shards per mob type", contentHeight = 16)
             )),
+            Feature("Burrow Chime", "Plays a sound when a burrow is nearby", contentHeight = 20),
             Feature("Profit Tracker", "Tracks Diana session profit", contentHeight = 20, dropdown = listOf(
                 Feature("Include Pet Items", "Counts pet item drops in profit", contentHeight = 16)
-            )),
-            Feature("Burrow Chime", "Plays a sound when a burrow is nearby", contentHeight = 20)
+            ))
         )),
         Category("Dungeons", listOf(
             Feature("Run Tracker", "Tracks dungeon runs", contentHeight = 20, dropdown = listOf(
@@ -100,7 +102,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             hoveredFeature = null
             return
         }
-        if (System.currentTimeMillis() - mouseStillSince < 1000) {
+        if (System.currentTimeMillis() - mouseStillSince < 500) {
             hoveredFeature = null
             return
         }

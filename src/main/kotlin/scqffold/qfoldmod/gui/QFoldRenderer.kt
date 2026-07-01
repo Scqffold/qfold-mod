@@ -76,7 +76,7 @@ object QFoldRenderer {
         indentLevel: Int
     ): Int {
         val rowHeight = if (indentLevel > 0) 18 else 24
-        val padding = if (indentLevel > 0) 1 else FEATURE_PADDING
+        val padding = if (indentLevel > 0) 0 else FEATURE_PADDING
         var h = 0
         features.forEach { feature ->
             h += rowHeight + padding
@@ -100,7 +100,7 @@ object QFoldRenderer {
         val isSub = indentLevel > 0
         val radius = if (isSub) TOGGLE_RADIUS_SUB else TOGGLE_RADIUS
         val rowHeight = if (isSub) 18 else 24
-        val padding = if (isSub) 1 else FEATURE_PADDING
+        val padding = if (isSub) 0 else FEATURE_PADDING
         var y = startY
         var lastToggleY = -1
 
@@ -110,11 +110,17 @@ object QFoldRenderer {
             val rowY1 = y
             val rowY2 = y + rowHeight
 
+            // Compute progress and visibleDropH first so separator can react to it
             val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
+            var visibleDropH = 0
+            var fullDropH: Int
+            if (feature.dropdown.isNotEmpty() && progress > 0f) {
+                fullDropH = measureDropHeight(feature.dropdown, indentLevel + 1)
+                visibleDropH = (progress * fullDropH).toInt()
+            }
 
-            // Draw feature row
             val bg = if (isSub) COLOR_BG_SUB else COLOR_BG_LIGHT
-            graphics.fill(bgX1, rowY1, rowX2, rowY2, bg)// top separator, slides with row
+            graphics.fill(bgX1, rowY1, rowX2, rowY2, bg)
 
             val textY = rowY1 + (rowHeight - HudTextRendererUtils.textRenderer.lineHeight) / 2 + 1
             val toggleY = textY + HudTextRendererUtils.textRenderer.lineHeight / 2 - 1
@@ -132,30 +138,30 @@ object QFoldRenderer {
             val textX = toggleX + radius + 6
             HudTextRendererUtils.drawText(graphics, feature.name, textX, textY, COLOR_TEXT)
 
-            // Feature's own separator — always fixed at rowY2
-            graphics.fill(bgX1, rowY2, rowX2, rowY2 + 1, 0x55FFFFFF)
+            // Bottom separator: fixed when collapsed, replaced by trailing separator when expanding
+            if (!isSub && visibleDropH == 0) {
+                graphics.fill(bgX1, rowY2, rowX2, rowY2 + 1, 0x55FFFFFF)
+            }
 
-            // Dropdown slides in below separator
-            var visibleDropH = 0
-            if (feature.dropdown.isNotEmpty() && progress > 0f) {
-                val fullDropH = measureDropHeight(feature.dropdown, indentLevel + 1)
-                visibleDropH = (progress * fullDropH).toInt()
+            if (visibleDropH > 0) {
+                val clipTop = rowY2
+                val clipBottom = clipTop + visibleDropH
+                graphics.enableScissor(bgX1, clipTop, rowX2, clipBottom)
+                val (_, childLastToggleY) = drawFeaturesInternal(
+                    graphics, layout, feature.dropdown,
+                    if (progress >= 1f) hitboxes else mutableListOf(),
+                    clipTop, indentLevel + 1, toggleX, animProgress
+                )
+                graphics.disableScissor()
 
-                if (visibleDropH > 0) {
-                    val clipTop = rowY2 + 1
-                    val clipBottom = clipTop + visibleDropH
-                    graphics.enableScissor(bgX1, clipTop, rowX2, clipBottom)
-                    val (_, childLastToggleY) = drawFeaturesInternal(
-                        graphics, layout, feature.dropdown,
-                        if (progress >= 1f) hitboxes else mutableListOf(),
-                        clipTop, indentLevel + 1, toggleX, animProgress
-                    )
-                    graphics.disableScissor()
+                if (childLastToggleY >= 0) {
+                    val stemEnd = minOf(childLastToggleY, clipBottom)
+                    graphics.fill(toggleX, toggleY + radius, toggleX + 1, stemEnd, COLOR_LINE)
+                }
 
-                    if (childLastToggleY >= 0) {
-                        val stemEnd = minOf(childLastToggleY, clipBottom)
-                        graphics.fill(toggleX, toggleY + radius, toggleX + 1, stemEnd, COLOR_LINE)
-                    }
+                // Trailing separator at bottom of visible drop area — acts as top border for next feature
+                if (!isSub) {
+                    graphics.fill(bgX1, clipBottom, rowX2, clipBottom + 1, 0x55FFFFFF)
                 }
             }
 
