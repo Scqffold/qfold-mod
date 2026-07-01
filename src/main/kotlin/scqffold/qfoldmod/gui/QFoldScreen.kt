@@ -22,32 +22,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         .orElse(null)
         ?.metadata?.version?.friendlyString ?: "unknown"
 
-    val categories = listOf(
-        Category("Diana", listOf(
-            Feature("Burrow Splits", "Tracks time between burrows", contentHeight = 20, dropdown = listOf(
-                Feature("Show in HUD", "Displays splits on your HUD", contentHeight = 16),
-                Feature("Auto Reset", "Resets splits each new burrow session", contentHeight = 16),
-                Feature("Auto Reset", "Resets splits each new burrow session", contentHeight = 16),
-                Feature("Auto Reset", "Resets splits each new burrow session", contentHeight = 16)
-            )),
-            Feature("Shard Tracker", "Tracks shards per mob", contentHeight = 20, dropdown = listOf(
-                Feature("Show in HUD", "Displays shard count on HUD", contentHeight = 16),
-                Feature("Per Mob Breakdown", "Shows shards per mob type", contentHeight = 16)
-            )),
-            Feature("Burrow Chime", "Plays a sound when a burrow is nearby", contentHeight = 20),
-            Feature("Profit Tracker", "Tracks Diana session profit", contentHeight = 20, dropdown = listOf(
-                Feature("Include Pet Items", "Counts pet item drops in profit", contentHeight = 16)
-            ))
-        )),
-        Category("Dungeons", listOf(
-            Feature("Run Tracker", "Tracks dungeon runs", contentHeight = 20, dropdown = listOf(
-                Feature("Show Floor", "Displays current floor", contentHeight = 16),
-                Feature("Show Deaths", "Tracks deaths per run", contentHeight = 16)
-            )),
-            Feature("Last Breath Timer", "Shows bow release timing", contentHeight = 20)
-        ))
-    )
-
+    val categories = FeatureRegistry.categories
     var selectedCategory = categories.first()
 
     override fun init() {
@@ -63,15 +38,20 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val speed = 0.15f
         categories.forEach { cat ->
             cat.features.forEach { feature ->
-                if (feature.dropdown.isNotEmpty()) {
-                    val current = animProgress.getOrDefault(feature, 0f)
-                    val target = if (feature.expanded) 1f else 0f
-                    val delta = target - current
-                    animProgress[feature] = if (kotlin.math.abs(delta) < 0.005f) target
-                    else current + delta * speed
-                }
+                updateFeatureAnim(feature, speed)
             }
         }
+    }
+
+    private fun updateFeatureAnim(feature: Feature, speed: Float) {
+        if (feature.dropdown.isNotEmpty()) {
+            val current = animProgress.getOrDefault(feature, 0f)
+            val target = if (feature.expanded) 1f else 0f
+            val delta = target - current
+            animProgress[feature] = if (kotlin.math.abs(delta) < 0.005f) target
+            else current + delta * speed
+        }
+        feature.dropdown.forEach { updateFeatureAnim(it, speed) }
     }
 
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
@@ -82,9 +62,31 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
         updateAnimations()
 
+        val isMaster = selectedCategory.name == "Master"
+        val isDisabled = !FeatureRegistry.isCategoryEnabled(selectedCategory)
+
+        if (isMaster) {
+            QFoldRenderer.drawWarningBanner(
+                graphics, layout,
+                "WARNING: Master toggles will only take effect on the next launch!"
+            )
+        }
+
+        if (isDisabled) {
+            QFoldRenderer.drawWarningBanner(
+                graphics, layout,
+                "This category is disabled. To enable it, toggle this category in \"Master\"."
+            )
+        }
+
+        val bannerOffset = when {
+            isMaster || isDisabled -> QFoldRenderer.WARNING_BANNER_HEIGHT + 1
+            else -> 0
+        }
+
         val hitboxes = mutableListOf<FeatureHitbox>()
-        QFoldRenderer.drawFeatures(graphics, layout, selectedCategory.features, hitboxes, animProgress)
-        featureHitboxes = hitboxes
+        QFoldRenderer.drawFeatures(graphics, layout, selectedCategory.features, hitboxes, animProgress, isDisabled, bannerOffset)
+        featureHitboxes = if (isDisabled) emptyList() else hitboxes
 
         updateHoverState(mouseX, mouseY)
         hoveredFeature?.let { feature ->
@@ -126,11 +128,23 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             }
         }
 
+        // Block interaction if category is disabled
+        if (!FeatureRegistry.isCategoryEnabled(selectedCategory)) return true
+
         val hit = featureHitboxes.firstOrNull { mx in it.rowX1..it.rowX2 && my in it.rowY1..it.rowY2 }
         if (hit != null) {
             when (event.button()) {
-                0 -> hit.feature.enabled = !hit.feature.enabled
-                1 -> hit.feature.expanded = !hit.feature.expanded
+                0 -> {
+                    if (hit.feature is BoolFeature) {
+                        val newValue = !hit.feature.getter()
+                        hit.feature.writer(hit.feature.configPath, newValue)
+                    }
+                }
+                1 -> {
+                    if (hit.feature.dropdown.isNotEmpty()) {
+                        hit.feature.expanded = !hit.feature.expanded
+                    }
+                }
             }
             return true
         }

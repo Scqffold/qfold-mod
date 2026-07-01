@@ -16,6 +16,7 @@ object ConfigManager {
 
     var mainConfig: MainConfig = MainConfig()
         private set
+    private var mainConfigJson: JsonObject = JsonObject()
 
     data class MainConfig(
         val masterToggles: MasterToggles = MasterToggles(),
@@ -54,6 +55,7 @@ object ConfigManager {
             mainConfigFile.writeText(gson.toJson(default))
             return default
         }
+        mainConfigJson = gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
         return try {
             val defaultJsonTree = gson.toJsonTree(MainConfig()).asJsonObject
             val existingJsonTree = gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
@@ -71,6 +73,17 @@ object ConfigManager {
 
     fun saveMainConfig(config: MainConfig) {
         mainConfigFile.writeText(gson.toJson(config))
+    }
+
+    fun setConfigValue(path: String, value: Boolean) {
+        val parts = path.split(".")
+        var node = mainConfigJson
+        for (part in parts.dropLast(1)) {
+            node = node.getAsJsonObject(part)
+        }
+        node.addProperty(parts.last(), value)
+        mainConfigFile.writeText(gson.toJson(mainConfigJson))
+        mainConfig = gson.fromJson(mainConfigJson, MainConfig::class.java)
     }
 
     fun deepMergeJson(target: JsonObject, source: JsonObject?) {
