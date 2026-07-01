@@ -16,7 +16,7 @@ object QFoldRenderer {
     private val COLOR_BG_LIGHT = 0xFF262626.toInt()
     private val COLOR_BG_SUB = 0xFF1E1E1E.toInt()
     private val COLOR_BG_SELECTED = 0xFF2E2E2E.toInt()
-    private val COLOR_DIVIDER = 0xFF555555.toInt()
+    private val COLOR_DIVIDER = 0xFF777777.toInt()
     private val COLOR_TEXT = 0xFFFFFFFF.toInt()
     private val COLOR_TEXT_SELECTED = 0xFF6AB0FF.toInt()
     private val COLOR_LINE = 0xFF4A9EFF.toInt()
@@ -59,6 +59,22 @@ object QFoldRenderer {
             y += CATEGORY_HEIGHT
         }
         graphics.fill(0, layout.splitY, layout.splitX, layout.splitY + 1, COLOR_DIVIDER)
+    }
+
+    private fun drawChevron(graphics: GuiGraphics, x: Int, centerY: Int, expanded: Boolean) {
+        if (expanded) {
+            // Down chevron
+            graphics.fill(x,     centerY - 2, x + 7, centerY - 1, COLOR_TEXT)
+            graphics.fill(x + 1, centerY - 1, x + 6, centerY,     COLOR_TEXT)
+            graphics.fill(x + 2, centerY,     x + 5, centerY + 1, COLOR_TEXT)
+            graphics.fill(x + 3, centerY + 1, x + 4, centerY + 2, COLOR_TEXT)
+        } else {
+            // Right chevron
+            graphics.fill(x + 1, centerY - 3, x + 2, centerY + 4, COLOR_TEXT)
+            graphics.fill(x + 2, centerY - 2, x + 3, centerY + 3, COLOR_TEXT)
+            graphics.fill(x + 3, centerY - 1, x + 4, centerY + 2, COLOR_TEXT)
+            graphics.fill(x + 4, centerY,     x + 5, centerY + 1, COLOR_TEXT)
+        }
     }
 
     fun drawFeatures(
@@ -138,9 +154,13 @@ object QFoldRenderer {
             val textX = toggleX + radius + 6
             HudTextRendererUtils.drawText(graphics, feature.name, textX, textY, COLOR_TEXT)
 
+            if (feature.dropdown.isNotEmpty()) {
+                drawChevron(graphics, rowX2 - 16, rowY1 + rowHeight / 2, feature.expanded)
+            }
+
             // Bottom separator: fixed when collapsed, replaced by trailing separator when expanding
             if (!isSub && visibleDropH == 0) {
-                graphics.fill(bgX1, rowY2, rowX2, rowY2 + 1, 0x55FFFFFF)
+                graphics.fill(bgX1, rowY2, rowX2, rowY2 + 1, COLOR_DIVIDER)
             }
 
             if (visibleDropH > 0) {
@@ -161,7 +181,7 @@ object QFoldRenderer {
 
                 // Trailing separator at bottom of visible drop area — acts as top border for next feature
                 if (!isSub) {
-                    graphics.fill(bgX1, clipBottom, rowX2, clipBottom + 1, 0x55FFFFFF)
+                    graphics.fill(bgX1, clipBottom, rowX2, clipBottom + 1, COLOR_DIVIDER)
                 }
             }
 
