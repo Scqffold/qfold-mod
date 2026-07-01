@@ -94,10 +94,10 @@ object QFoldRenderer {
             graphics.fill(x + 2, centerY,     x + 5, centerY + 1, color)
             graphics.fill(x + 3, centerY + 1, x + 4, centerY + 2, color)
         } else {
-            graphics.fill(x + 1, centerY - 3, x + 2, centerY + 4, color)
-            graphics.fill(x + 2, centerY - 2, x + 3, centerY + 3, color)
-            graphics.fill(x + 3, centerY - 1, x + 4, centerY + 2, color)
-            graphics.fill(x + 4, centerY,     x + 5, centerY + 1, color)
+            graphics.fill(x + 2, centerY - 4, x + 3, centerY + 3, COLOR_TEXT)
+            graphics.fill(x + 3, centerY - 3, x + 4, centerY + 2, COLOR_TEXT)
+            graphics.fill(x + 4, centerY - 2, x + 5, centerY + 1, COLOR_TEXT)
+            graphics.fill(x + 5, centerY - 1, x + 6, centerY,     COLOR_TEXT)
         }
     }
 
