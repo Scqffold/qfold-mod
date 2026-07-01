@@ -6,56 +6,45 @@ import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 object QFoldRenderer {
 
     const val CATEGORY_HEIGHT = 24
-    const val FEATURE_PADDING = 6
+    const val FEATURE_PADDING = 2
+    const val TOGGLE_RADIUS = 5
+    const val TOGGLE_RADIUS_SUB = 4
+    const val TOGGLE_MARGIN = 10
 
     private val COLOR_BG_DARK = 0xFF0D0D0D.toInt()
     private val COLOR_BG_MID = 0xFF1A1A1A.toInt()
     private val COLOR_BG_LIGHT = 0xFF262626.toInt()
+    private val COLOR_BG_SUB = 0xFF1E1E1E.toInt()
     private val COLOR_BG_SELECTED = 0xFF2E2E2E.toInt()
     private val COLOR_DIVIDER = 0xFF555555.toInt()
     private val COLOR_TEXT = 0xFFFFFFFF.toInt()
     private val COLOR_TEXT_SELECTED = 0xFF6AB0FF.toInt()
+    private val COLOR_LINE = 0xFF4A9EFF.toInt()
 
-    fun drawMainContainer(
-        graphics: GuiGraphics,
-        layout: QFoldLayout,
-        modVersion: String
-    ) {
-        // Panels
+    fun drawMainContainer(graphics: GuiGraphics, layout: QFoldLayout, modVersion: String) {
         graphics.fill(0, 0, layout.splitX, layout.splitY, COLOR_BG_DARK)
         graphics.fill(0, layout.splitY, layout.splitX, layout.height, COLOR_BG_MID)
         graphics.fill(layout.splitX, 0, layout.width, layout.splitY, COLOR_BG_DARK)
         graphics.fill(layout.splitX, layout.splitY, layout.width, layout.height, COLOR_BG_LIGHT)
 
-        // Text
         val title = "QFold"
         val titleX = (layout.splitX - HudTextRendererUtils.textRenderer.width(title)) / 2
         val titleY = (layout.splitY - HudTextRendererUtils.textRenderer.lineHeight) / 2
         HudTextRendererUtils.drawText(graphics, title, titleX, titleY, COLOR_TEXT)
         drawModInfo(graphics, layout, modVersion)
 
-        // Dividers
         graphics.fill(0, layout.splitY, layout.width, layout.splitY + 1, COLOR_DIVIDER)
         graphics.fill(layout.splitX, 0, layout.splitX + 1, layout.height, COLOR_DIVIDER)
     }
 
-    fun drawModInfo(
-        graphics: GuiGraphics,
-        layout: QFoldLayout,
-        modVersion: String
-    ) {
+    fun drawModInfo(graphics: GuiGraphics, layout: QFoldLayout, modVersion: String) {
         val text = "Version $modVersion"
         val x = layout.splitX + (layout.width - layout.splitX - HudTextRendererUtils.textRenderer.width(text)) / 2
         val y = (layout.splitY - HudTextRendererUtils.textRenderer.lineHeight) / 2
         HudTextRendererUtils.drawText(graphics, text, x, y, COLOR_TEXT)
     }
 
-    fun drawCategories(
-        graphics: GuiGraphics,
-        layout: QFoldLayout,
-        categories: List<Category>,
-        selected: Category
-    ) {
+    fun drawCategories(graphics: GuiGraphics, layout: QFoldLayout, categories: List<Category>, selected: Category) {
         var y = layout.splitY
         categories.forEach { category ->
             val isSelected = category == selected
@@ -76,27 +65,111 @@ object QFoldRenderer {
         graphics: GuiGraphics,
         layout: QFoldLayout,
         features: List<Feature>,
-        indentLevel: Int = 0
+        hitboxes: MutableList<FeatureHitbox>,
+        animProgress: Map<Feature, Float> = emptyMap()
+    ) {
+        drawFeaturesInternal(graphics, layout, features, hitboxes, layout.splitY + 1, 0, -1, animProgress)
+    }
+
+    private fun measureDropHeight(
+        features: List<Feature>,
+        indentLevel: Int
     ): Int {
-        val indent = indentLevel * 12
-        var y = layout.splitY + 1
-
+        val rowHeight = if (indentLevel > 0) 18 else 24
+        val padding = if (indentLevel > 0) 1 else FEATURE_PADDING
+        var h = 0
         features.forEach { feature ->
-            val bg = if (indentLevel > 0) 0xFF1E1E1E.toInt() else COLOR_BG_LIGHT
-            graphics.fill(layout.splitX + indent + 1, y, layout.width, y + feature.contentHeight, bg)
-
-            val textY = y + (feature.contentHeight - HudTextRendererUtils.textRenderer.lineHeight) / 2
-            HudTextRendererUtils.drawText(graphics, feature.name, layout.splitX + indent + 7, textY, COLOR_TEXT)
-            HudTextRendererUtils.drawTextRightAligned(graphics, feature.description, layout.width - 6, textY, 0xFFAAAAAA.toInt())
-
-            graphics.fill(layout.splitX + indent + 1, y + feature.contentHeight, layout.width, y + feature.contentHeight + 1, 0x22FFFFFF)
-
-            y += feature.contentHeight + FEATURE_PADDING
-
-            if (feature.expanded && feature.dropdown.isNotEmpty()) {
-                y = drawFeatures(graphics, layout, feature.dropdown, indentLevel + 1)
+            h += rowHeight + padding
+            if (feature.dropdown.isNotEmpty()) {
+                h += measureDropHeight(feature.dropdown, indentLevel + 1)
             }
         }
-        return y
+        return h
+    }
+
+    private fun drawFeaturesInternal(
+        graphics: GuiGraphics,
+        layout: QFoldLayout,
+        features: List<Feature>,
+        hitboxes: MutableList<FeatureHitbox>,
+        startY: Int,
+        indentLevel: Int,
+        parentToggleX: Int,
+        animProgress: Map<Feature, Float>
+    ): Pair<Int, Int> {
+        val isSub = indentLevel > 0
+        val radius = if (isSub) TOGGLE_RADIUS_SUB else TOGGLE_RADIUS
+        val rowHeight = if (isSub) 18 else 24
+        val padding = if (isSub) 1 else FEATURE_PADDING
+        var y = startY
+        var lastToggleY = -1
+
+        features.forEach { feature ->
+            val bgX1 = layout.splitX + 1
+            val rowX2 = layout.width
+            val rowY1 = y
+            val rowY2 = y + rowHeight
+
+            val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
+
+            // Draw feature row
+            val bg = if (isSub) COLOR_BG_SUB else COLOR_BG_LIGHT
+            graphics.fill(bgX1, rowY1, rowX2, rowY2, bg)// top separator, slides with row
+
+            val textY = rowY1 + (rowHeight - HudTextRendererUtils.textRenderer.lineHeight) / 2 + 1
+            val toggleY = textY + HudTextRendererUtils.textRenderer.lineHeight / 2 - 1
+            lastToggleY = toggleY
+
+            val toggleX = if (isSub && parentToggleX >= 0) parentToggleX + 5 + radius
+            else bgX1 + TOGGLE_MARGIN
+
+            if (isSub && parentToggleX >= 0) {
+                graphics.fill(parentToggleX, toggleY, toggleX - radius, toggleY + 1, COLOR_LINE)
+            }
+
+            ToggleRenderer.drawToggle(graphics, toggleX, toggleY, radius, feature.enabled)
+
+            val textX = toggleX + radius + 6
+            HudTextRendererUtils.drawText(graphics, feature.name, textX, textY, COLOR_TEXT)
+
+            // Feature's own separator — always fixed at rowY2
+            graphics.fill(bgX1, rowY2, rowX2, rowY2 + 1, 0x55FFFFFF)
+
+            // Dropdown slides in below separator
+            var visibleDropH = 0
+            if (feature.dropdown.isNotEmpty() && progress > 0f) {
+                val fullDropH = measureDropHeight(feature.dropdown, indentLevel + 1)
+                visibleDropH = (progress * fullDropH).toInt()
+
+                if (visibleDropH > 0) {
+                    val clipTop = rowY2 + 1
+                    val clipBottom = clipTop + visibleDropH
+                    graphics.enableScissor(bgX1, clipTop, rowX2, clipBottom)
+                    val (_, childLastToggleY) = drawFeaturesInternal(
+                        graphics, layout, feature.dropdown,
+                        if (progress >= 1f) hitboxes else mutableListOf(),
+                        clipTop, indentLevel + 1, toggleX, animProgress
+                    )
+                    graphics.disableScissor()
+
+                    if (childLastToggleY >= 0) {
+                        val stemEnd = minOf(childLastToggleY, clipBottom)
+                        graphics.fill(toggleX, toggleY + radius, toggleX + 1, stemEnd, COLOR_LINE)
+                    }
+                }
+            }
+
+            hitboxes.add(
+                FeatureHitbox(
+                    feature = feature,
+                    rowX1 = bgX1, rowY1 = rowY1, rowX2 = rowX2, rowY2 = rowY2,
+                    toggleX = toggleX, toggleY = toggleY, toggleRadius = radius,
+                    indentLevel = indentLevel
+                )
+            )
+
+            y = rowY2 + visibleDropH + padding
+        }
+        return Pair(y, lastToggleY)
     }
 }
