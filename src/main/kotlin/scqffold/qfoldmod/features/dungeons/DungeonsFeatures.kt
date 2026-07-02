@@ -5,10 +5,8 @@ import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.DungeonsConfig
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
-
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
-import scqffold.qfoldmod.gui.Category
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.*
 
 object DungeonsFeatures {
     private val logger = LoggerFactory.getLogger("qfold-dungeons")
@@ -19,21 +17,21 @@ object DungeonsFeatures {
             BoolFeature(
                 name = "Last Breath Timer",
                 description = "Shows last breath release time in phase 2",
-                contentHeight = 24,
+                contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.lastBreathTracker },
                 configPath = "runtimeToggles.dungeons.lastBreathTracker"
             ),
             BoolFeature(
                 name = "RTCA Display",
                 description = "Displays optimal XP gain for class average in the Dungeoneering skill menu",
-                contentHeight = 24,
+                contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.rtcaDisplay },
                 configPath = "runtimeToggles.dungeons.rtcaDisplay",
                 dropdown = listOf(
                     BoolFeature(
                         name = "Show as runs",
                         description = "Display as number of runs",
-                        contentHeight = 18,
+                        contentHeight = FEATURE_HEIGHT_SUB,
                         getter = { DungeonsConfig.currentConfig.rtcaDisplayAsRuns },
                         configPath = "rtcaDisplayAsRuns",
                         writer = { path, value -> DungeonsConfig.setConfigValue(path, value) }
@@ -43,7 +41,7 @@ object DungeonsFeatures {
             BoolFeature(
                 name = "Terminal Title Filter",
                 description = "Hides titles from other players in phase 3",
-                contentHeight = 24,
+                contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.terminalTitleFilter },
                 configPath = "runtimeToggles.dungeons.terminalTitleFilter"
             )

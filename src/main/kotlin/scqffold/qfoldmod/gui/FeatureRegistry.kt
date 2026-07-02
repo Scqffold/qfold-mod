@@ -2,7 +2,7 @@ package scqffold.qfoldmod.gui
 
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.features.impl.master.MasterFeatures
+import scqffold.qfoldmod.features.master.MasterFeatures
 
 object FeatureRegistry {
     val categories = listOf(

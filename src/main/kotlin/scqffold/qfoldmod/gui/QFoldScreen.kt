@@ -27,8 +27,8 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
     override fun init() {
         layout = QFoldLayout(
-            splitX = (width * 0.20).toInt(),
-            splitY = (height * 0.25).toInt(),
+            splitX = (width * SPLIT_X_RATIO).toInt(),
+            splitY = (height * SPLIT_Y_RATIO).toInt(),
             width = width,
             height = height
         )
@@ -93,7 +93,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         }
 
         val bannerOffset = when {
-            isMaster || isDisabled -> QFoldRenderer.WARNING_BANNER_HEIGHT + 1
+            isMaster || isDisabled -> WARNING_BANNER_HEIGHT + 2
             else -> 0
         }
 
@@ -133,11 +133,11 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         if (mx < layout.splitX && my > layout.splitY) {
             var y = layout.splitY
             categories.forEach { category ->
-                if (my in y..(y + QFoldRenderer.CATEGORY_HEIGHT)) {
+                if (my in y..(y + CATEGORY_HEIGHT)) {
                     selectedCategory = category
                     return true
                 }
-                y += QFoldRenderer.CATEGORY_HEIGHT
+                y += CATEGORY_HEIGHT
             }
         }
 

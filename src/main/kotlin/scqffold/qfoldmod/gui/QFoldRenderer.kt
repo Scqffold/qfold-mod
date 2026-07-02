@@ -5,12 +5,7 @@ import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 
 object QFoldRenderer {
 
-    const val CATEGORY_HEIGHT = 24
-    const val FEATURE_PADDING = 2
-    const val TOGGLE_RADIUS = 5
-    const val TOGGLE_RADIUS_SUB = 4
-    const val TOGGLE_MARGIN = 10
-    const val WARNING_BANNER_HEIGHT = 24
+    private const val CHEVRON_MARGIN = 16
 
     private val COLOR_BG_DARK = 0xFF0D0D0D.toInt()
     private val COLOR_BG_MID = 0xFF1A1A1A.toInt()
@@ -18,13 +13,16 @@ object QFoldRenderer {
     private val COLOR_BG_SUB = 0xFF1E1E1E.toInt()
     private val COLOR_BG_SELECTED = 0xFF2E2E2E.toInt()
     private val COLOR_BG_DISABLED = 0xFF141414.toInt()
+    private val COLOR_BG_DISABLED_SUB = 0xFF111111.toInt()
     private val COLOR_BG_DISABLED_SELECTED = 0xFF1C1C1C.toInt()
+    private val COLOR_BG_BANNER = 0xFF3A1A1A.toInt()
     private val COLOR_DIVIDER = 0xFF777777.toInt()
     private val COLOR_TEXT = 0xFFFFFFFF.toInt()
     private val COLOR_TEXT_SELECTED = 0xFF6AB0FF.toInt()
     private val COLOR_TEXT_MASTER = 0xFFFF5555.toInt()
     private val COLOR_TEXT_DISABLED = 0xFF666666.toInt()
     private val COLOR_TEXT_DISABLED_SELECTED = 0xFF888888.toInt()
+    private val COLOR_TEXT_BANNER = 0xFFFF5555.toInt()
     private val COLOR_LINE = 0xFF4A9EFF.toInt()
     private val COLOR_LINE_DISABLED = 0xFF444444.toInt()
     private val COLOR_TOGGLE_DISABLED = 0xFF444444.toInt()
@@ -76,6 +74,7 @@ object QFoldRenderer {
                 isSelected -> COLOR_TEXT_SELECTED
                 else -> COLOR_TEXT
             }
+
             graphics.fill(0, y, layout.splitX, y + CATEGORY_HEIGHT, bg)
 
             val textX = (layout.splitX - HudTextRendererUtils.textRenderer.width(category.name)) / 2
@@ -94,20 +93,20 @@ object QFoldRenderer {
             graphics.fill(x + 2, centerY,     x + 5, centerY + 1, color)
             graphics.fill(x + 3, centerY + 1, x + 4, centerY + 2, color)
         } else {
-            graphics.fill(x + 2, centerY - 4, x + 3, centerY + 3, COLOR_TEXT)
-            graphics.fill(x + 3, centerY - 3, x + 4, centerY + 2, COLOR_TEXT)
-            graphics.fill(x + 4, centerY - 2, x + 5, centerY + 1, COLOR_TEXT)
-            graphics.fill(x + 5, centerY - 1, x + 6, centerY,     COLOR_TEXT)
+            graphics.fill(x + 2, centerY - 4, x + 3, centerY + 3, color)
+            graphics.fill(x + 3, centerY - 3, x + 4, centerY + 2, color)
+            graphics.fill(x + 4, centerY - 2, x + 5, centerY + 1, color)
+            graphics.fill(x + 5, centerY - 1, x + 6, centerY,     color)
         }
     }
 
     fun drawWarningBanner(graphics: GuiGraphics, layout: QFoldLayout, text: String) {
         val bannerY = layout.splitY + 1
-        graphics.fill(layout.splitX + 1, bannerY, layout.width, bannerY + WARNING_BANNER_HEIGHT, 0xFF3A1A1A.toInt())
+        graphics.fill(layout.splitX + 1, bannerY, layout.width, bannerY + WARNING_BANNER_HEIGHT, COLOR_BG_BANNER)
         graphics.fill(layout.splitX + 1, bannerY + WARNING_BANNER_HEIGHT, layout.width, bannerY + WARNING_BANNER_HEIGHT + 1, COLOR_DIVIDER)
         val textX = layout.splitX + 1 + (layout.width - layout.splitX - HudTextRendererUtils.textRenderer.width(text)) / 2
         val textY = bannerY + (WARNING_BANNER_HEIGHT - HudTextRendererUtils.textRenderer.lineHeight) / 2
-        HudTextRendererUtils.drawText(graphics, text, textX, textY, 0xFFFF5555.toInt())
+        HudTextRendererUtils.drawText(graphics, text, textX, textY, COLOR_TEXT_BANNER)
     }
 
     fun drawFeatures(
@@ -119,15 +118,18 @@ object QFoldRenderer {
         isDisabled: Boolean = false,
         startYOffset: Int = 0
     ) {
-        val (endY, _) = drawFeaturesInternal(graphics, layout, features, hitboxes, layout.splitY + 1 + startYOffset, 0, -1, animProgress, isDisabled)
+        val (endY, _) = drawFeaturesInternal(
+            graphics, layout, features, hitboxes,
+            layout.splitY + 1 + startYOffset, 0, -1, animProgress, isDisabled
+        )
         if (isDisabled && endY < layout.height) {
             graphics.fill(layout.splitX + 1, endY, layout.width, layout.height, COLOR_BG_DISABLED)
         }
     }
 
     private fun measureDropHeight(features: List<Feature>, indentLevel: Int): Int {
-        val rowHeight = if (indentLevel > 0) 18 else 24
-        val padding = if (indentLevel > 0) 0 else FEATURE_PADDING
+        val rowHeight = if (indentLevel > 0) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
+        val padding = if (indentLevel > 0) FEATURE_PADDING_SUB else FEATURE_PADDING
         var h = 0
         features.forEach { feature ->
             h += rowHeight + padding
@@ -151,8 +153,8 @@ object QFoldRenderer {
     ): Pair<Int, Int> {
         val isSub = indentLevel > 0
         val radius = if (isSub) TOGGLE_RADIUS_SUB else TOGGLE_RADIUS
-        val rowHeight = if (isSub) 18 else 24
-        val padding = if (isSub) 0 else FEATURE_PADDING
+        val rowHeight = if (isSub) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
+        val padding = if (isSub) FEATURE_PADDING_SUB else FEATURE_PADDING
         var y = startY
         var lastToggleY = -1
 
@@ -173,7 +175,7 @@ object QFoldRenderer {
             }
 
             val bg = when {
-                isDisabled && isSub -> 0xFF111111.toInt()
+                isDisabled && isSub -> COLOR_BG_DISABLED_SUB
                 isDisabled -> COLOR_BG_DISABLED
                 isSub -> COLOR_BG_SUB
                 else -> COLOR_BG_LIGHT
@@ -198,8 +200,10 @@ object QFoldRenderer {
             HudTextRendererUtils.drawText(graphics, feature.name, toggleX + radius + 6, textY, textColor)
 
             if (feature.dropdown.isNotEmpty()) {
-                drawChevron(graphics, rowX2 - 16, rowY1 + rowHeight / 2, feature.expanded,
-                    if (isDisabled) COLOR_TEXT_DISABLED else COLOR_TEXT)
+                drawChevron(
+                    graphics, rowX2 - CHEVRON_MARGIN, rowY1 + rowHeight / 2,
+                    feature.expanded, if (isDisabled) COLOR_TEXT_DISABLED else COLOR_TEXT
+                )
             }
 
             if (!isSub && visibleDropH == 0) {

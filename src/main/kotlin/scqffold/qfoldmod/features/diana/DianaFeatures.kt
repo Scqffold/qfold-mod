@@ -7,8 +7,7 @@ import scqffold.qfoldmod.features.diana.mechanics.CrownTracker
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
-import scqffold.qfoldmod.gui.BoolFeature
-import scqffold.qfoldmod.gui.Category
+import scqffold.qfoldmod.gui.*
 
 object DianaFeatures {
     private val logger = LoggerFactory.getLogger("qfold-diana")
@@ -19,21 +18,21 @@ object DianaFeatures {
             BoolFeature(
                 name = "Profit Tracker",
                 description = "Tracks Diana session profit",
-                contentHeight = 24,
+                contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.diana.profitTracker },
                 configPath = "runtimeToggles.diana.profitTracker"
             ),
             BoolFeature(
                 name = "Mob Tracker",
                 description = "Tracks mythological mob kills",
-                contentHeight = 24,
+                contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.diana.mobTracker },
                 configPath = "runtimeToggles.diana.mobTracker"
             ),
             BoolFeature(
                 name = "Burrow Speed",
                 description = "Shows last burrow to average time comparison",
-                contentHeight = 24,
+                contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.diana.burrowSpeed },
                 configPath = "runtimeToggles.diana.burrowSpeed"
             )

@@ -7,7 +7,7 @@ object ToggleRenderer {
 
     private const val GAP = 1
 
-    fun drawToggle(graphics: GuiGraphics, centerX: Int, centerY: Int, radius: Int, enabled: Boolean, color: Int = 0xFF4A9EFF.toInt()) {
+    fun drawToggle(graphics: GuiGraphics, centerX: Int, centerY: Int, radius: Int, enabled: Boolean, color: Int) {
         if (enabled) drawRingWithFill(graphics, centerX, centerY, radius, color)
         else drawRing(graphics, centerX, centerY, radius, color)
     }

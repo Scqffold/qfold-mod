@@ -53,19 +53,21 @@ object ConfigManager {
         if (!mainConfigFile.exists()) {
             val default = MainConfig()
             mainConfigFile.writeText(gson.toJson(default))
+            mainConfigJson = gson.toJsonTree(default).asJsonObject
             return default
         }
-        mainConfigJson = gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
         return try {
             val defaultJsonTree = gson.toJsonTree(MainConfig()).asJsonObject
             val existingJsonTree = gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
             deepMergeJson(defaultJsonTree, existingJsonTree)
+            mainConfigJson = defaultJsonTree
             val merged = gson.fromJson(defaultJsonTree, MainConfig::class.java)
             mainConfigFile.writeText(gson.toJson(merged))
             merged
         } catch (e: Exception) {
             e.printStackTrace()
             val default = MainConfig()
+            mainConfigJson = gson.toJsonTree(default).asJsonObject
             mainConfigFile.writeText(gson.toJson(default))
             default
         }
