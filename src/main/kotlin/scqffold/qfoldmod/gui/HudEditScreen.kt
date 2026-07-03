@@ -39,9 +39,11 @@ class HudEditScreen : Screen(Component.literal("HUD Editor")) {
         }
         hitboxes = built
 
-        hoveredEntry = hitboxes.firstOrNull {
-            mouseX in it.x..(it.x + it.w) && mouseY in it.y..(it.y + it.h)
-        }?.entry
+        hoveredEntry = if (draggedEntry != null) draggedEntry else {
+            hitboxes.firstOrNull {
+                mouseX in it.x..(it.x + it.w) && mouseY in it.y..(it.y + it.h)
+            }?.entry
+        }
 
         hitboxes.forEach { hb ->
             val active = hb.entry == hoveredEntry || hb.entry == draggedEntry
@@ -61,9 +63,9 @@ class HudEditScreen : Screen(Component.literal("HUD Editor")) {
 
     private fun drawHitbox(graphics: GuiGraphics, x: Int, y: Int, w: Int, h: Int, hovered: Boolean) {
         if (!hovered) return
-        // Transparent fill inside hitbox
+
         graphics.fill(x, y, x + w, y + h, 0x22FFFFFF)
-        // 1px border drawn outside the hitbox bounds
+
         graphics.fill(x - 1,     y - 1,     x + w + 1, y,         0xFFFFFFFF.toInt()) // top
         graphics.fill(x - 1,     y + h,     x + w + 1, y + h + 1, 0xFFFFFFFF.toInt()) // bottom
         graphics.fill(x - 1,     y - 1,     x,         y + h + 1, 0xFFFFFFFF.toInt()) // left
