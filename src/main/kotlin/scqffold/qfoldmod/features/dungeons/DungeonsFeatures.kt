@@ -55,6 +55,7 @@ object DungeonsFeatures {
         DungeonUtils.init()
 
         LastBreathTracker.init()
+        RTCADisplay.init()
         RTCADisplay.register()
 
         isEnabled = true

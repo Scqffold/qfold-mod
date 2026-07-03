@@ -8,9 +8,16 @@ object DungeonsConfig {
     private val dungeonsConfigFile = File(dungeonsSubDir, "dungeonsconfig.json")
     private var dungeonsConfigJson: JsonObject = JsonObject()
 
+    data class DungeonsGuiItem(
+        val x: Int = 0,
+        val y: Int = 0,
+        val scale: Float = 1.0f
+    )
+
     data class DungeonFeaturesConfig(
-        val rtcaDisplayAsRuns: Boolean = true,
-        val classXpPerRun: Long = 420000L
+        val rtcaDisplayAsRuns: Boolean = false,
+        val classXpPerRun: Long = 420000L,
+        val rtcaDisplay: DungeonsGuiItem = DungeonsGuiItem()
     )
 
     @Volatile
@@ -64,5 +71,9 @@ object DungeonsConfig {
         node.addProperty(parts.last(), value)
         dungeonsConfigFile.writeText(ConfigManager.gson.toJson(dungeonsConfigJson))
         currentConfig = ConfigManager.gson.fromJson(dungeonsConfigJson, DungeonFeaturesConfig::class.java)
+    }
+
+    fun saveGuiPosition(x: Int, y: Int, scale: Float) {
+        saveDungeonsConfig(currentConfig.copy(rtcaDisplay = DungeonsGuiItem(x, y, scale)))
     }
 }
