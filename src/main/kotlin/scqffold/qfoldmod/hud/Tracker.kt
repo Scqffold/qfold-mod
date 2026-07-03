@@ -10,8 +10,14 @@ class Tracker(
     val visible: BooleanArray = BooleanArray(trackerLines.size) { true },
     var x: Int = 5,
     var y: Int = 5,
-    var scale: Float = 1.0f
+    var scale: Float = 1.0f,
+    val baseWidth: Int,
 ) {
+    val width: Int get() = (baseWidth * scale).toInt()
+    val lineHeight get() = HudTextRendererUtils.textRenderer.lineHeight + 2
+    val baseHeight get() = (visible.count { it } + 1) * lineHeight - 3
+    val height: Int get() = (baseHeight * scale).toInt()
+
     fun draw(graphics: GuiGraphics) {
         val pose = graphics.pose()
         pose.pushMatrix()

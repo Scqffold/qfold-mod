@@ -17,12 +17,24 @@ object DianaConfig {
     var sessionConfig: SessionConfig = SessionConfig()
         private set
 
-    data class GuiConfig(
-        val profitTracker: TrackerConfig = TrackerConfig(5, 5, 1.0f),
-        val mobTracker: TrackerConfig = TrackerConfig(5, 100, 1.0f),
-        val burrowSpeedTracker: TrackerConfig = TrackerConfig(300, 200, 1.0f)
+    data class DianaGuiItem(
+        val x: Int = 0,
+        val y: Int = 0,
+        val scale: Float = 1.0f
     )
-    data class TrackerConfig(val x: Int = 5, val y: Int = 5, val scale: Float = 1.0f)
+
+    data class DianaTrackerItem(
+        val x: Int = 0,
+        val y: Int = 0,
+        val scale: Float = 1.0f,
+        val hiddenLines: List<Int> = emptyList()
+    )
+
+    data class GuiConfig(
+        val profitTracker: DianaTrackerItem = DianaTrackerItem(),
+        val mobTracker: DianaTrackerItem = DianaTrackerItem(),
+        val burrowSpeedTracker: DianaGuiItem = DianaGuiItem()
+    )
 
     data class SessionConfig(
         val elapsedMs: Long = 0L,

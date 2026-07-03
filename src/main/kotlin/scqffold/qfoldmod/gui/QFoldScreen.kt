@@ -16,6 +16,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     private var lastMouseY = -1
     private var mouseStillSince = 0L
     private var hoveredFeature: Feature? = null
+    private var isHoveringEditHud = false
 
     private val modVersion: String = FabricLoader.getInstance()
         .getModContainer("qfold-mod")
@@ -72,6 +73,9 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
         QFoldRenderer.drawMainContainer(graphics, layout, modVersion)
         QFoldRenderer.drawCategories(graphics, layout, categories, selectedCategory)
+
+        isHoveringEditHud = mouseX < layout.splitX && mouseY >= layout.height - QFoldRenderer.EDIT_HUD_HEIGHT
+        QFoldRenderer.drawEditHudButton(graphics, layout, isHoveringEditHud)
 
         updateAnimations()
 
@@ -159,6 +163,11 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                     }
                 }
             }
+            return true
+        }
+
+        if (isHoveringEditHud) {
+            minecraft.setScreen(HudEditScreen())
             return true
         }
 

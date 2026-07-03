@@ -44,7 +44,8 @@ object MobTracker {
             ),
             x = guiConfig.x,
             y = guiConfig.y,
-            scale = guiConfig.scale
+            scale = guiConfig.scale,
+            baseWidth = 115
         )
     }
 }

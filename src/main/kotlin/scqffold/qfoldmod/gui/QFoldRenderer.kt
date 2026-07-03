@@ -6,6 +6,7 @@ import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 object QFoldRenderer {
 
     private const val CHEVRON_MARGIN = 16
+    const val EDIT_HUD_HEIGHT = 22
 
     private val COLOR_BG_DARK = 0xFF0D0D0D.toInt()
     private val COLOR_BG_MID = 0xFF1A1A1A.toInt()
@@ -48,6 +49,20 @@ object QFoldRenderer {
         val x = layout.splitX + (layout.width - layout.splitX - HudTextRendererUtils.textRenderer.width(text)) / 2
         val y = (layout.splitY - HudTextRendererUtils.textRenderer.lineHeight) / 2
         HudTextRendererUtils.drawText(graphics, text, x, y, COLOR_TEXT)
+    }
+
+    fun drawEditHudButton(graphics: GuiGraphics, layout: QFoldLayout, hovered: Boolean) {
+        val y = layout.height - EDIT_HUD_HEIGHT - 3
+        val bg = if (hovered) 0xFF222222.toInt() else 0xFF161616.toInt()
+        val textColor = if (hovered) COLOR_TEXT_SELECTED else COLOR_TEXT
+        val text = "Edit HUD"
+
+        graphics.fill(0, y, layout.splitX, layout.height, bg)
+        graphics.fill(0, y, layout.splitX, y + 1, COLOR_DIVIDER)
+
+        val textX = (layout.splitX - HudTextRendererUtils.textRenderer.width(text)) / 2
+        val textY = y + (EDIT_HUD_HEIGHT - HudTextRendererUtils.textRenderer.lineHeight) / 2 + 2
+        HudTextRendererUtils.drawText(graphics, text, textX, textY, textColor)
     }
 
     fun drawCategories(graphics: GuiGraphics, layout: QFoldLayout, categories: List<Category>, selected: Category) {
