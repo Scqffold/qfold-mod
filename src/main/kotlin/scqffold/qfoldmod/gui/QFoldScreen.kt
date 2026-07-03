@@ -134,6 +134,11 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val mx = event.x.toInt()
         val my = event.y.toInt()
 
+        if (isHoveringEditHud) {
+            minecraft.setScreen(HudEditScreen())
+            return true
+        }
+
         if (mx < layout.splitX && my > layout.splitY) {
             var y = layout.splitY
             categories.forEach { category ->
@@ -145,7 +150,6 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             }
         }
 
-        // Block interaction if category is disabled
         if (!FeatureRegistry.isCategoryEnabled(selectedCategory)) return true
 
         val hit = featureHitboxes.firstOrNull { mx in it.rowX1..it.rowX2 && my in it.rowY1..it.rowY2 }
@@ -163,11 +167,6 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                     }
                 }
             }
-            return true
-        }
-
-        if (isHoveringEditHud) {
-            minecraft.setScreen(HudEditScreen())
             return true
         }
 
