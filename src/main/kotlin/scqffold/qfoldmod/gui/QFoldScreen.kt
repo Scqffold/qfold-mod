@@ -26,6 +26,10 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     val categories = FeatureRegistry.categories
     var selectedCategory = categories.first()
 
+    init {
+        collapseAll()
+    }
+
     override fun init() {
         layout = QFoldLayout(
             splitX = (width * SPLIT_X_RATIO).toInt(),
@@ -33,7 +37,6 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             width = width,
             height = height
         )
-        collapseAll()
     }
 
     private fun collapseAll() {
@@ -135,7 +138,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val my = event.y.toInt()
 
         if (isHoveringEditHud) {
-            minecraft.setScreen(HudEditScreen())
+            minecraft.setScreen(HudEditScreen(this))
             return true
         }
 

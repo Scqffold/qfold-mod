@@ -9,7 +9,7 @@ import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.hud.HudRegistry
 import scqffold.qfoldmod.hud.resolveTopLeft
 
-class HudEditScreen : Screen(Component.literal("HUD Editor")) {
+class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.literal("HUD Editor")) {
 
     private data class Hitbox(
         val entry: HudRegistry.HudEntry,
@@ -128,7 +128,7 @@ class HudEditScreen : Screen(Component.literal("HUD Editor")) {
     override fun keyPressed(keyEvent: KeyEvent): Boolean {
         if (keyEvent.key == 256) {
             HudRegistry.isEditing = false
-            minecraft.setScreen(QFoldScreen())
+            minecraft.setScreen(previous)
             return true
         }
         return super.keyPressed(keyEvent)

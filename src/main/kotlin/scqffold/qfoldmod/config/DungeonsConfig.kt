@@ -55,6 +55,7 @@ object DungeonsConfig {
 
     fun saveDungeonsConfig(config: DungeonFeaturesConfig) {
         currentConfig = config
+        dungeonsConfigJson = ConfigManager.gson.toJsonTree(config).asJsonObject
         try {
             dungeonsConfigFile.writeText(ConfigManager.gson.toJson(config))
         } catch (e: Exception) {

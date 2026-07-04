@@ -125,25 +125,25 @@ object RTCADisplay {
             listOf(
                 "§c§lClass Average:",
                 divider,
-                " §5Healer§b: 120 Runs",
-                " §9Mage§b: 0 Runs",
-                " §6Berserk§b: 210 Runs",
-                " §cArcher§b: 0 Runs",
-                " §aTank§b: 95 Runs",
+                " §5Healer§8: §b120 Runs",
+                " §9Mage§8: §b0 Runs",
+                " §6Berserk§8: §b210 Runs",
+                " §cArcher§8: §b0 Runs",
+                " §aTank§8: §b95 Runs",
                 divider,
-                "§b§lTotal§r§b: 425 Runs"
+                "§f§lTotal§r§8: §b425 Runs"
             )
         } else {
             listOf(
                 "§c§lClass Average:",
                 divider,
-                " §5Healer§b: 123,456,789 XP",
-                " §9Mage§b: 0 XP",
-                " §6Berserk§b: 456,789,012 XP",
-                " §cArcher§b: 0 XP",
-                " §aTank§b: 987,654,321 XP",
+                " §5Healer§8: §b123,456,789 XP",
+                " §9Mage§8: §b0 XP",
+                " §6Berserk§8: §b456,789,012 XP",
+                " §cArcher§8: §b0 XP",
+                " §aTank§8: §b987,654,321 XP",
                 divider,
-                "§b§lTotal§b§r§b: 1,567,900,122 XP"
+                "§f§lTotal§b§r§8: §b1,567,900,122 XP"
             )
         }
 
@@ -174,14 +174,14 @@ object RTCADisplay {
                 "${formatter.format(neededActiveXp)} XP"
             }
 
-            newLines.add(" §${clazz.color}${clazz.displayName}§b: $valueStr")
+            newLines.add(" §${clazz.color}${clazz.displayName}§8: §b$valueStr")
         }
         newLines.add(divider)
         if (displayAsRuns) {
             val totalRuns = ceil(totalActiveGrind.toDouble() / xpPerRun).toLong()
-            newLines.add("§b§lTotal§r§b: ${formatter.format(totalRuns)} Runs")
+            newLines.add("§f§lTotal§r§8: §b${formatter.format(totalRuns)} Runs")
         } else {
-            newLines.add("§b§lTotal§r§b: ${formatter.format(totalActiveGrind)} XP")
+            newLines.add("§f§lTotal§r§8: §b${formatter.format(totalActiveGrind)} XP")
         }
         displayLines = newLines
     }
