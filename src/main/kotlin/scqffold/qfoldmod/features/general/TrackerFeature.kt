@@ -24,16 +24,16 @@ object TrackerFeature {
                 id = "profit_tracker",
                 name = "Profit Tracker",
                 isEnabled = { ConfigManager.mainConfig.runtimeToggles.diana.profitTracker },
-                getX = { DianaConfig.guiConfig.profitTracker.x },
-                getY = { DianaConfig.guiConfig.profitTracker.y },
-                getScale = { DianaConfig.guiConfig.profitTracker.scale },
+                getX = { DianaConfig.currentConfig.profitTracker.x },
+                getY = { DianaConfig.currentConfig.profitTracker.y },
+                getScale = { DianaConfig.currentConfig.profitTracker.scale },
                 setPosition = { x, y, scale ->
                     ProfitTracker.tracker.x = x
                     ProfitTracker.tracker.y = y
                     ProfitTracker.tracker.scale = scale
                     DianaConfig.saveDianaGuiConfig(
-                        DianaConfig.guiConfig.copy(
-                            profitTracker = DianaConfig.guiConfig.profitTracker.copy(x = x, y = y, scale = scale)
+                        DianaConfig.currentConfig.copy(
+                            profitTracker = DianaConfig.currentConfig.profitTracker.copy(x = x, y = y, scale = scale)
                         )
                     )
                 },
@@ -45,13 +45,13 @@ object TrackerFeature {
                 id = "mob_tracker",
                 name = "Mob Tracker",
                 isEnabled = { ConfigManager.mainConfig.runtimeToggles.diana.mobTracker },
-                getX = { DianaConfig.guiConfig.mobTracker.x },
-                getY = { DianaConfig.guiConfig.mobTracker.y },
-                getScale = { DianaConfig.guiConfig.mobTracker.scale },
+                getX = { DianaConfig.currentConfig.mobTracker.x },
+                getY = { DianaConfig.currentConfig.mobTracker.y },
+                getScale = { DianaConfig.currentConfig.mobTracker.scale },
                 setPosition = { x, y, scale ->
                     DianaConfig.saveDianaGuiConfig(
-                        DianaConfig.guiConfig.copy(
-                            mobTracker = DianaConfig.guiConfig.mobTracker.copy(x = x, y = y, scale = scale)
+                        DianaConfig.currentConfig.copy(
+                            mobTracker = DianaConfig.currentConfig.mobTracker.copy(x = x, y = y, scale = scale)
                         )
                     )
                     MobTracker.tracker.x = x

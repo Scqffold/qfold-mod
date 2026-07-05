@@ -24,7 +24,7 @@ object QFoldCommands {
                         if (!FeatureRegistry.isCategoryEnabled(DianaFeatures.category)) {
                             ChatUtils.sendMessage(DianaCommands.DISABLED_MESSAGE)
                         } else {
-                            ChatUtils.sendMessage("§6QFoldMod §7- Use §e/qf diana <start|pause|stop|reset|crown>§7 for options.")
+                            ChatUtils.sendMessage("§6QFoldMod §7- Use §e/qf diana <pause|reset|crown>§7 for options.")
                         }
                         1
                     }

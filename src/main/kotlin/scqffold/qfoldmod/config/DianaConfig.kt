@@ -11,7 +11,9 @@ object DianaConfig {
     private val dianaPricesFile = File(dianaSubDir, "prices.json")
     private val dianaSessionFile = File(dianaSubDir, "session.json")
 
-    var guiConfig: GuiConfig = GuiConfig()
+    private var dianaConfigJson: JsonObject = JsonObject()
+
+    var currentConfig: DianaFeaturesConfig = DianaFeaturesConfig()
         private set
 
     var sessionConfig: SessionConfig = SessionConfig()
@@ -30,7 +32,8 @@ object DianaConfig {
         val hiddenLines: List<Int> = emptyList()
     )
 
-    data class GuiConfig(
+    data class DianaFeaturesConfig(
+        val trackers: Boolean = false,
         val profitTracker: DianaTrackerItem = DianaTrackerItem(),
         val mobTracker: DianaTrackerItem = DianaTrackerItem(),
         val burrowSpeedTracker: DianaGuiItem = DianaGuiItem()
@@ -44,33 +47,44 @@ object DianaConfig {
     )
 
     fun init() {
-        guiConfig = loadDianaGuiConfig()
-        saveDianaGuiConfig(guiConfig)
+        currentConfig = loadDianaConfig()
+        saveDianaGuiConfig(currentConfig)
 
         sessionConfig = loadDianaSession()
         saveDianaSession(sessionConfig)
     }
 
-    fun loadDianaGuiConfig(): GuiConfig {
-        if (!dianaConfigFile.exists()) return GuiConfig()
+    fun loadDianaConfig(): DianaFeaturesConfig {
+        if (!dianaConfigFile.exists()) return DianaFeaturesConfig()
         return try {
-            val defaultJson = ConfigManager.gson.toJsonTree(GuiConfig()).asJsonObject
+            val defaultJson = ConfigManager.gson.toJsonTree(DianaFeaturesConfig()).asJsonObject
             val existingJson = ConfigManager.gson.fromJson(dianaConfigFile.readText(), JsonObject::class.java)
             ConfigManager.deepMergeJson(defaultJson, existingJson)
-            val merged = ConfigManager.gson.fromJson(defaultJson, GuiConfig::class.java)
+            val merged = ConfigManager.gson.fromJson(defaultJson, DianaFeaturesConfig::class.java)
             dianaConfigFile.writeText(ConfigManager.gson.toJson(merged))
             merged
         } catch (e: Exception) {
             e.printStackTrace()
-            val default = GuiConfig()
+            val default = DianaFeaturesConfig()
             dianaConfigFile.writeText(ConfigManager.gson.toJson(default))
             default
         }
     }
 
-    fun saveDianaGuiConfig(config: GuiConfig) {
-        guiConfig = config
+    fun saveDianaGuiConfig(config: DianaFeaturesConfig) {
+        currentConfig = config
         dianaConfigFile.writeText(ConfigManager.gson.toJson(config))
+    }
+
+    fun setConfigValue(path: String, value: Boolean) {
+        val parts = path.split(".")
+        var node = dianaConfigJson
+        for (part in parts.dropLast(1)) {
+            node = node.getAsJsonObject(part)
+        }
+        node.addProperty(parts.last(), value)
+        dianaConfigFile.writeText(ConfigManager.gson.toJson(dianaConfigJson))
+        currentConfig = ConfigManager.gson.fromJson(dianaConfigJson, DianaFeaturesConfig::class.java)
     }
 
     fun loadDianaSession(): SessionConfig {

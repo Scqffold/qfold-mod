@@ -11,7 +11,7 @@ object MobTracker {
     lateinit var tracker: Tracker
 
     fun init() {
-        val guiConfig = DianaConfig.loadDianaGuiConfig().mobTracker
+        val guiConfig = DianaConfig.loadDianaConfig().mobTracker
 
         tracker = Tracker(
             header = "§e§lMobs",

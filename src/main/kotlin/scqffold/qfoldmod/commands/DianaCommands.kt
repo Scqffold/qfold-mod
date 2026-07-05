@@ -31,26 +31,7 @@ object DianaCommands {
 
     fun registerDianaBranch(dianaNode: LiteralArgumentBuilder<FabricClientCommandSource>): LiteralArgumentBuilder<FabricClientCommandSource> {
         return dianaNode
-            .then(literal("start")
-                .executes(dianaExecute { start(-1L) })
-                .then(argument<FabricClientCommandSource, String>("seconds", string())
-                    .executes { ctx ->
-                        if (!FeatureRegistry.isCategoryEnabled(DianaFeatures.category)) {
-                            ChatUtils.sendMessage(DISABLED_MESSAGE)
-                            return@executes 0
-                        }
-                        val seconds = getString(ctx, "seconds").toLongOrNull()
-                        if (seconds == null || seconds <= 0) {
-                            ChatUtils.sendMessage("§cInvalid duration. Usage: /qf diana start <seconds>")
-                            0
-                        } else {
-                            start(seconds)
-                        }
-                    }
-                )
-            )
             .then(literal("pause").executes(dianaExecute { pause() }))
-            .then(literal("stop").executes(dianaExecute { stop() }))
             .then(literal("reset").executes(dianaExecute { reset() }))
             .then(literal("crown")
                 .executes {
@@ -90,20 +71,6 @@ object DianaCommands {
             )
     }
 
-    private fun start(autoStopSeconds: Long): Int {
-        if (!DianaTrackerState.isStopped) {
-            ChatUtils.sendMessage("§cTracker already started!")
-            return 0
-        }
-        DianaTrackerState.start(autoStopSeconds)
-        val msg = if (autoStopSeconds > 0)
-            "§aTracker started for §f${autoStopSeconds}s§a."
-        else
-            "§aTracker started."
-        ChatUtils.sendMessage(msg)
-        return 1
-    }
-
     private fun pause(): Int {
         if (!DianaTrackerState.isRunning) {
             ChatUtils.sendMessage("§cTracker is not running.")
@@ -111,16 +78,6 @@ object DianaCommands {
         }
         DianaTrackerState.pause()
         ChatUtils.sendMessage("§eTracker paused.")
-        return 1
-    }
-
-    private fun stop(): Int {
-        if (DianaTrackerState.isStopped) {
-            ChatUtils.sendMessage("§cTracker is already stopped.")
-            return 0
-        }
-        DianaTrackerState.stop()
-        ChatUtils.sendMessage("§cTracker stopped.")
         return 1
     }
 

@@ -2,9 +2,7 @@ package scqffold.qfoldmod.features.diana.hud
 
 import scqffold.qfoldmod.config.DianaConfig
 import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
-import scqffold.qfoldmod.gui.FeatureRegistry
 
 object DianaTrackerState {
 
@@ -14,12 +12,10 @@ object DianaTrackerState {
         private set
 
     val isRunning get() = state == State.RUNNING
-    val isStandby get() = state == State.STANDBY
     val isStopped get() = state == State.STOPPED
 
     private var elapsedMs: Long = 0L
     private var startTimeMs: Long = 0L
-    private var autoStopAtMs: Long = -1L
     private var lastBurrowMs: Long = -1L
 
     private const val STANDBY_TIMEOUT_MS = 60_000L
@@ -37,12 +33,6 @@ object DianaTrackerState {
         currentSession = session
     }
 
-    fun start(autoStopSeconds: Long = -1L) {
-        state = State.STANDBY
-        autoStopAtMs = if (autoStopSeconds > 0) elapsedMs + (autoStopSeconds * 1000L) else -1L
-        save()
-    }
-
     fun pause() {
         if (state == State.RUNNING) {
             elapsedMs += System.currentTimeMillis() - startTimeMs
@@ -56,7 +46,6 @@ object DianaTrackerState {
             elapsedMs += System.currentTimeMillis() - startTimeMs
         }
         state = State.STOPPED
-        autoStopAtMs = -1L
         lastBurrowMs = -1L
         save()
     }
@@ -65,7 +54,6 @@ object DianaTrackerState {
         state = State.STOPPED
         elapsedMs = 0L
         startTimeMs = 0L
-        autoStopAtMs = -1L
         lastBurrowMs = -1L
         BurrowSpeedFeature.resetSession()
         currentSession = DianaConfig.SessionConfig()
@@ -83,21 +71,22 @@ object DianaTrackerState {
     }
 
     fun tick() {
-        if (!FeatureRegistry.isCategoryEnabled(DianaFeatures.category)) {
-            if (state == State.RUNNING) stop()
+        val trackerEnabled = DianaConfig.currentConfig.trackers
+        if (!trackerEnabled) {
+            if (state != State.STOPPED) stop()
             return
         }
+
+        if (state == State.STOPPED) {
+            state = State.STANDBY
+        }
+
         if (state != State.RUNNING) return
+
         val now = System.currentTimeMillis()
-        if (autoStopAtMs != -1L && getElapsedMs() >= autoStopAtMs) {
-            stop()
-            ChatUtils.sendMessage("§eTimer stopped automatically.")
-            return
-        }
         if (lastBurrowMs != -1L && now - lastBurrowMs >= STANDBY_TIMEOUT_MS) {
             pause()
-            elapsedMs -= 60000
-            ChatUtils.sendMessage("§eTracker automatically paused.")
+            ChatUtils.sendMessage("§eNo burrows for 1 minute, switching to standby.")
         }
     }
 

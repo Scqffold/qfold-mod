@@ -18,9 +18,9 @@ object BurrowSpeedFeature {
     private var displayExpiryTime = 0L
     private var displayString = ""
 
-    private val dx get() = DianaConfig.guiConfig.burrowSpeedTracker.x
-    private val dy get() = DianaConfig.guiConfig.burrowSpeedTracker.y
-    private val scale get() = DianaConfig.guiConfig.burrowSpeedTracker.scale
+    private val dx get() = DianaConfig.currentConfig.burrowSpeedTracker.x
+    private val dy get() = DianaConfig.currentConfig.burrowSpeedTracker.y
+    private val scale get() = DianaConfig.currentConfig.burrowSpeedTracker.scale
 
     private fun screenX() = HudTextRendererUtils.screenWidth() / 2 + dx
     private fun screenY() = HudTextRendererUtils.screenHeight() / 2 + dy
@@ -38,8 +38,8 @@ object BurrowSpeedFeature {
                 val newDx = x - HudTextRendererUtils.screenWidth() / 2
                 val newDy = y - HudTextRendererUtils.screenHeight() / 2
                 DianaConfig.saveDianaGuiConfig(
-                    DianaConfig.guiConfig.copy(
-                        burrowSpeedTracker = DianaConfig.guiConfig.burrowSpeedTracker.copy(
+                    DianaConfig.currentConfig.copy(
+                        burrowSpeedTracker = DianaConfig.currentConfig.burrowSpeedTracker.copy(
                             x = newDx, y = newDy, scale = s
                         )
                     )

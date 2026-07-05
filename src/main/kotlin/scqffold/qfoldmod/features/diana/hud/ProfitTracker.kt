@@ -13,7 +13,7 @@ object ProfitTracker {
 
     fun init() {
         ProfitData.load()
-        val guiConfig = DianaConfig.loadDianaGuiConfig().profitTracker
+        val guiConfig = DianaConfig.loadDianaConfig().profitTracker
 
         tracker = Tracker(
             header = "§e§lProfit",
