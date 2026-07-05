@@ -13,9 +13,20 @@ import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 object DianaTrackerEvents {
     fun onChatMessage(message: Component) {
         if (message.string.contains("[QFoldMod]")) return
-        if (!DianaTrackerState.isRunning) return
+
+        if (DianaTrackerState.isStopped) return
 
         val text = message.string
+
+        // burrows
+        if (ChatUtils.isBurrowDug(text)) {
+            DianaTrackerState.onBurrowDug()
+            val activeTime = DianaTrackerState.getElapsedMs()
+            BurrowSpeedFeature.onBurrowDug(activeTime)
+            ProfitData.incrementBurrows()
+        }
+
+        if (!DianaTrackerState.isRunning) return
 
         // sack drops
         val sackDrops = ChatUtils.parseSackMessageDirect(message)
@@ -25,15 +36,6 @@ object DianaTrackerEvents {
                 incrementItem(skyblockId, drop.amount.toLong())
             }
             return
-        }
-
-        // burrows
-        if (ChatUtils.isBurrowDug(text)) {
-            if (DianaTrackerState.isRunning) {
-                val activeTime = DianaTrackerState.getElapsedMs()
-                BurrowSpeedFeature.onBurrowDug(activeTime)
-            }
-            ProfitData.incrementBurrows()
         }
 
         // rare drops

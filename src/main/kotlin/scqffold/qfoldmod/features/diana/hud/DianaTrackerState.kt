@@ -1,18 +1,28 @@
 package scqffold.qfoldmod.features.diana.hud
 
-import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.DianaConfig
 import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
+import scqffold.qfoldmod.gui.FeatureRegistry
 
 object DianaTrackerState {
 
-    var isRunning: Boolean = false
+    enum class State { STOPPED, STANDBY, RUNNING }
+
+    var state: State = State.STOPPED
         private set
+
+    val isRunning get() = state == State.RUNNING
+    val isStandby get() = state == State.STANDBY
+    val isStopped get() = state == State.STOPPED
 
     private var elapsedMs: Long = 0L
     private var startTimeMs: Long = 0L
     private var autoStopAtMs: Long = -1L
+    private var lastBurrowMs: Long = -1L
+
+    private const val STANDBY_TIMEOUT_MS = 60_000L
 
     private var currentSession = DianaConfig.SessionConfig()
 
@@ -28,47 +38,66 @@ object DianaTrackerState {
     }
 
     fun start(autoStopSeconds: Long = -1L) {
-        if (!ConfigManager.mainConfig.masterToggles.diana) {
-            isRunning = false
-            return
-        }
-
-        if (isRunning) return
-        isRunning = true
-        startTimeMs = System.currentTimeMillis()
+        state = State.STANDBY
         autoStopAtMs = if (autoStopSeconds > 0) elapsedMs + (autoStopSeconds * 1000L) else -1L
-        BurrowSpeedFeature.onTrackerStart()
+        save()
+    }
+
+    fun pause() {
+        if (state == State.RUNNING) {
+            elapsedMs += System.currentTimeMillis() - startTimeMs
+        }
+        state = State.STANDBY
         save()
     }
 
     fun stop() {
-        if (!isRunning) return
-        elapsedMs += System.currentTimeMillis() - startTimeMs
-        isRunning = false
+        if (state == State.RUNNING) {
+            elapsedMs += System.currentTimeMillis() - startTimeMs
+        }
+        state = State.STOPPED
         autoStopAtMs = -1L
+        lastBurrowMs = -1L
         save()
     }
 
     fun reset() {
-        isRunning = false
+        state = State.STOPPED
         elapsedMs = 0L
         startTimeMs = 0L
         autoStopAtMs = -1L
+        lastBurrowMs = -1L
         BurrowSpeedFeature.resetSession()
         currentSession = DianaConfig.SessionConfig()
         save()
     }
 
+    fun onBurrowDug() {
+        val now = System.currentTimeMillis()
+        if (state == State.STANDBY) {
+            state = State.RUNNING
+            startTimeMs = now
+            BurrowSpeedFeature.onTrackerStart()
+        }
+        lastBurrowMs = now
+    }
+
     fun tick() {
-        if (!ConfigManager.mainConfig.masterToggles.diana) {
-            isRunning = false
+        if (!FeatureRegistry.isCategoryEnabled(DianaFeatures.category)) {
+            if (state == State.RUNNING) stop()
             return
         }
-
-        if (!isRunning) return
+        if (state != State.RUNNING) return
+        val now = System.currentTimeMillis()
         if (autoStopAtMs != -1L && getElapsedMs() >= autoStopAtMs) {
             stop()
             ChatUtils.sendMessage("§eTimer stopped automatically.")
+            return
+        }
+        if (lastBurrowMs != -1L && now - lastBurrowMs >= STANDBY_TIMEOUT_MS) {
+            pause()
+            elapsedMs -= 60000
+            ChatUtils.sendMessage("§eTracker automatically paused.")
         }
     }
 
@@ -77,7 +106,7 @@ object DianaTrackerState {
     }
 
     fun getElapsedMs(): Long {
-        return if (isRunning) elapsedMs + (System.currentTimeMillis() - startTimeMs)
+        return if (state == State.RUNNING) elapsedMs + (System.currentTimeMillis() - startTimeMs)
         else elapsedMs
     }
 

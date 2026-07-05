@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.features.diana.DianaFeatures
+import scqffold.qfoldmod.gui.FeatureRegistry
 
 object QFoldCommands {
 
@@ -15,15 +17,18 @@ object QFoldCommands {
     }
 
     private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
-        // Build the base command hub
         val root = literal("qf")
             .then(
-                literal("diana")
-                    .then(DianaCommands.createDianaBranch())
-                    .executes {
-                        ChatUtils.sendMessage("§6QFoldMod §7- Use §e/qf diana <start|stop|reset|crown>§7 for options.")
+                DianaCommands.registerDianaBranch(
+                    literal("diana").executes {
+                        if (!FeatureRegistry.isCategoryEnabled(DianaFeatures.category)) {
+                            ChatUtils.sendMessage(DianaCommands.DISABLED_MESSAGE)
+                        } else {
+                            ChatUtils.sendMessage("§6QFoldMod §7- Use §e/qf diana <start|pause|stop|reset|crown>§7 for options.")
+                        }
                         1
                     }
+                )
             )
             .executes {
                 val mc = net.minecraft.client.Minecraft.getInstance()
