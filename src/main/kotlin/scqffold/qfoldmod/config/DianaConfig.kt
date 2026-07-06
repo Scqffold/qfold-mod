@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.config
 
 import com.google.gson.JsonObject
-import scqffold.qfoldmod.api.NpcPrices
+import scqffold.qfoldmod.features.diana.data.DianaDrops
 import scqffold.qfoldmod.features.diana.data.DianaDefaults
 import java.io.File
 
@@ -33,10 +33,10 @@ object DianaConfig {
     )
 
     data class DianaFeaturesConfig(
-        val trackers: Boolean = false,
         val profitTracker: DianaTrackerItem = DianaTrackerItem(),
         val mobTracker: DianaTrackerItem = DianaTrackerItem(),
-        val burrowSpeedTracker: DianaGuiItem = DianaGuiItem()
+        val burrowSpeedTracker: DianaGuiItem = DianaGuiItem(),
+        val mobKillToParty: Boolean = false
     )
 
     data class SessionConfig(
@@ -122,7 +122,7 @@ object DianaConfig {
             ConfigManager.deepMergeJson(defaultJson, existingJson)
             val json = ConfigManager.gson.fromJson(defaultJson, JsonObject::class.java)
             val loaded = json.entrySet().associate { it.key to it.value.asDouble }
-            NpcPrices.prices + loaded
+            DianaDrops.npcPrices + loaded
         } catch (e: Exception) {
             e.printStackTrace()
             DianaDefaults.prices

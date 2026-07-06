@@ -1,16 +1,17 @@
 package scqffold.qfoldmod.core.events
 
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.api.ItemCategories
-import scqffold.qfoldmod.api.SkyblockItems
+import scqffold.qfoldmod.features.diana.data.DianaDrops
 import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.features.diana.data.DianaMobs
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.hud.ProfitTracker
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
+import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
 
-object DianaTrackerEvents {
+object DianaEvents {
     fun onChatMessage(message: Component) {
         if (message.string.contains("[QFoldMod]")) return
 
@@ -24,6 +25,7 @@ object DianaTrackerEvents {
             val activeTime = DianaTrackerState.getElapsedMs()
             BurrowSpeedFeature.onBurrowDug(activeTime)
             ProfitData.incrementBurrows()
+            MobKillTime.endKill()
         }
 
         if (!DianaTrackerState.isRunning) return
@@ -32,7 +34,7 @@ object DianaTrackerEvents {
         val sackDrops = ChatUtils.parseSackMessageDirect(message)
         if (sackDrops.isNotEmpty()) {
             sackDrops.forEach { drop ->
-                val skyblockId = SkyblockItems.sackNameToIdMap[drop.itemName] ?: return@forEach
+                val skyblockId = DianaDrops.sackNameToIdMap[drop.itemName] ?: return@forEach
                 incrementItem(skyblockId, drop.amount.toLong())
             }
             return
@@ -40,24 +42,27 @@ object DianaTrackerEvents {
 
         // rare drops
         ChatUtils.parseRareDrop(text)?.let { result ->
-            val skyblockId = SkyblockItems.nameToId[result.item] ?: return@let
-            if (skyblockId in ItemCategories.rareDrops) incrementItem(skyblockId)
+            val skyblockId = DianaDrops.nameToId[result.item] ?: return@let
+            if (skyblockId in DianaDrops.rareDrops) incrementItem(skyblockId)
         }
 
         // dug out — treasure goes to profit, mobs go to mob tracker
         ChatUtils.parseDugOut(text)?.let { result ->
             if (result.isTreasure) {
-                val skyblockId = SkyblockItems.nameToId[result.mob] ?: return@let
-                if (skyblockId in ItemCategories.treasures) incrementItem(skyblockId)
+                val skyblockId = DianaDrops.nameToId[result.mob] ?: return@let
+                if (skyblockId in DianaDrops.treasures) incrementItem(skyblockId)
             } else {
-                if (result.mob in ItemCategories.trackedMobs) MobData.incrementMob(result.mob)
+                if (result.mob in DianaMobs.trackedMobs) {
+                    MobData.incrementMob(result.mob)
+                    MobKillTime.startKill(result.mob)
+                }
             }
         }
 
         // shards
         ChatUtils.parseShardDrop(text)?.let { result ->
-            val skyblockId = SkyblockItems.mobToShard[result.mobName] ?: return@let
-            if (skyblockId in ItemCategories.shards) incrementItem(skyblockId, result.amount.toLong())
+            val skyblockId = DianaDrops.mobToShard[result.mobName] ?: return@let
+            if (skyblockId in DianaDrops.shards) incrementItem(skyblockId, result.amount.toLong())
         }
 
         // specific chat messages

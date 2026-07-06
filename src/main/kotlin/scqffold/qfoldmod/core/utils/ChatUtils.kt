@@ -11,7 +11,7 @@ object ChatUtils {
     data class ShardResult(val mobName: String, val amount: Int)
 
     private val rareDrop = Regex("""^RARE DROP! (.+?)(?:\s+\(\+(\d+) ✯ Magic Find\))?$""")
-    private val dugOut = Regex("""^(RARE DROP|Danger|Good grief|Oi|Oh|Uh oh|Woah|Yikes)!\s*You dug out (?:a )?(.+?)!(.*)$""")
+    private val dugOut = Regex("""^(RARE DROP|Danger|Good Grief|Oi|Oh|Uh oh|Woah|Yikes)!\s*You dug out (?:a )?(.+?)!(.*)$""")
     private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
     private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
     private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")

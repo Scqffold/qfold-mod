@@ -38,6 +38,10 @@ object NumberFormatUtils {
         }
     }
 
+    fun formatMs(ms: Long) : String {
+        return "%.2f".format(Math.abs(ms / 1000.0))
+    }
+
     fun formatTicks(ticks: Long): String {
         return "%.2f".format(ticks / 20.0)
     }

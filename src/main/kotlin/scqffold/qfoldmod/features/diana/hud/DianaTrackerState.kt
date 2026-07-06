@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.diana.hud
 
+import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.DianaConfig
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
@@ -71,7 +72,7 @@ object DianaTrackerState {
     }
 
     fun tick() {
-        val trackerEnabled = DianaConfig.currentConfig.trackers
+        val trackerEnabled = ConfigManager.mainConfig.runtimeToggles.diana.trackers
         if (!trackerEnabled) {
             if (state != State.STOPPED) stop()
             return
@@ -86,7 +87,8 @@ object DianaTrackerState {
         val now = System.currentTimeMillis()
         if (lastBurrowMs != -1L && now - lastBurrowMs >= STANDBY_TIMEOUT_MS) {
             pause()
-            ChatUtils.sendMessage("§eNo burrows for 1 minute, switching to standby.")
+            elapsedMs -= STANDBY_TIMEOUT_MS
+            ChatUtils.sendMessage("§eTracker paused.")
         }
     }
 

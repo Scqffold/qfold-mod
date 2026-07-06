@@ -32,15 +32,17 @@ object ConfigManager {
     )
 
     data class DianaToggles(
-        val profitTracker: Boolean = true,
-        val mobTracker: Boolean = true,
-        val burrowSpeed: Boolean = true
+        val trackers: Boolean = false,
+        val profitTracker: Boolean = false,
+        val mobTracker: Boolean = false,
+        val burrowSpeed: Boolean = false,
+        val mobKillTime: Boolean = false
     )
 
     data class DungeonsToggles(
-        val lastBreathTracker: Boolean = true,
-        val rtcaDisplay: Boolean = true,
-        val terminalTitleFilter: Boolean = true
+        val lastBreathTracker: Boolean = false,
+        val rtcaDisplay: Boolean = false,
+        val terminalTitleFilter: Boolean = false
     )
 
     fun init() {

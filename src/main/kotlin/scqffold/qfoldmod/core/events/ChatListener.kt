@@ -6,7 +6,7 @@ object ChatListener {
 
     fun register() {
         ClientReceiveMessageEvents.GAME.register { message, _ ->
-            DianaTrackerEvents.onChatMessage(message)
+            DianaEvents.onChatMessage(message)
             DungeonEvents.onChatMessage(message)
         }
     }

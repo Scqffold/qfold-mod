@@ -8,9 +8,11 @@ import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.CrownTracker
+import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
 import scqffold.qfoldmod.gui.BoolFeature
 import scqffold.qfoldmod.gui.Category
 import scqffold.qfoldmod.gui.FEATURE_HEIGHT
+import scqffold.qfoldmod.gui.FEATURE_HEIGHT_SUB
 
 object DianaFeatures {
     private val logger = LoggerFactory.getLogger("qfold-diana")
@@ -22,9 +24,8 @@ object DianaFeatures {
                 name = "Trackers",
                 description = "Enable Diana trackers",
                 contentHeight = FEATURE_HEIGHT,
-                getter = { DianaConfig.currentConfig.trackers },
-                configPath = "trackers",
-                writer = { path, value -> DianaConfig.setConfigValue(path, value) }
+                getter = { ConfigManager.mainConfig.runtimeToggles.diana.trackers },
+                configPath = "runtimeToggles.diana.trackers"
             ),
             BoolFeature(
                 name = "Show Profit Tracker",
@@ -46,6 +47,23 @@ object DianaFeatures {
                 contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.diana.burrowSpeed },
                 configPath = "runtimeToggles.diana.burrowSpeed"
+            ),
+            BoolFeature(
+                name = "Rare Mob Kill Time",
+                description = "Displays time to kill rare mobs in chat",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.runtimeToggles.diana.mobKillTime },
+                configPath = "runtimeToggles.diana.mobKillTime",
+                dropdown = listOf(
+                    BoolFeature(
+                        name = "Send in party chat",
+                        description = "Sends inquisitor and king kill times in party chat",
+                        contentHeight = FEATURE_HEIGHT_SUB,
+                        getter = { DianaConfig.currentConfig.mobKillToParty },
+                        configPath = "mobKillToParty",
+                        writer = { path, value -> DianaConfig.setConfigValue(path, value) }
+                    )
+                )
             )
         )
     )
@@ -57,6 +75,7 @@ object DianaFeatures {
         ProfitData.load()
         MobData.load()
         CrownTracker.init()
+        MobKillTime.init()
         PriceSyncManager.startSyncLoop()
 
         BurrowSpeedFeature.init()

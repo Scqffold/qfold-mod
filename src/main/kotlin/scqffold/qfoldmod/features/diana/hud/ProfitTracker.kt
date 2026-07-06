@@ -1,10 +1,10 @@
 package scqffold.qfoldmod.features.diana.hud
 
-import scqffold.qfoldmod.api.ItemCategories
 import scqffold.qfoldmod.config.DianaConfig
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.diana.data.DianaDrops
 import scqffold.qfoldmod.features.diana.data.ProfitData
 
 object ProfitTracker {
@@ -33,7 +33,7 @@ object ProfitTracker {
                     labelColor = "§5",
                     valueColor = "§r",
                     getValue = {
-                        val (count, value) = ProfitData.getTotals(ItemCategories.petItems)
+                        val (count, value) = ProfitData.getTotals(DianaDrops.petItems)
                         "§6${NumberFormatUtils.formatCoins(value)} | §5Pet Items§7: §b${NumberFormatUtils.formatItemCount(count)}"
                     }
                 ),
@@ -42,7 +42,7 @@ object ProfitTracker {
                     labelColor = "§f",
                     valueColor = "§r",
                     getValue = {
-                        val (count, value) = ProfitData.getTotals(ItemCategories.shards)
+                        val (count, value) = ProfitData.getTotals(DianaDrops.shards)
                         "§6${NumberFormatUtils.formatCoins(value)} | §fShards§7: §b${NumberFormatUtils.formatItemCount(count)}"
                     }
                 ),
@@ -53,7 +53,7 @@ object ProfitTracker {
                     labelColor = "§a",
                     valueColor = "§r",
                     getValue = {
-                        val (count, value) = ProfitData.getTotals(ItemCategories.sackItems)
+                        val (count, value) = ProfitData.getTotals(DianaDrops.sackItems)
                         "§6${NumberFormatUtils.formatCoins(value)} | §aSack Items§7: §b${NumberFormatUtils.formatItemCount(count)}"
                     }
                 ),
