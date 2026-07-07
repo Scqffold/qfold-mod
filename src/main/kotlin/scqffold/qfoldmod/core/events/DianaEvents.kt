@@ -21,14 +21,13 @@ object DianaEvents {
 
         // burrows
         if (ChatUtils.isBurrowDug(text)) {
+            DianaTrackerState.start()
             DianaTrackerState.onBurrowDug()
             val activeTime = DianaTrackerState.getElapsedMs()
             BurrowSpeedFeature.onBurrowDug(activeTime)
             ProfitData.incrementBurrows()
             MobKillTime.endKill()
         }
-
-        if (!DianaTrackerState.isRunning) return
 
         // sack drops
         val sackDrops = ChatUtils.parseSackMessageDirect(message)
@@ -48,6 +47,7 @@ object DianaEvents {
 
         // dug out — treasure goes to profit, mobs go to mob tracker
         ChatUtils.parseDugOut(text)?.let { result ->
+            DianaTrackerState.start()
             if (result.isTreasure) {
                 val skyblockId = DianaDrops.nameToId[result.mob] ?: return@let
                 if (skyblockId in DianaDrops.treasures) incrementItem(skyblockId)

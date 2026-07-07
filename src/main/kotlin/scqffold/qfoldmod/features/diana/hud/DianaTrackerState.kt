@@ -34,6 +34,14 @@ object DianaTrackerState {
         currentSession = session
     }
 
+    fun start() {
+        if (state == State.STANDBY) {
+            state = State.RUNNING
+            startTimeMs = System.currentTimeMillis()
+            BurrowSpeedFeature.onTrackerStart()
+        }
+    }
+
     fun pause() {
         if (state == State.RUNNING) {
             elapsedMs += System.currentTimeMillis() - startTimeMs
@@ -62,13 +70,8 @@ object DianaTrackerState {
     }
 
     fun onBurrowDug() {
-        val now = System.currentTimeMillis()
-        if (state == State.STANDBY) {
-            state = State.RUNNING
-            startTimeMs = now
-            BurrowSpeedFeature.onTrackerStart()
-        }
-        lastBurrowMs = now
+        start()
+        lastBurrowMs = System.currentTimeMillis()
     }
 
     fun tick() {
