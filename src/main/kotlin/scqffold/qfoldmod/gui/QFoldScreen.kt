@@ -8,12 +8,16 @@ import net.minecraft.network.chat.Component
 
 class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
+    private val SCROLL_SPEED = 15
+
     private var layout = QFoldLayout(0, 0, 0, 0)
     private var featureHitboxes = listOf<FeatureHitbox>()
     private val animProgress = java.util.IdentityHashMap<Feature, Float>()
 
     private var lastMouseX = -1
     private var lastMouseY = -1
+    private var scrollOffset = 0
+    private var maxScrollOffset = 0
     private var mouseStillSince = 0L
     private var hoveredFeature: Feature? = null
     private var isHoveringEditHud = false
@@ -105,12 +109,23 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         }
 
         val hitboxes = mutableListOf<FeatureHitbox>()
-        QFoldRenderer.drawFeatures(graphics, layout, selectedCategory.features, hitboxes, animProgress, isDisabled, bannerOffset)
-        featureHitboxes = if (isDisabled) emptyList() else hitboxes
+        val contentHeight = QFoldRenderer.drawFeatures(
+            graphics, layout, selectedCategory.features, hitboxes, animProgress, isDisabled, bannerOffset, scrollOffset
+        )
+
+        val viewTop = layout.splitY + 1 + bannerOffset
+        val viewportHeight = layout.height - viewTop
+        maxScrollOffset = maxOf(0, contentHeight - viewportHeight)
+        scrollOffset = scrollOffset.coerceIn(0, maxScrollOffset)
+
+        featureHitboxes = if (isDisabled) emptyList()
+        else hitboxes.filter { it.rowY2 > viewTop && it.rowY1 < layout.height }
 
         updateHoverState(mouseX, mouseY)
         hoveredFeature?.let { feature ->
-            TooltipRenderer.draw(graphics, feature.description, mouseX, mouseY, width, height)
+            if (feature.description.isNotBlank()) {
+                TooltipRenderer.draw(graphics, feature.description, mouseX, mouseY, width, height)
+            }
         }
 
         super.render(graphics, mouseX, mouseY, delta)
@@ -147,6 +162,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             categories.forEach { category ->
                 if (my in y..(y + CATEGORY_HEIGHT)) {
                     selectedCategory = category
+                    scrollOffset = 0
                     return true
                 }
                 y += CATEGORY_HEIGHT
@@ -174,6 +190,14 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         }
 
         return super.mouseClicked(event, bl)
+    }
+
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+        if (mouseX >= layout.splitX && mouseY > layout.splitY) {
+            scrollOffset = (scrollOffset - (scrollY * SCROLL_SPEED).toInt()).coerceIn(0, maxScrollOffset)
+            return true
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
     }
 
     override fun isPauseScreen() = false

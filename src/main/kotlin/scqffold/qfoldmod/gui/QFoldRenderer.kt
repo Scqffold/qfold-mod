@@ -124,6 +124,24 @@ object QFoldRenderer {
         HudTextRendererUtils.drawText(graphics, text, textX, textY, COLOR_TEXT_BANNER)
     }
 
+    internal fun measureVisibleHeight(features: List<Feature>, animProgress: Map<Feature, Float>, indentLevel: Int): Int {
+        val isSub = indentLevel > 0
+        val rowHeight = if (isSub) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
+        val padding = if (isSub) FEATURE_PADDING_SUB else FEATURE_PADDING
+        var total = 0
+        features.forEach { feature ->
+            var featureHeight = rowHeight
+            if (feature.dropdown.isNotEmpty()) {
+                val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
+                if (progress > 0f) {
+                    featureHeight += (progress * measureDropHeight(feature.dropdown, indentLevel + 1)).toInt()
+                }
+            }
+            total += featureHeight + padding
+        }
+        return total
+    }
+
     fun drawFeatures(
         graphics: GuiGraphics,
         layout: QFoldLayout,
@@ -131,15 +149,24 @@ object QFoldRenderer {
         hitboxes: MutableList<FeatureHitbox>,
         animProgress: Map<Feature, Float> = emptyMap(),
         isDisabled: Boolean = false,
-        startYOffset: Int = 0
-    ) {
+        startYOffset: Int = 0,
+        scrollOffset: Int = 0
+    ): Int {
+        val viewTop = layout.splitY + 1 + startYOffset
+        val viewBottom = layout.height
+
+        graphics.enableScissor(layout.splitX + 1, viewTop, layout.width, viewBottom)
         val (endY, _) = drawFeaturesInternal(
             graphics, layout, features, hitboxes,
-            layout.splitY + 1 + startYOffset, 0, -1, animProgress, isDisabled
+            viewTop - scrollOffset, 0, -1, animProgress, isDisabled
         )
-        if (isDisabled && endY < layout.height) {
-            graphics.fill(layout.splitX + 1, endY, layout.width, layout.height, COLOR_BG_DISABLED)
+        graphics.disableScissor()
+
+        if (isDisabled && endY < viewBottom) {
+            graphics.fill(layout.splitX + 1, maxOf(endY, viewTop), layout.width, viewBottom, COLOR_BG_DISABLED)
         }
+
+        return measureVisibleHeight(features, animProgress, 0)
     }
 
     private fun measureDropHeight(features: List<Feature>, indentLevel: Int): Int {
