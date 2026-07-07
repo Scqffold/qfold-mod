@@ -35,6 +35,7 @@ object ConfigManager {
         val trackers: Boolean = false,
         val profitTracker: Boolean = false,
         val mobTracker: Boolean = false,
+        val dianaPartyCommands: Boolean = false,
         val burrowSpeed: Boolean = false,
         val mobKillTime: Boolean = false
     )

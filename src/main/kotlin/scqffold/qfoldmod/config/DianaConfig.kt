@@ -3,6 +3,7 @@ package scqffold.qfoldmod.config
 import com.google.gson.JsonObject
 import scqffold.qfoldmod.features.diana.data.DianaDrops
 import scqffold.qfoldmod.features.diana.data.DianaDefaults
+import scqffold.qfoldmod.features.diana.mechanics.DianaPartyCommands
 import java.io.File
 
 object DianaConfig {
@@ -35,6 +36,7 @@ object DianaConfig {
     data class DianaFeaturesConfig(
         val profitTracker: DianaTrackerItem = DianaTrackerItem(),
         val mobTracker: DianaTrackerItem = DianaTrackerItem(),
+        val commandToggles: Map<String, Boolean> = DianaPartyCommands.commandNames.associateWith { true },
         val burrowSpeedTracker: DianaGuiItem = DianaGuiItem(),
         val mobKillToParty: Boolean = false
     )
@@ -47,6 +49,17 @@ object DianaConfig {
     )
 
     fun init() {
+        dianaConfigJson = if (dianaConfigFile.exists()) {
+            try {
+                ConfigManager.gson.fromJson(dianaConfigFile.readText(), JsonObject::class.java)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                JsonObject()
+            }
+        } else {
+            JsonObject()
+        }
+
         currentConfig = loadDianaConfig()
         saveDianaGuiConfig(currentConfig)
 
@@ -73,6 +86,7 @@ object DianaConfig {
 
     fun saveDianaGuiConfig(config: DianaFeaturesConfig) {
         currentConfig = config
+        dianaConfigJson = ConfigManager.gson.toJsonTree(config).asJsonObject
         dianaConfigFile.writeText(ConfigManager.gson.toJson(config))
     }
 
@@ -80,6 +94,9 @@ object DianaConfig {
         val parts = path.split(".")
         var node = dianaConfigJson
         for (part in parts.dropLast(1)) {
+            if (!node.has(part) || !node.get(part).isJsonObject) {
+                node.add(part, JsonObject())
+            }
             node = node.getAsJsonObject(part)
         }
         node.addProperty(parts.last(), value)

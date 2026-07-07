@@ -4,10 +4,12 @@ import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.CrownTracker
+import scqffold.qfoldmod.features.diana.mechanics.DianaPartyCommands
 import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
 import scqffold.qfoldmod.gui.BoolFeature
 import scqffold.qfoldmod.gui.Category
@@ -17,6 +19,17 @@ import scqffold.qfoldmod.gui.FEATURE_HEIGHT_SUB
 object DianaFeatures {
     private val logger = LoggerFactory.getLogger("qfold-diana")
     private var isEnabled = false
+
+    val commandToggleFeatures: List<BoolFeature> = DianaPartyCommands.commandNames.map { commandName ->
+        BoolFeature(
+            name = commandName,
+            description = "",
+            contentHeight = FEATURE_HEIGHT_SUB,
+            getter = { DianaConfig.currentConfig.commandToggles[commandName] ?: true },
+            configPath = "commandToggles.$commandName",
+            writer = { path, value -> DianaConfig.setConfigValue(path, value) }
+        )
+    }
 
     val category = Category(
         "Diana", listOf(
@@ -40,6 +53,14 @@ object DianaFeatures {
                 contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.diana.mobTracker },
                 configPath = "runtimeToggles.diana.mobTracker"
+            ),
+            BoolFeature(
+                name = "Party Commands",
+                description = "Enables party commands for Diana",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.runtimeToggles.diana.dianaPartyCommands },
+                configPath = "runtimeToggles.diana.dianaPartyCommands",
+                dropdown = commandToggleFeatures
             ),
             BoolFeature(
                 name = "Burrow Speed",
@@ -71,6 +92,8 @@ object DianaFeatures {
     fun enable() {
         if (isEnabled) return
         logger.info("Initializing Diana features...")
+
+        HypixelPartyUtils.registerHandler(DianaPartyCommands)
 
         ProfitData.load()
         MobData.load()

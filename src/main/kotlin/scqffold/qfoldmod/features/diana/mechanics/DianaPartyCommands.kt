@@ -1,0 +1,144 @@
+package scqffold.qfoldmod.features.diana.mechanics
+
+import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.PartyCommandHandler
+import scqffold.qfoldmod.features.diana.data.MobData
+import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
+
+object DianaPartyCommands : PartyCommandHandler {
+
+    private data class CommandSpec(
+        val name: String,
+        val minArgs: Int,
+        val maxArgs: Int,
+        val handler: (username: String, args: List<String>) -> Unit
+    )
+
+    private val crownSpec = CommandSpec("crown", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> crown() }
+    )
+    private val burrowSpec = CommandSpec("burrow", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> burrow() }
+    )
+    // Mobs
+    private val kingSpec = CommandSpec("king", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportMob("King Minos") }
+    )
+    private val inqSpec = CommandSpec("inq", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportMob("Minos Inquisitor") }
+    )
+    private val mantiSpec = CommandSpec("manti", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportMob("Manticore") }
+    )
+    private val sphinxSpec = CommandSpec("sphinx", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportMob("Sphinx") }
+    )
+    // Rare drops
+    private val chimSpec = CommandSpec("chim", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportDrop("Chimera", "ENCHANTMENT_ULTIMATE_CHIMERA_1", "Minos Inquisitor") }
+    )
+    private val woolSpec = CommandSpec("wool", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportDrop("Shimmering Wool", "SHIMMERING_WOOL", "King Minos") }
+    )
+    private val coreSpec = CommandSpec("core", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportDrop("Manti-core", "MANTI_CORE", "Manticore") }
+    )
+    private val relicSpec = CommandSpec("relic", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportDrop("Minos Relic", "MINOS_RELIC", "Minos Champion") }
+    )
+    private val brainSpec = CommandSpec("brain", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportDrop("Brain Food", "BRAIN_FOOD", "Sphinx") }
+    )
+    private val stickSpec = CommandSpec("stick", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> reportDrop("Daedalus Stick", "DAEDALUS_STICK", "Minotaur") }
+    )
+
+    private val commands = mapOf(
+        "crown" to crownSpec,
+        "coa" to crownSpec,
+
+        "burrow" to burrowSpec,
+        "burrows" to burrowSpec,
+        "bph" to burrowSpec,
+
+        "king" to kingSpec,
+
+        "inq" to inqSpec,
+        "inquisitor" to inqSpec,
+
+        "manti" to mantiSpec,
+        "manticore" to mantiSpec,
+
+        "sphinx" to sphinxSpec,
+        "sph" to sphinxSpec,
+
+        "chim" to chimSpec,
+        "chimera" to chimSpec,
+
+        "wool" to woolSpec,
+
+        "core" to coreSpec,
+
+        "relic" to relicSpec,
+
+        "brain" to brainSpec,
+        "brainfood" to brainSpec,
+
+        "stick" to stickSpec
+    )
+
+    val commandNames: List<String> = commands.values.distinct().map { it.name }
+
+    override fun onPartyCommand(username: String, args: String) {
+        if (!ConfigManager.mainConfig.runtimeToggles.diana.dianaPartyCommands) return
+        val parts = if (args.isBlank()) emptyList() else args.trim().split(Regex("\\s+"))
+        val command = parts.firstOrNull()?.lowercase() ?: return
+        val rest = parts.drop(1)
+
+        val spec = commands[command] ?: return
+        if (DianaConfig.currentConfig.commandToggles[spec.name] == false) return
+        if (rest.size < spec.minArgs || rest.size > spec.maxArgs) return
+
+        spec.handler(username, rest)
+    }
+
+    private fun crown() {
+        val crownCoins = ProfitData.getCrownCoins().toDouble()
+        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
+        val perHour = if (elapsedHours > 0) crownCoins / elapsedHours else 0.0
+
+        HypixelPartyUtils.sendPartyChat(
+            "Crown progress: ${NumberFormatUtils.formatCoins(crownCoins)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
+        )
+    }
+
+    private fun burrow() {
+        val burrows = ProfitData.getBurrows()
+        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
+        val perHour = if (elapsedHours > 0) burrows / elapsedHours else 0.0
+
+        HypixelPartyUtils.sendPartyChat(
+            "Burrows: ${NumberFormatUtils.formatItemCount(burrows)} (${NumberFormatUtils.formatItemRate(perHour)}/h)"
+        )
+    }
+
+    private fun reportMob(mobName: String) {
+        val count = MobData.getCount(mobName)
+        val chance = MobData.getMobChance(mobName)
+
+        HypixelPartyUtils.sendPartyChat("$mobName: $count ($chance)")
+    }
+
+    private fun reportDrop(label: String, skyblockId: String, dropSource: String) {
+        val count = NumberFormatUtils.formatItemCount(ProfitData.getCount(skyblockId))
+        val mobCount = MobData.getCount(dropSource)
+        val itemCount = ProfitData.getCount(skyblockId)
+        val chance = MobData.getDropChance(itemCount, mobCount)
+
+        HypixelPartyUtils.sendPartyChat("$label: $count ($chance)")
+    }
+}
