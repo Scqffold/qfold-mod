@@ -9,7 +9,9 @@ interface PartyCommandHandler {
 object HypixelPartyUtils {
     private val handlers = mutableListOf<PartyCommandHandler>()
 
-    private val partyCommandRegex = Regex("""^Party > (?:\[[^]]+] )?(\w+): !(.+)$""")
+    private val partyCommandRegex = Regex(
+        "^§9Party §8> (?:§.\\[[A-Za-z]+(?:§.\\+{1,2})?§.] )?(\\w+)§f: !(.+)$"
+    )
 
     fun registerHandler(handler: PartyCommandHandler) {
         handlers.add(handler)
