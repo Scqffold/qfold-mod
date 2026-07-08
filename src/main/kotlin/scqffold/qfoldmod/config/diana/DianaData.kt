@@ -7,7 +7,7 @@ import java.io.File
 
 object DianaData {
     private val dianaSubDir = File(ConfigManager.modSubDir, "diana").also { it.mkdirs() }
-    private val dianaDataFile = File(dianaSubDir, "dianaData.json")
+    private val dianaDataFile = File(dianaSubDir, "dianadata.json")
 
     var sinceData: SinceData = SinceData()
         private set
