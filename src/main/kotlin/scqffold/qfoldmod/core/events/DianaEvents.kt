@@ -10,6 +10,7 @@ import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.hud.ProfitTracker
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
+import scqffold.qfoldmod.features.diana.mechanics.SinceTracker
 
 object DianaEvents {
     fun onChatMessage(message: Component) {
@@ -43,6 +44,7 @@ object DianaEvents {
         ChatUtils.parseRareDrop(text)?.let { result ->
             val skyblockId = DianaDrops.nameToId[result.item] ?: return@let
             if (skyblockId in DianaDrops.rareDrops) incrementItem(skyblockId)
+            SinceTracker.onDropObtained(skyblockId)
         }
 
         // dug out — treasure goes to profit, mobs go to mob tracker
@@ -55,6 +57,7 @@ object DianaEvents {
                 if (result.mob in DianaMobs.trackedMobs) {
                     MobData.incrementMob(result.mob)
                     MobKillTime.startKill(result.mob)
+                    SinceTracker.onMobDug(result.mob)
                 }
             }
         }

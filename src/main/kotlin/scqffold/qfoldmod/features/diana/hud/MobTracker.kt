@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.features.diana.hud
 
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.hud.Tracker
@@ -11,7 +11,7 @@ object MobTracker {
     lateinit var tracker: Tracker
 
     fun init() {
-        val guiConfig = DianaConfig.loadDianaConfig().mobTracker
+        val guiConfig = DianaFeatures.currentConfig.mobTracker
 
         tracker = Tracker(
             header = "§e§lMobs",

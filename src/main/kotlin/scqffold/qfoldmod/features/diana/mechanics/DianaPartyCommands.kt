@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.PartyCommandHandler
@@ -16,6 +16,51 @@ object DianaPartyCommands : PartyCommandHandler {
         val minArgs: Int,
         val maxArgs: Int,
         val handler: (username: String, args: List<String>) -> Unit
+    )
+
+    private sealed class SinceTarget {
+        abstract fun message(): String
+
+        data class MobTarget(val mobName: String) : SinceTarget() {
+            override fun message(): String {
+                val count = SinceTracker.getMobSince(mobName)
+                return "$count mobs since $mobName"
+            }
+        }
+
+        data class DropTarget(val skyblockId: String, val dropName: String, val sourceMob: String) : SinceTarget() {
+            override fun message(): String {
+                val count = SinceTracker.getDropSince(skyblockId)
+                return "$count $sourceMob since $dropName"
+            }
+        }
+    }
+
+    private val sinceTargets = mapOf(
+        "king" to SinceTarget.MobTarget("King Minos"),
+
+        "inq" to SinceTarget.MobTarget("Minos Inquisitor"),
+        "inquisitor" to SinceTarget.MobTarget("Minos Inquisitor"),
+
+        "manti" to SinceTarget.MobTarget("Manticore"),
+        "manticore" to SinceTarget.MobTarget("Manticore"),
+
+        "sphinx" to SinceTarget.MobTarget("Sphinx"),
+        "sph" to SinceTarget.MobTarget("Sphinx"),
+
+        "chim" to SinceTarget.DropTarget("ENCHANTMENT_ULTIMATE_CHIMERA_1", "Chimera", "Minos Inquisitor"),
+        "chimera" to SinceTarget.DropTarget("ENCHANTMENT_ULTIMATE_CHIMERA_1", "Chimera", "Minos Inquisitor"),
+
+        "wool" to SinceTarget.DropTarget("SHIMMERING_WOOL", "Shimmering Wool", "King Minos"),
+
+        "core" to SinceTarget.DropTarget("MANTI_CORE", "Manti-core", "Manticore"),
+
+        "relic" to SinceTarget.DropTarget("MINOS_RELIC", "Minos Relic", "Minos Champion"),
+
+        "brain" to SinceTarget.DropTarget("BRAIN_FOOD", "Brain Food", "Sphinx"),
+        "brainfood" to SinceTarget.DropTarget("BRAIN_FOOD", "Brain Food", "Sphinx"),
+
+        "stick" to SinceTarget.DropTarget("DAEDALUS_STICK", "Daedalus Stick", "Minotaur")
     )
 
     private val crownSpec = CommandSpec("crown", minArgs = 0, maxArgs = 0,
@@ -63,6 +108,10 @@ object DianaPartyCommands : PartyCommandHandler {
         handler = { _, _ -> profit() }
     )
 
+    private val sinceSpec = CommandSpec("since", minArgs = 0, maxArgs = 1,
+        handler = { _, args -> since(args) }
+    )
+
     private val commands = mapOf(
         "crown" to crownSpec,
         "coa" to crownSpec,
@@ -99,7 +148,9 @@ object DianaPartyCommands : PartyCommandHandler {
 
         "stick" to stickSpec,
 
-        "profit" to profitSpec
+        "profit" to profitSpec,
+
+        "since" to sinceSpec
     )
 
     val commandNames: List<String> = commands.values.distinct().map { it.name }
@@ -111,7 +162,7 @@ object DianaPartyCommands : PartyCommandHandler {
         val rest = parts.drop(1)
 
         val spec = commands[command] ?: return
-        if (DianaConfig.currentConfig.commandToggles[spec.name] == false) return
+        if (DianaFeatures.currentConfig.commandToggles[spec.name] == false) return
         if (rest.size < spec.minArgs || rest.size > spec.maxArgs) return
 
         spec.handler(username, rest)
@@ -171,5 +222,11 @@ object DianaPartyCommands : PartyCommandHandler {
         HypixelPartyUtils.sendPartyChat(
             "Profit: ${NumberFormatUtils.formatCoins(total)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
         )
+    }
+
+    private fun since(args: List<String>) {
+        val key = args.getOrElse(0) { "inq" }.lowercase()
+        val target = sinceTargets[key] ?: return
+        HypixelPartyUtils.sendPartyChat(target.message())
     }
 }

@@ -3,7 +3,7 @@ package scqffold.qfoldmod.features.general
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.hud.MobTracker
 import scqffold.qfoldmod.features.diana.hud.ProfitTracker
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
@@ -24,16 +24,16 @@ object TrackerFeature {
                 id = "profit_tracker",
                 name = "Profit Tracker",
                 isEnabled = { ConfigManager.mainConfig.runtimeToggles.diana.profitTracker },
-                getX = { DianaConfig.currentConfig.profitTracker.x },
-                getY = { DianaConfig.currentConfig.profitTracker.y },
-                getScale = { DianaConfig.currentConfig.profitTracker.scale },
+                getX = { DianaFeatures.currentConfig.profitTracker.x },
+                getY = { DianaFeatures.currentConfig.profitTracker.y },
+                getScale = { DianaFeatures.currentConfig.profitTracker.scale },
                 setPosition = { x, y, scale ->
                     ProfitTracker.tracker.x = x
                     ProfitTracker.tracker.y = y
                     ProfitTracker.tracker.scale = scale
-                    DianaConfig.saveDianaGuiConfig(
-                        DianaConfig.currentConfig.copy(
-                            profitTracker = DianaConfig.currentConfig.profitTracker.copy(x = x, y = y, scale = scale)
+                    DianaFeatures.save(
+                        DianaFeatures.currentConfig.copy(
+                            profitTracker = DianaFeatures.currentConfig.profitTracker.copy(x = x, y = y, scale = scale)
                         )
                     )
                 },
@@ -45,13 +45,13 @@ object TrackerFeature {
                 id = "mob_tracker",
                 name = "Mob Tracker",
                 isEnabled = { ConfigManager.mainConfig.runtimeToggles.diana.mobTracker },
-                getX = { DianaConfig.currentConfig.mobTracker.x },
-                getY = { DianaConfig.currentConfig.mobTracker.y },
-                getScale = { DianaConfig.currentConfig.mobTracker.scale },
+                getX = { DianaFeatures.currentConfig.mobTracker.x },
+                getY = { DianaFeatures.currentConfig.mobTracker.y },
+                getScale = { DianaFeatures.currentConfig.mobTracker.scale },
                 setPosition = { x, y, scale ->
-                    DianaConfig.saveDianaGuiConfig(
-                        DianaConfig.currentConfig.copy(
-                            mobTracker = DianaConfig.currentConfig.mobTracker.copy(x = x, y = y, scale = scale)
+                    DianaFeatures.save(
+                        DianaFeatures.currentConfig.copy(
+                            mobTracker = DianaFeatures.currentConfig.mobTracker.copy(x = x, y = y, scale = scale)
                         )
                     )
                     MobTracker.tracker.x = x

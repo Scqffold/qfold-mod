@@ -4,13 +4,17 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import net.fabricmc.loader.api.FabricLoader
+import scqffold.qfoldmod.config.diana.DianaData
+import scqffold.qfoldmod.config.diana.DianaFeatures
+import scqffold.qfoldmod.config.diana.DianaPrices
+import scqffold.qfoldmod.config.diana.DianaSession
+import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import java.io.File
 
 object ConfigManager {
     val gson: Gson = GsonBuilder().setPrettyPrinting().create()
     private val configDir = FabricLoader.getInstance().configDir.toFile()
 
-    // Core Root Directory: config/qfoldmod/
     val modSubDir: File = File(configDir, "qfoldmod").also { it.mkdirs() }
     private val mainConfigFile = File(modSubDir, "qfoldmod.json")
 
@@ -30,7 +34,6 @@ object ConfigManager {
         val diana: DianaToggles = DianaToggles(),
         val dungeons: DungeonsToggles = DungeonsToggles()
     )
-
     data class DianaToggles(
         val trackers: Boolean = false,
         val profitTracker: Boolean = false,
@@ -39,7 +42,6 @@ object ConfigManager {
         val burrowSpeed: Boolean = false,
         val mobKillTime: Boolean = false
     )
-
     data class DungeonsToggles(
         val lastBreathTracker: Boolean = false,
         val rtcaDisplay: Boolean = false,
@@ -47,47 +49,37 @@ object ConfigManager {
     )
 
     fun init() {
-        mainConfig = loadMainConfig()
-        DianaConfig.init()
+        mainConfigJson = if (mainConfigFile.exists()) {
+            try {
+                gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                JsonObject()
+            }
+        } else {
+            JsonObject()
+        }
+
+        mainConfig = ConfigFileUtils.loadMerged(mainConfigFile, MainConfig(), MainConfig::class.java)
+
+        // Diana
+        DianaFeatures.init()
+        DianaSession.init()
+        DianaPrices.init()
+        DianaData.init()
+        // Dungeons
         DungeonsConfig.init()
     }
 
-    fun loadMainConfig(): MainConfig {
-        if (!mainConfigFile.exists()) {
-            val default = MainConfig()
-            mainConfigFile.writeText(gson.toJson(default))
-            mainConfigJson = gson.toJsonTree(default).asJsonObject
-            return default
-        }
-        return try {
-            val defaultJsonTree = gson.toJsonTree(MainConfig()).asJsonObject
-            val existingJsonTree = gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
-            deepMergeJson(defaultJsonTree, existingJsonTree)
-            mainConfigJson = defaultJsonTree
-            val merged = gson.fromJson(defaultJsonTree, MainConfig::class.java)
-            mainConfigFile.writeText(gson.toJson(merged))
-            merged
-        } catch (e: Exception) {
-            e.printStackTrace()
-            val default = MainConfig()
-            mainConfigJson = gson.toJsonTree(default).asJsonObject
-            mainConfigFile.writeText(gson.toJson(default))
-            default
-        }
-    }
-
     fun saveMainConfig(config: MainConfig) {
-        mainConfigFile.writeText(gson.toJson(config))
+        mainConfig = config
+        mainConfigJson = gson.toJsonTree(config).asJsonObject
+        ConfigFileUtils.save(mainConfigFile, config)
     }
 
     fun setConfigValue(path: String, value: Boolean) {
-        val parts = path.split(".")
-        var node = mainConfigJson
-        for (part in parts.dropLast(1)) {
-            node = node.getAsJsonObject(part)
-        }
-        node.addProperty(parts.last(), value)
-        mainConfigFile.writeText(gson.toJson(mainConfigJson))
+        ConfigFileUtils.setNestedValue(mainConfigJson, path, value)
+        ConfigFileUtils.save(mainConfigFile, mainConfigJson)
         mainConfig = gson.fromJson(mainConfigJson, MainConfig::class.java)
     }
 

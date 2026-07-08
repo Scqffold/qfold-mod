@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.features.diana.hud
 
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 
@@ -21,16 +21,16 @@ object DianaTrackerState {
 
     private const val STANDBY_TIMEOUT_MS = 60_000L
 
-    private var currentSession = DianaConfig.SessionConfig()
+    private var currentSession = DianaSession.SessionConfig()
 
     fun init() {
-        currentSession = DianaConfig.loadDianaSession()
+        currentSession = DianaSession.sessionConfig
         elapsedMs = currentSession.elapsedMs
     }
 
     fun getSession() = currentSession
 
-    fun updateSession(session: DianaConfig.SessionConfig) {
+    fun updateSession(session: DianaSession.SessionConfig) {
         currentSession = session
     }
 
@@ -65,7 +65,7 @@ object DianaTrackerState {
         startTimeMs = 0L
         lastBurrowMs = -1L
         BurrowSpeedFeature.resetSession()
-        currentSession = DianaConfig.SessionConfig()
+        currentSession = DianaSession.SessionConfig()
         save()
     }
 
@@ -96,7 +96,7 @@ object DianaTrackerState {
     }
 
     fun save() {
-        DianaConfig.saveDianaSession(currentSession.copy(elapsedMs = getElapsedMs()))
+        DianaSession.save(currentSession.copy(elapsedMs = getElapsedMs()))
     }
 
     fun getElapsedMs(): Long {

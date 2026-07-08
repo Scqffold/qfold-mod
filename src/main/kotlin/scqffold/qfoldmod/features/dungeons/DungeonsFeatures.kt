@@ -2,7 +2,7 @@ package scqffold.qfoldmod.features.dungeons
 
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DungeonsConfig
+import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker

@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
@@ -18,9 +18,9 @@ object BurrowSpeedFeature {
     private var displayExpiryTime = 0L
     private var displayString = ""
 
-    private val dx get() = DianaConfig.currentConfig.burrowSpeedTracker.x
-    private val dy get() = DianaConfig.currentConfig.burrowSpeedTracker.y
-    private val scale get() = DianaConfig.currentConfig.burrowSpeedTracker.scale
+    private val dx get() = DianaFeatures.currentConfig.burrowSpeedTracker.x
+    private val dy get() = DianaFeatures.currentConfig.burrowSpeedTracker.y
+    private val scale get() = DianaFeatures.currentConfig.burrowSpeedTracker.scale
 
     private fun screenX() = HudTextRendererUtils.screenWidth() / 2 + dx
     private fun screenY() = HudTextRendererUtils.screenHeight() / 2 + dy
@@ -37,9 +37,9 @@ object BurrowSpeedFeature {
             setPosition = { x, y, s ->
                 val newDx = x - HudTextRendererUtils.screenWidth() / 2
                 val newDy = y - HudTextRendererUtils.screenHeight() / 2
-                DianaConfig.saveDianaGuiConfig(
-                    DianaConfig.currentConfig.copy(
-                        burrowSpeedTracker = DianaConfig.currentConfig.burrowSpeedTracker.copy(
+                DianaFeatures.save(
+                    DianaFeatures.currentConfig.copy(
+                        burrowSpeedTracker = DianaFeatures.currentConfig.burrowSpeedTracker.copy(
                             x = newDx, y = newDy, scale = s
                         )
                     )

@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DungeonsConfig
+import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.core.utils.MenuScraperUtils
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClass

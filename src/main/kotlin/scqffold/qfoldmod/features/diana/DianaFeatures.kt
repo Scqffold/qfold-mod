@@ -3,7 +3,7 @@ package scqffold.qfoldmod.features.diana
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
@@ -25,9 +25,9 @@ object DianaFeatures {
             name = commandName,
             description = "",
             contentHeight = FEATURE_HEIGHT_SUB,
-            getter = { DianaConfig.currentConfig.commandToggles[commandName] ?: true },
+            getter = { DianaFeatures.currentConfig.commandToggles[commandName] ?: true },
             configPath = "commandToggles.$commandName",
-            writer = { path, value -> DianaConfig.setConfigValue(path, value) }
+            writer = { path, value -> DianaFeatures.setConfigValue(path, value) }
         )
     }
 
@@ -80,9 +80,9 @@ object DianaFeatures {
                         name = "Send in party chat",
                         description = "Sends inquisitor and king kill times in party chat",
                         contentHeight = FEATURE_HEIGHT_SUB,
-                        getter = { DianaConfig.currentConfig.mobKillToParty },
+                        getter = { DianaFeatures.currentConfig.mobKillToParty },
                         configPath = "mobKillToParty",
-                        writer = { path, value -> DianaConfig.setConfigValue(path, value) }
+                        writer = { path, value -> DianaFeatures.setConfigValue(path, value) }
                     )
                 )
             )

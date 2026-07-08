@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.features.diana.hud
 
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
@@ -13,7 +13,7 @@ object ProfitTracker {
 
     fun init() {
         ProfitData.load()
-        val guiConfig = DianaConfig.loadDianaConfig().profitTracker
+        val guiConfig = DianaFeatures.currentConfig.profitTracker
 
         tracker = Tracker(
             header = "§e§lProfit",

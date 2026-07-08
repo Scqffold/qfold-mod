@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.features.diana.data
 
-import scqffold.qfoldmod.config.DianaConfig
+import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 
 object ProfitData {
@@ -14,7 +14,7 @@ object ProfitData {
 
     fun load() {
         prices.clear()
-        prices.putAll(DianaConfig.loadPrices())
+        prices.putAll(DianaPrices.loadPrices())
         counts.clear()
         counts.putAll(DianaTrackerState.getSession().profit)
         recalculateTotal()
@@ -35,7 +35,7 @@ object ProfitData {
 
     fun updatePrices(newPrices: Map<String, Double>) {
         prices.putAll(newPrices)
-        DianaConfig.savePrices(prices)
+        DianaPrices.savePrices(prices)
         recalculateTotal()
     }
 
