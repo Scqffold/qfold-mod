@@ -37,6 +37,9 @@ object DianaPartyCommands : PartyCommandHandler {
     private val sphinxSpec = CommandSpec("sphinx", minArgs = 0, maxArgs = 0,
         handler = { _, _ -> reportMob("Sphinx") }
     )
+    private val mobsSpec = CommandSpec("mobs", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> mobs() }
+    )
     // Rare drops
     private val chimSpec = CommandSpec("chim", minArgs = 0, maxArgs = 0,
         handler = { _, _ -> reportDrop("Chimera", "ENCHANTMENT_ULTIMATE_CHIMERA_1", "Minos Inquisitor") }
@@ -55,6 +58,9 @@ object DianaPartyCommands : PartyCommandHandler {
     )
     private val stickSpec = CommandSpec("stick", minArgs = 0, maxArgs = 0,
         handler = { _, _ -> reportDrop("Daedalus Stick", "DAEDALUS_STICK", "Minotaur") }
+    )
+    private val profitSpec = CommandSpec("profit", minArgs = 0, maxArgs = 0,
+        handler = { _, _ -> profit() }
     )
 
     private val commands = mapOf(
@@ -76,6 +82,9 @@ object DianaPartyCommands : PartyCommandHandler {
         "sphinx" to sphinxSpec,
         "sph" to sphinxSpec,
 
+        "mobs" to mobsSpec,
+        "mob" to mobsSpec,
+
         "chim" to chimSpec,
         "chimera" to chimSpec,
 
@@ -88,7 +97,9 @@ object DianaPartyCommands : PartyCommandHandler {
         "brain" to brainSpec,
         "brainfood" to brainSpec,
 
-        "stick" to stickSpec
+        "stick" to stickSpec,
+
+        "profit" to profitSpec
     )
 
     val commandNames: List<String> = commands.values.distinct().map { it.name }
@@ -112,7 +123,7 @@ object DianaPartyCommands : PartyCommandHandler {
         val perHour = if (elapsedHours > 0) crownCoins / elapsedHours else 0.0
 
         HypixelPartyUtils.sendPartyChat(
-            "Crown progress: ${NumberFormatUtils.formatCoins(crownCoins)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
+            "Crown: ${NumberFormatUtils.formatCoins(crownCoins)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
         )
     }
 
@@ -133,6 +144,16 @@ object DianaPartyCommands : PartyCommandHandler {
         HypixelPartyUtils.sendPartyChat("$mobName: $count ($chance)")
     }
 
+    private fun mobs() {
+        val totalMobs = MobData.getTotalMobs()
+        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
+        val perHour = if (elapsedHours > 0) totalMobs / elapsedHours else 0.0
+
+        HypixelPartyUtils.sendPartyChat(
+            "Mobs: ${NumberFormatUtils.formatItemCount(totalMobs)} (${NumberFormatUtils.formatItemRate(perHour)}/h)"
+        )
+    }
+
     private fun reportDrop(label: String, skyblockId: String, dropSource: String) {
         val count = NumberFormatUtils.formatItemCount(ProfitData.getCount(skyblockId))
         val mobCount = MobData.getCount(dropSource)
@@ -140,5 +161,15 @@ object DianaPartyCommands : PartyCommandHandler {
         val chance = MobData.getDropChance(itemCount, mobCount)
 
         HypixelPartyUtils.sendPartyChat("$label: $count ($chance)")
+    }
+
+    private fun profit() {
+        val total = ProfitData.totalProfit
+        val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
+        val perHour = if (elapsedHours > 0) total / elapsedHours else 0.0
+
+        HypixelPartyUtils.sendPartyChat(
+            "Profit: ${NumberFormatUtils.formatCoins(total)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
+        )
     }
 }
