@@ -17,7 +17,7 @@ object DianaDrops {
         "CRETAN_URN"                    to "Cretan Urn",
         "CROCHET_TIGER_PLUSHIE"         to "Crochet Tiger Plushie",
         "DWARF_TURTLE_SHELMET"          to "Dwarf Turtle Shelmet",
-        "WASHED_UP_SOUVENIR"            to "Washed-Up Souvenir",
+        "WASHED_UP_SOUVENIR"            to "Washed-up Souvenir",
         "MYTH_THE_FISH"                 to "Myth the Fish",
         "DYE_MYTHOLOGICAL"              to "Mythological Dye"
     )
@@ -33,9 +33,9 @@ object DianaDrops {
     val mobToShard = mapOf(
         "Cretan Bull" to "SHARD_CRETAN_BULL",
         "Harpy" to "SHARD_HARPY",
-        "King Minos" to "SHARD_KING_MINOS",
         "Minotaur" to "SHARD_MINOTAUR",
-        "Sphinx" to "SHARD_SPHINX"
+        "Sphinx" to "SHARD_SPHINX",
+        "King Minos" to "SHARD_KING_MINOS"
     )
 
     val npcPrices = mapOf(
@@ -56,9 +56,9 @@ object DianaDrops {
         "MYTHOS_FRAGMENT",
         "SHARD_CRETAN_BULL",
         "SHARD_HARPY",
-        "SHARD_KING_MINOS",
         "SHARD_MINOTAUR",
         "SHARD_SPHINX",
+        "SHARD_KING_MINOS",
         "ENCHANTED_GOLD",
         "ANCIENT_CLAW",
         "ENCHANTED_ANCIENT_CLAW"
@@ -89,9 +89,9 @@ object DianaDrops {
     val shards = setOf(
         "SHARD_CRETAN_BULL",
         "SHARD_HARPY",
-        "SHARD_KING_MINOS",
         "SHARD_MINOTAUR",
-        "SHARD_SPHINX"
+        "SHARD_SPHINX",
+        "SHARD_KING_MINOS"
     )
 
     val rareDrops = setOf(
@@ -112,7 +112,6 @@ object DianaDrops {
     val treasures = setOf(
         "BRAIDED_GRIFFIN_FEATHER",
         "GRIFFIN_FEATHER",
-        "MYTHOS_FRAGMENT",
-        "MYTH_THE_FISH"
+        "MYTHOS_FRAGMENT"
     )
 }

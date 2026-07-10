@@ -29,6 +29,22 @@ object ProfitTracker {
                 ProfitTrackerLine("Griffin Feather",         "GRIFFIN_FEATHER",                labelColor = "§9"),
                 ProfitTrackerLine("Mythos Fragment",         "MYTHOS_FRAGMENT",                labelColor = "§9"),
                 TrackerLine(
+                    id = "Treasures",
+                    label = "",
+                    labelColor = "§6",
+                    valueColor = "§r",
+                    getValue = {
+                        val (count, value) = ProfitData.getTotals(DianaDrops.treasures)
+                        "§6${NumberFormatUtils.formatCoins(value)} | §6Treasures§7: §b${NumberFormatUtils.formatItemCount(count)}"
+                    }
+                ),
+                ProfitTrackerLine("Antique Remedies",        "ANTIQUE_REMEDIES",               labelColor = "§5"),
+                ProfitTrackerLine("Cretan Urn",              "CRETAN_URN",                     labelColor = "§5"),
+                ProfitTrackerLine("Crochet Tiger Plushie",   "CROCHET_TIGER_PLUSHIE",          labelColor = "§5"),
+                ProfitTrackerLine("Dwarf Turtle Shelmet",    "DWARF_TURTLE_SHELMET",           labelColor = "§5"),
+                ProfitTrackerLine("Washed-up Souvenir",      "WASHED_UP_SOUVENIR",             labelColor = "§5"),
+                TrackerLine(
+                    id = "Pet Items",
                     label = "",
                     labelColor = "§5",
                     valueColor = "§r",
@@ -37,7 +53,13 @@ object ProfitTracker {
                         "§6${NumberFormatUtils.formatCoins(value)} | §5Pet Items§7: §b${NumberFormatUtils.formatItemCount(count)}"
                     }
                 ),
+                ProfitTrackerLine("Cretan Bull Shard",       "SHARD_CRETAN_BULL",              labelColor = "§f"),
+                ProfitTrackerLine("Harpy Shard",             "SHARD_HARPY",                    labelColor = "§f"),
+                ProfitTrackerLine("Minotaur Shard",          "SHARD_MINOTAUR",                 labelColor = "§9"),
+                ProfitTrackerLine("Sphinx Shard",            "SHARD_SPHINX",                   labelColor = "§5"),
+                ProfitTrackerLine("King Minos Shard",        "SHARD_KING_MINOS",               labelColor = "§5"),
                 TrackerLine(
+                    id = "Shards",
                     label = "",
                     labelColor = "§f",
                     valueColor = "§r",
@@ -48,7 +70,11 @@ object ProfitTracker {
                 ),
                 ProfitTrackerLine("Myth the Fish",           "MYTH_THE_FISH",                  labelColor = "§c"),
                 ProfitTrackerLine("Mythological Dye",        "DYE_MYTHOLOGICAL",               labelColor = "§2"),
+                ProfitTrackerLine("Enchanted Gold Ingot",    "ENCHANTED_GOLD",                 labelColor = "§a"),
+                ProfitTrackerLine("Ancient Claw",            "ANCIENT_CLAW",                   labelColor = "§9"),
+                ProfitTrackerLine("Enchanted Ancient Claw",  "ENCHANTED_ANCIENT_CLAW",         labelColor = "§5"),
                 TrackerLine(
+                    id = "Sack Items",
                     label = "",
                     labelColor = "§a",
                     valueColor = "§r",
@@ -58,6 +84,7 @@ object ProfitTracker {
                     }
                 ),
                 TrackerLine(
+                    id = "Crown",
                     label = "",
                     labelColor = "§r",
                     valueColor = "§r",
@@ -74,6 +101,7 @@ object ProfitTracker {
                     }
                 ),
                 TrackerLine(
+                    id = "Total Profit",
                     label = "Total Profit",
                     labelColor = "§e",
                     valueColor = "§a",
@@ -87,6 +115,7 @@ object ProfitTracker {
                     }
                 ),
                 TrackerLine(
+                    id = "Burrows",
                     label = "Burrows",
                     labelColor = "§7",
                     valueColor = "§b",
@@ -100,6 +129,7 @@ object ProfitTracker {
                     }
                 ),
                 TrackerLine(
+                    id = "Time Elapsed",
                     label = "Time elapsed",
                     labelColor = "§e",
                     valueColor = "§f",
@@ -109,6 +139,7 @@ object ProfitTracker {
                     }
                 )
             ),
+            getHiddenLines = { DianaFeatures.currentConfig.profitTracker.hiddenLines },
             x = guiConfig.x,
             y = guiConfig.y,
             scale = guiConfig.scale,

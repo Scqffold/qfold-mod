@@ -3,6 +3,7 @@ package scqffold.qfoldmod.gui
 const val CATEGORY_HEIGHT = 24
 const val FEATURE_HEIGHT = 24
 const val FEATURE_HEIGHT_SUB = 18
+const val FEATURE_HEIGHT_TRACKERLINE = 12
 const val FEATURE_PADDING = 2
 const val FEATURE_PADDING_SUB = 0
 const val TOGGLE_RADIUS = 5

@@ -24,7 +24,7 @@ object DianaFeatures {
         val x: Int = 0,
         val y: Int = 0,
         val scale: Float = 1.0f,
-        val hiddenLines: List<Int> = emptyList()
+        val hiddenLines: List<String> = emptyList()
     )
 
     data class DianaFeaturesConfig(
@@ -61,5 +61,21 @@ object DianaFeatures {
         ConfigFileUtils.setNestedValue(dianaConfigJson, path, value)
         ConfigFileUtils.save(dianaConfigFile, dianaConfigJson)
         currentConfig = ConfigManager.gson.fromJson(dianaConfigJson, DianaFeaturesConfig::class.java)
+    }
+
+    fun toggleLineVisibility(
+        getTracker: (DianaFeaturesConfig) -> DianaTrackerItem,
+        setTracker: (DianaFeaturesConfig, DianaTrackerItem) -> DianaFeaturesConfig,
+        lineId: String,
+        hidden: Boolean
+    ) {
+        val current = currentConfig
+        val tracker = getTracker(current)
+        val updatedHidden = if (hidden) {
+            tracker.hiddenLines + lineId
+        } else {
+            tracker.hiddenLines - lineId
+        }
+        save(setTracker(current, tracker.copy(hiddenLines = updatedHidden)))
     }
 }

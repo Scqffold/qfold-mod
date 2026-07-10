@@ -6,7 +6,7 @@ import scqffold.qfoldmod.hud.TrackerLine
 class MobTrackerLine(
     label: String,
     val mobName: String
-) : TrackerLine(label, "§2", "§2", { "" }) {
+) : TrackerLine(label, label, "§2", "§2", { "" }) {
 
     override fun format(): String {
         val count = MobData.getCount(mobName)

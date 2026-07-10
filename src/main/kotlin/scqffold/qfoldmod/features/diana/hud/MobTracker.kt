@@ -29,6 +29,7 @@ object MobTracker {
                 MobTrackerLine("Siamese Lynxes", "Siamese Lynxes"),
                 MobTrackerLine("Minos Hunter", "Minos Hunter"),
                 TrackerLine(
+                    id = "Total Mobs",
                     label = "Total Mobs",
                     labelColor = "§e",
                     valueColor = "§r",
@@ -42,6 +43,7 @@ object MobTracker {
                     }
                 )
             ),
+            getHiddenLines = { DianaFeatures.currentConfig.mobTracker.hiddenLines },
             x = guiConfig.x,
             y = guiConfig.y,
             scale = guiConfig.scale,

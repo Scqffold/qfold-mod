@@ -28,6 +28,9 @@ object QFoldRenderer {
     private val COLOR_LINE_DISABLED = 0xFF444444.toInt()
     private val COLOR_TOGGLE_DISABLED = 0xFF444444.toInt()
 
+    private val legacyColorCodeRegex = Regex("§[0-9a-fk-or]")
+    private fun stripFormatting(text: String): String = text.replace(legacyColorCodeRegex, "")
+
     fun drawMainContainer(graphics: GuiGraphics, layout: QFoldLayout, modVersion: String) {
         graphics.fill(0, 0, layout.splitX, layout.splitY, COLOR_BG_DARK)
         graphics.fill(0, layout.splitY, layout.splitX, layout.height, COLOR_BG_MID)
@@ -170,11 +173,10 @@ object QFoldRenderer {
     }
 
     private fun measureDropHeight(features: List<Feature>, indentLevel: Int): Int {
-        val rowHeight = if (indentLevel > 0) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
         val padding = if (indentLevel > 0) FEATURE_PADDING_SUB else FEATURE_PADDING
         var h = 0
         features.forEach { feature ->
-            h += rowHeight + padding
+            h += feature.contentHeight + padding
             if (feature.dropdown.isNotEmpty()) {
                 h += measureDropHeight(feature.dropdown, indentLevel + 1)
             }
@@ -195,7 +197,6 @@ object QFoldRenderer {
     ): Pair<Int, Int> {
         val isSub = indentLevel > 0
         val radius = if (isSub) TOGGLE_RADIUS_SUB else TOGGLE_RADIUS
-        val rowHeight = if (isSub) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
         val padding = if (isSub) FEATURE_PADDING_SUB else FEATURE_PADDING
         var y = startY
         var lastToggleY = -1
@@ -204,6 +205,7 @@ object QFoldRenderer {
         val lineColor = if (isDisabled) COLOR_LINE_DISABLED else COLOR_LINE
 
         features.forEach { feature ->
+            val rowHeight = feature.contentHeight
             val bgX1 = layout.splitX + 1
             val rowX2 = layout.width
             val rowY1 = y
@@ -237,9 +239,22 @@ object QFoldRenderer {
 
             val enabled = if (feature is BoolFeature) feature.getter() else false
             val toggleColor = if (isDisabled) COLOR_TOGGLE_DISABLED else COLOR_LINE
-            ToggleRenderer.drawToggle(graphics, toggleX, toggleY, radius, enabled, toggleColor)
 
-            HudTextRendererUtils.drawText(graphics, feature.name, toggleX + radius + 6, textY, textColor)
+            if (feature is TrackerHeaderFeature) {
+                HudTextRendererUtils.drawText(graphics, feature.name, toggleX, textY, textColor)
+            } else if (feature is TrackerLineFeature) {
+                val hidden = feature.isHidden()
+                val displayText = if (hidden) {
+                    "§7§m${stripFormatting(feature.name)}"
+                } else {
+                    feature.name
+                }
+                val lineTextColor = if (isDisabled) COLOR_TEXT_DISABLED else COLOR_TEXT
+                HudTextRendererUtils.drawText(graphics, displayText, toggleX, textY, lineTextColor)
+            } else {
+                ToggleRenderer.drawToggle(graphics, toggleX, toggleY, radius, enabled, toggleColor)
+                HudTextRendererUtils.drawText(graphics, feature.name, toggleX + radius + 6, textY, textColor)
+            }
 
             if (feature.dropdown.isNotEmpty()) {
                 drawChevron(

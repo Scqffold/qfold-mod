@@ -12,7 +12,7 @@ open class ProfitTrackerLine(
     val coinColor: String = "§6",
     val countColor: String = "§b",
     val dropSource: String? = null
-) : TrackerLine(label, labelColor, "§f", { "" }) {
+) : TrackerLine(label, label, labelColor, "§f", { "" }) {
 
     override fun format(): String {
         val coins = NumberFormatUtils.formatCoins(ProfitData.getLineValue(skyblockId))
