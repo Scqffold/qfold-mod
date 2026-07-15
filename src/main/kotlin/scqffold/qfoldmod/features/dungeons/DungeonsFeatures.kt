@@ -56,6 +56,23 @@ object DungeonsFeatures {
                 configPath = "runtimeToggles.dungeons.ssTimer"
             ),
             BoolFeature(
+                name = "I4 Time",
+                description = "Displays I4 completion time in chat",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.i4Timer },
+                configPath = "runtimeToggles.dungeons.i4Timer",
+                dropdown = listOf(
+                    BoolFeature(
+                        name = "Send to party chat",
+                        description = "",
+                        contentHeight = FEATURE_HEIGHT_SUB,
+                        getter = { DungeonsConfig.currentConfig.i4TimeToParty },
+                        configPath = "i4TimeToParty",
+                        writer = { path, value -> DungeonsConfig.setConfigValue(path, value) }
+                    )
+                )
+            ),
+            BoolFeature(
                 name = "Announce Explosive Shot",
                 description = "Announces damage dealt per enemy in party chat",
                 contentHeight = FEATURE_HEIGHT,

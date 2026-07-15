@@ -5,6 +5,7 @@ import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
+import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
 
 object DungeonEvents {
@@ -58,6 +59,7 @@ object DungeonEvents {
             val result = Phase3Utils.onAction(playerName, action, count)
             if (result!= null && result.isDevice) {
                 SSTimer.onDeviceComplete(result)
+                I4Timer.onDeviceComplete(result)
             }
 
             return

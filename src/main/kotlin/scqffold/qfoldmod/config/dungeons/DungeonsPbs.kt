@@ -12,7 +12,8 @@ object DungeonsPbs {
         private set
 
     data class PbData(
-        val ss: Long = -1L
+        val ss: Long = -1L,
+        val i4: Long = -1L
     )
 
     fun init() {

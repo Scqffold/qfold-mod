@@ -18,6 +18,7 @@ object DungeonsConfig {
 
     data class DungeonFeaturesConfig(
         val rtcaDisplayAsRuns: Boolean = false,
+        val i4TimeToParty: Boolean = false,
         val exploShotInBoss: Boolean = false,
         val classXpPerRun: Long = 420000L,
         val rtcaDisplay: DungeonsGuiItem = DungeonsGuiItem()
