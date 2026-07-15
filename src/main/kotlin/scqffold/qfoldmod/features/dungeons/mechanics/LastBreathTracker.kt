@@ -20,7 +20,7 @@ object LastBreathTracker {
 
     fun onBowRelease() {
         if (!ConfigManager.mainConfig.runtimeToggles.dungeons.lastBreathTracker) return
-        if (!DungeonUtils.phase2) return
+        if (DungeonUtils.phase != 2) return
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return
         val id = player.mainHandItem.skyblockId
@@ -31,7 +31,7 @@ object LastBreathTracker {
 
     fun handleIncomingEntity(packet: ClientboundAddEntityPacket) {
         if (!expectingLastBreathArrow) return
-        if (!DungeonUtils.phase2) {
+        if (DungeonUtils.phase != 2) {
             expectingLastBreathArrow = false
             return
         }
@@ -39,7 +39,7 @@ object LastBreathTracker {
             val mc = Minecraft.getInstance()
             val localPlayer = mc.player ?: return
             if (packet.data == localPlayer.id) {
-                val relativePhase2Tick = DungeonUtils.phase2Tick
+                val relativePhase2Tick = DungeonUtils.getPhaseTick(2)
                 val formattedTime = NumberFormatUtils.formatTicks(relativePhase2Tick)
                 ChatUtils.sendMessage("§aLast Breath released at §e${formattedTime}s§a.")
                 expectingLastBreathArrow = false

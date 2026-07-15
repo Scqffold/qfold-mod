@@ -4,9 +4,12 @@ import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.core.utils.DungeonUtils
-import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
-import scqffold.qfoldmod.gui.*
+import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
+import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.Category
+import scqffold.qfoldmod.gui.FEATURE_HEIGHT
+import scqffold.qfoldmod.gui.FEATURE_HEIGHT_SUB
 
 object DungeonsFeatures {
     private val logger = LoggerFactory.getLogger("qfold-dungeons")
