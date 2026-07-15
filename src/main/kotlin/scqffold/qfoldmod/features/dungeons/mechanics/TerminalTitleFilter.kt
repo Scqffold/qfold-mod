@@ -1,12 +1,12 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.core.utils.PlayerUtils
 
 object TerminalTitleFilter {
     private val TerminalSubtitleRegex = Regex("^(\\w+) (?:activated|completed) a (?:terminal|device|lever)! \\((\\d+)/(\\d+)\\)$")
-    fun processTitle(component: Component?, type: String): Boolean {
+    fun processTitle(component: Component?): Boolean {
         if (!ConfigManager.mainConfig.masterToggles.dungeons) return true
         if (!ConfigManager.mainConfig.runtimeToggles.dungeons.terminalTitleFilter) return true
         if (component == null) return true
@@ -22,9 +22,8 @@ object TerminalTitleFilter {
             val currentProgress = match.groups[2]?.value?.toIntOrNull() ?: 0
             val totalNeeded = match.groups[3]?.value?.toIntOrNull() ?: 0
 
-            val localName = Minecraft.getInstance().gameProfile.name
 
-            if (playerWhoCompleted != localName && currentProgress < totalNeeded) {
+            if (playerWhoCompleted != PlayerUtils.username && currentProgress < totalNeeded) {
                 return false
             }
         }

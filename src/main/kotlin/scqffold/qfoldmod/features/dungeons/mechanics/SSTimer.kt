@@ -1,11 +1,11 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.Phase3Utils
+import scqffold.qfoldmod.core.utils.PlayerUtils
 
 object SSTimer {
     fun onDeviceComplete(result: Phase3Utils.ActionResult) {
@@ -17,7 +17,7 @@ object SSTimer {
         if (!ConfigManager.mainConfig.runtimeToggles.dungeons.ssTimer) return
         val currentTime = System.currentTimeMillis()
         val ssTime = currentTime - Phase3Utils.phase3StartMs
-        if (player == Minecraft.getInstance().gameProfile.name) {
+        if (player == PlayerUtils.username) {
             val currentPb = DungeonsPbs.pbData.ss
             val isNewPb = currentPb == -1L || ssTime < currentPb
             if (isNewPb) {
