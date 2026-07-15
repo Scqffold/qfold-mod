@@ -13,14 +13,14 @@ public class GuiMixin {
 
 	@Inject(method = "setTitle", at = @At("HEAD"), cancellable = true)
 	private void onSetTitle(Component title, CallbackInfo ci) {
-		if (!TerminalTitleFilter.INSTANCE.processTitle(title, "TITLE")) {
+		if (!TerminalTitleFilter.INSTANCE.processTitle(title)) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "setSubtitle", at = @At("HEAD"), cancellable = true)
 	private void onSetSubtitle(Component subtitle, CallbackInfo ci) {
-		if (!TerminalTitleFilter.INSTANCE.processTitle(subtitle, "SUBTITLE")) {
+		if (!TerminalTitleFilter.INSTANCE.processTitle(subtitle)) {
 			ci.cancel();
 		}
 	}
