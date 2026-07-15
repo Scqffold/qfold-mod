@@ -47,6 +47,23 @@ object DungeonsFeatures {
                 contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.terminalTitleFilter },
                 configPath = "runtimeToggles.dungeons.terminalTitleFilter"
+            ),
+            BoolFeature(
+                name = "Announce Explosive Shot",
+                description = "Announces damage dealt per enemy in party chat",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.announceExploShot },
+                configPath = "runtimeToggles.dungeons.announceExploShot",
+                dropdown = listOf(
+                    BoolFeature(
+                        name = "Only in boss",
+                        description = "",
+                        contentHeight = FEATURE_HEIGHT_SUB,
+                        getter = { DungeonsConfig.currentConfig.exploShotInBoss },
+                        configPath = "exploShotInBoss",
+                        writer = { path, value -> DungeonsConfig.setConfigValue(path, value) }
+                    )
+                )
             )
         )
     )
@@ -62,11 +79,5 @@ object DungeonsFeatures {
         RTCADisplay.register()
 
         isEnabled = true
-    }
-
-    fun disable() {
-        if (!isEnabled) return
-        logger.info("Disabling Dungeons features...")
-        isEnabled = false
     }
 }

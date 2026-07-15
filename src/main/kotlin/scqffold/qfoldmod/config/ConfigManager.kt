@@ -45,7 +45,8 @@ object ConfigManager {
     data class DungeonsToggles(
         val lastBreathTracker: Boolean = false,
         val rtcaDisplay: Boolean = false,
-        val terminalTitleFilter: Boolean = false
+        val terminalTitleFilter: Boolean = false,
+        val announceExploShot: Boolean = false
     )
 
     fun init() {

@@ -20,9 +20,10 @@ object ChatUtils {
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
 
-    fun matchesRegex(message: String, regex: Regex): Boolean {
-        if (isSending) return false
-        return regex.matches(message)
+    fun regex(message: String, regex: Regex): List<String>? {
+        if (isSending) return null
+        val matchResult = regex.find(message) ?: return null
+        return matchResult.groupValues.drop(1)
     }
 
     fun isBurrowDug(text: String): Boolean {
