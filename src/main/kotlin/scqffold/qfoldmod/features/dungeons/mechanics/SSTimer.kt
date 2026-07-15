@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
 import net.minecraft.client.Minecraft
+import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
@@ -13,11 +14,15 @@ object SSTimer {
     }
 
     private fun onSSComplete(player: String) {
+        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.ssTimer) return
         val currentTime = System.currentTimeMillis()
         val ssTime = currentTime - Phase3Utils.phase3StartMs
         if (player == Minecraft.getInstance().gameProfile.name) {
             val currentPb = DungeonsPbs.pbData.ss
             val isNewPb = currentPb == -1L || ssTime < currentPb
+            if (isNewPb) {
+                DungeonsPbs.savePbs(DungeonsPbs.pbData.copy(ss = ssTime))
+            }
             val pbSuffix = if (isNewPb) " §7(§d§lPB§r§7)" else ""
             ChatUtils.sendMessage("§aYou completed Simon Says in §e${NumberFormatUtils.formatMs(ssTime)}s$pbSuffix§a.")
         } else {

@@ -49,6 +49,13 @@ object DungeonsFeatures {
                 configPath = "runtimeToggles.dungeons.terminalTitleFilter"
             ),
             BoolFeature(
+                name = "Simon Says Time",
+                description = "Displays simon says completion time in chat",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.ssTimer },
+                configPath = "runtimeToggles.dungeons.ssTimer"
+            ),
+            BoolFeature(
                 name = "Announce Explosive Shot",
                 description = "Announces damage dealt per enemy in party chat",
                 contentHeight = FEATURE_HEIGHT,

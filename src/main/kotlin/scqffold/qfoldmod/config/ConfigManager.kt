@@ -9,6 +9,7 @@ import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
+import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import java.io.File
 
 object ConfigManager {
@@ -45,6 +46,7 @@ object ConfigManager {
     data class DungeonsToggles(
         val lastBreathTracker: Boolean = false,
         val rtcaDisplay: Boolean = false,
+        val ssTimer: Boolean = false,
         val terminalTitleFilter: Boolean = false,
         val announceExploShot: Boolean = false
     )
@@ -70,6 +72,7 @@ object ConfigManager {
         DianaData.init()
         // Dungeons
         DungeonsConfig.init()
+        DungeonsPbs.init()
     }
 
     fun saveMainConfig(config: MainConfig) {
