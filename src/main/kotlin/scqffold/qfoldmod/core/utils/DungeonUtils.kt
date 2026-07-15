@@ -26,6 +26,7 @@ object DungeonUtils {
         if (newPhase !in 1..5) return
         phase = newPhase
         phaseTicks[newPhase - 1] = 0L
+        if (newPhase == 3) Phase3Utils.onPhase3Start()
     }
 
     fun triggerRunEnd() {

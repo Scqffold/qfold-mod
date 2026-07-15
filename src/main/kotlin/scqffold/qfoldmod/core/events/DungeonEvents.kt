@@ -3,7 +3,9 @@ package scqffold.qfoldmod.core.events
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
+import scqffold.qfoldmod.core.utils.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
+import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
 
 object DungeonEvents {
     private val P1StartRegex = Regex("^\\[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!$")
@@ -13,6 +15,9 @@ object DungeonEvents {
     private val P5StartRegex = Regex("\\[BOSS] Necron: All this, for nothing\\.\\.\\.")
     private val RunEndRegex = Regex("^\\s*☠ Defeated (.+) in 0?([\\dhms ]+?)\\s*(\\(NEW RECORD!\\))?$")
     private val ExplosiveShotRegex = Regex("^Your Explosive Shot hit (\\d+) (?:enemies|enemy) for ([0-9,.]+) damage\\.$")
+
+    private val P3ActionRegex = Regex("^(\\w+) (?:activated|completed) a (terminal|device|lever)! \\((\\d+)/[78]\\)$")
+    private val P3GateRegex = Regex("^The gate has been destroyed!$")
 
     private val phaseStartTriggers = listOf(
         P1StartRegex to 1,
@@ -42,6 +47,25 @@ object DungeonEvents {
             val enemyCount = exploShotMatch[0].toIntOrNull() ?: 1
             val totalDamage = exploShotMatch[1].replace(",", "").toDoubleOrNull() ?: 0.0
             ExplosiveShot.handleExplosiveShot(enemyCount, totalDamage)
+            return
+        }
+
+        val p3ActionMatch = ChatUtils.regex(cleanText, P3ActionRegex)
+        if (p3ActionMatch != null) {
+            val playerName = p3ActionMatch[0]
+            val action = p3ActionMatch[1]
+            val count = p3ActionMatch[2].toInt()
+            val result = Phase3Utils.onAction(playerName, action, count)
+            if (result!= null && result.isDevice) {
+                SSTimer.onDeviceComplete(result)
+            }
+
+            return
+        }
+
+        if (ChatUtils.regex(cleanText, P3GateRegex) != null) {
+            Phase3Utils.onGateDestroyed()
+            return
         }
     }
 }
