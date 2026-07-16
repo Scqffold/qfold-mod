@@ -73,6 +73,23 @@ object DungeonsFeatures {
                 )
             ),
             BoolFeature(
+                name = "I4 Incomplete Warning",
+                description = "Sends a warning if i4 is not complete in the last section",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.i4Timer },
+                configPath = "runtimeToggles.dungeons.i4Timer",
+                dropdown = listOf(
+                    BoolFeature(
+                        name = "Send to party chat",
+                        description = "",
+                        contentHeight = FEATURE_HEIGHT_SUB,
+                        getter = { DungeonsConfig.currentConfig.i4WarningToParty },
+                        configPath = "i4WarningToParty",
+                        writer = { path, value -> DungeonsConfig.setConfigValue(path, value) }
+                    )
+                )
+            ),
+            BoolFeature(
                 name = "Announce Explosive Shot",
                 description = "Announces damage dealt per enemy in party chat",
                 contentHeight = FEATURE_HEIGHT,

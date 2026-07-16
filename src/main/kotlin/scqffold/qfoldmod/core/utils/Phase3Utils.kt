@@ -7,11 +7,16 @@ object Phase3Utils {
     private val sectionTotals = intArrayOf(7, 8, 7, 7)
     private val sectionCounts = IntArray(4)
 
+    var devicesCompleted: Int = 0
+        private set
+
     var gatesDestroyed: Int = -1
         private set
 
     var phase3StartMs: Long = -1L
         private set
+
+    private var lastDeviceActionTick: Long = -1L
 
     data class ActionResult(
         val player: String,
@@ -24,7 +29,9 @@ object Phase3Utils {
     fun onPhase3Start() {
         section = 1
         sectionCounts.fill(0)
+        devicesCompleted = 0
         gatesDestroyed = 0
+        lastDeviceActionTick = -1L
         phase3StartMs = System.currentTimeMillis()
     }
 
@@ -34,10 +41,14 @@ object Phase3Utils {
 
         return when (action) {
             "device" -> {
+                if (DungeonUtils.getPhaseTick(3) == lastDeviceActionTick) return null
+                lastDeviceActionTick = DungeonUtils.getPhaseTick(3)
+
                 val currentCount = sectionCounts[section - 1]
                 val outOfSection = count <= currentCount
 
                 if (!outOfSection) sectionCounts[section - 1] = count
+                devicesCompleted++
 
                 val cleared = !outOfSection && tryClearSection()
                 ActionResult(player = playerName, section = section, isDevice = true, outOfSection = outOfSection, sectionCleared = cleared)
@@ -51,16 +62,18 @@ object Phase3Utils {
         }
     }
 
-    fun onGateDestroyed() {
-        if (DungeonUtils.phase != 3) return
-        if (section !in 1..3) return
+    fun onGateDestroyed(): ActionResult? {
+        if (DungeonUtils.phase != 3) return null
+        if (section !in 1..3) return null
 
         gatesDestroyed++
+        val cleared = tryClearSection()
+        return ActionResult(player = "", section = section, isDevice = false, outOfSection = false, sectionCleared = cleared)
     }
 
     private fun tryClearSection(): Boolean {
         val tasksComplete = sectionCounts[section - 1] >= sectionTotals[section - 1]
-        val gateDone = section == 4 || gatesDestroyed >= section   // section 4 has no gate requirement
+        val gateDone = section == 4 || gatesDestroyed >= section
 
         if (tasksComplete && gateDone && section in 1..3) {
             section++
@@ -73,6 +86,8 @@ object Phase3Utils {
         section = 0
         sectionCounts.fill(0)
         gatesDestroyed = -1
+        devicesCompleted = 0
+        lastDeviceActionTick = -1L
         phase3StartMs = -1L
     }
 }

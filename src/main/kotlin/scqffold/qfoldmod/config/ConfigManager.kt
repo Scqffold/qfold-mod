@@ -48,6 +48,7 @@ object ConfigManager {
         val rtcaDisplay: Boolean = false,
         val ssTimer: Boolean = false,
         val i4Timer: Boolean = false,
+        val i4Warning: Boolean = false,
         val terminalTitleFilter: Boolean = false,
         val announceExploShot: Boolean = false
     )

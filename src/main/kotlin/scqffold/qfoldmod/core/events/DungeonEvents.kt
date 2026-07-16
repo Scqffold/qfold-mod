@@ -5,6 +5,7 @@ import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
+import scqffold.qfoldmod.features.dungeons.mechanics.I4IncompleteWarning
 import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
 
@@ -57,16 +58,20 @@ object DungeonEvents {
             val action = p3ActionMatch[1]
             val count = p3ActionMatch[2].toInt()
             val result = Phase3Utils.onAction(playerName, action, count)
-            if (result!= null && result.isDevice) {
-                SSTimer.onDeviceComplete(result)
-                I4Timer.onDeviceComplete(result)
+            if (result != null) {
+                if (result.isDevice) {
+                    SSTimer.onDeviceComplete(result)
+                    I4Timer.onDeviceComplete(result)
+                }
+                if (result.sectionCleared) I4IncompleteWarning.onSectionCleared(result)
             }
 
             return
         }
 
         if (ChatUtils.regex(cleanText, P3GateRegex) != null) {
-            Phase3Utils.onGateDestroyed()
+            val result = Phase3Utils.onGateDestroyed()
+            if (result != null && result.sectionCleared) I4IncompleteWarning.onSectionCleared(result)
             return
         }
     }
