@@ -18,6 +18,7 @@ object DungeonsConfig {
 
     data class DungeonFeaturesConfig(
         val rtcaDisplayAsRuns: Boolean = false,
+        val ssTimeToParty: Boolean = false,
         val i4TimeToParty: Boolean = false,
         val i4WarningToParty: Boolean = false,
         val exploShotInBoss: Boolean = false,

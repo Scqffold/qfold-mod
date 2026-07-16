@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
@@ -27,6 +28,9 @@ object SSTimer {
             ChatUtils.sendMessage("§aYou completed Simon Says in §e${NumberFormatUtils.formatMs(ssTime)}s$pbSuffix§a.")
         } else {
             ChatUtils.sendMessage("§aSimon Says completed in §e${NumberFormatUtils.formatMs(ssTime)}s§a.")
+        }
+        if (DungeonsConfig.currentConfig.ssTimeToParty) {
+            ChatUtils.sendMessage("Simon Says completed in ${NumberFormatUtils.formatMs(ssTime)}s.")
         }
     }
 }

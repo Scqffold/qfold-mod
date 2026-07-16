@@ -53,7 +53,17 @@ object DungeonsFeatures {
                 description = "Displays simon says completion time in chat",
                 contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.ssTimer },
-                configPath = "runtimeToggles.dungeons.ssTimer"
+                configPath = "runtimeToggles.dungeons.ssTimer",
+                dropdown = listOf(
+                    BoolFeature(
+                        name = "Send to party chat",
+                        description = "",
+                        contentHeight = FEATURE_HEIGHT_SUB,
+                        getter = { DungeonsConfig.currentConfig.ssTimeToParty },
+                        configPath = "ssTimeToParty",
+                        writer = { path, value -> DungeonsConfig.setConfigValue(path, value) }
+                    )
+                )
             ),
             BoolFeature(
                 name = "I4 Time",
