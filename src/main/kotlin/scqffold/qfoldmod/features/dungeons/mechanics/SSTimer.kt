@@ -4,6 +4,7 @@ import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.Phase3Utils
 import scqffold.qfoldmod.core.utils.PlayerUtils
@@ -30,7 +31,7 @@ object SSTimer {
             ChatUtils.sendMessage("§aSimon Says completed in §e${NumberFormatUtils.formatMs(ssTime)}s§a.")
         }
         if (DungeonsConfig.currentConfig.ssTimeToParty) {
-            ChatUtils.sendMessage("Simon Says completed in ${NumberFormatUtils.formatMs(ssTime)}s.")
+            HypixelPartyUtils.sendPartyChat("Simon Says completed in ${NumberFormatUtils.formatMs(ssTime)}s.")
         }
     }
 }

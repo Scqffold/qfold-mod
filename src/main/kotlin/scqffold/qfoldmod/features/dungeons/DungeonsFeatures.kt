@@ -86,8 +86,8 @@ object DungeonsFeatures {
                 name = "I4 Incomplete Warning",
                 description = "Sends a warning if i4 is not complete in the last section",
                 contentHeight = FEATURE_HEIGHT,
-                getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.i4Timer },
-                configPath = "runtimeToggles.dungeons.i4Timer",
+                getter = { ConfigManager.mainConfig.runtimeToggles.dungeons.i4Warning },
+                configPath = "runtimeToggles.dungeons.i4Warning",
                 dropdown = listOf(
                     BoolFeature(
                         name = "Send to party chat",
