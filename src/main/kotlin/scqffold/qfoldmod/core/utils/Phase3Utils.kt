@@ -44,6 +44,7 @@ object Phase3Utils {
                 if (DungeonUtils.getPhaseTick(3) == lastDeviceActionTick) return null
                 lastDeviceActionTick = DungeonUtils.getPhaseTick(3)
 
+                val currentSection = section
                 val currentCount = sectionCounts[section - 1]
                 val outOfSection = count <= currentCount
 
@@ -51,7 +52,7 @@ object Phase3Utils {
                 devicesCompleted++
 
                 val cleared = !outOfSection && tryClearSection()
-                ActionResult(player = playerName, section = section, isDevice = true, outOfSection = outOfSection, sectionCleared = cleared)
+                ActionResult(player = playerName, section = currentSection, isDevice = true, outOfSection = outOfSection, sectionCleared = cleared)
             }
             "terminal", "lever" -> {
                 sectionCounts[section - 1] = count
