@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.hud
 
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 
@@ -24,7 +24,7 @@ class Tracker(
     val baseHeight get() = (visible.count { it } + 1) * lineHeight - 3
     val height: Int get() = (baseHeight * scale).toInt()
 
-    fun draw(graphics: GuiGraphics) {
+    fun draw(graphics: GuiGraphicsExtractor) {
         val pose = graphics.pose()
         pose.pushMatrix()
         pose.translate(x.toFloat(), y.toFloat())

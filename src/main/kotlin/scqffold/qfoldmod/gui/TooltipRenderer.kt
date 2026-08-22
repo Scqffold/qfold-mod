@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.gui
 
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 
 object TooltipRenderer {
@@ -10,7 +10,7 @@ object TooltipRenderer {
     private val COLOR_TEXT = 0xFFEEEEEE.toInt()
     private const val PADDING = 5
 
-    fun draw(graphics: GuiGraphics, text: String, mouseX: Int, mouseY: Int, screenWidth: Int, screenHeight: Int) {
+    fun draw(graphics: GuiGraphicsExtractor, text: String, mouseX: Int, mouseY: Int, screenWidth: Int, screenHeight: Int) {
         val font = HudTextRendererUtils.textRenderer
         val textWidth = font.width(text)
         val boxWidth = textWidth + PADDING * 2

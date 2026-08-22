@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.gui
 
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
@@ -75,7 +75,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         feature.dropdown.forEach { updateFeatureAnim(it, speed) }
     }
 
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         graphics.fill(0, 0, width, height, 0xAA000000.toInt())
 
         QFoldRenderer.drawMainContainer(graphics, layout, modVersion)
@@ -128,7 +128,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             }
         }
 
-        super.render(graphics, mouseX, mouseY, delta)
+        super.extractRenderState(graphics, mouseX, mouseY, delta)
     }
 
     private fun updateHoverState(mouseX: Int, mouseY: Int) {

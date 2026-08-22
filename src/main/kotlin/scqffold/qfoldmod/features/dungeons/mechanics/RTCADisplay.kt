@@ -2,7 +2,7 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
@@ -100,7 +100,7 @@ object RTCADisplay {
         }
     }
 
-    private fun draw(graphics: GuiGraphics) {
+    private fun draw(graphics: GuiGraphicsExtractor) {
         val pose = graphics.pose()
         pose.pushMatrix()
         pose.translate(screenX().toFloat(), screenY().toFloat())
@@ -113,7 +113,7 @@ object RTCADisplay {
         pose.popMatrix()
     }
 
-    private fun drawPlaceholder(graphics: GuiGraphics) {
+    private fun drawPlaceholder(graphics: GuiGraphicsExtractor) {
         val pose = graphics.pose()
         pose.pushMatrix()
         pose.translate(screenX().toFloat(), screenY().toFloat())

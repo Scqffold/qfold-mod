@@ -70,9 +70,8 @@ object ChatUtils {
     fun sendMessage(message: String) {
         if (isSending) return
         isSending = true
-        mc.player?.displayClientMessage(
-            Component.literal("§8[§6QF§8] §r$message"),
-            false
+        mc.player?.sendSystemMessage(
+            Component.literal("§8[§6QF§8] §r$message")
         )
         isSending = false
     }

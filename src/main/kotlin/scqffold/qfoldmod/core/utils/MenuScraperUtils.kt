@@ -26,7 +26,7 @@ object MenuScraperUtils {
                 if (containerScreen.title.string == targetTitle) {
                     val scrapedSlots = mutableSetOf<Int>()
                     val accumulatedSnapshots = mutableListOf<RawItemSnapshot>()
-                    ScreenEvents.beforeRender(containerScreen).register { _, _, _, _, _ ->
+                    ScreenEvents.beforeExtract(containerScreen).register { _, _, _, _, _ ->
                         if (scrapedSlots.containsAll(slots)) return@register
                         val menu = containerScreen.menu
                         if (menu is ChestMenu) {

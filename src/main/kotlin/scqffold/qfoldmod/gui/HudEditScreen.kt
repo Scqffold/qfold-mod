@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.gui
 
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -27,7 +27,7 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
         HudRegistry.isEditing = true
     }
 
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         val built = mutableListOf<Hitbox>()
         HudRegistry.getEnabled().forEach { entry ->
             val (tx, ty) = resolveTopLeft(
@@ -58,10 +58,10 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
         val hintX = (width - HudTextRendererUtils.textRenderer.width(hint)) / 2
         HudTextRendererUtils.drawText(graphics, hint, hintX, height - 35, 0xFF888888.toInt())
 
-        super.render(graphics, mouseX, mouseY, delta)
+        super.extractRenderState(graphics, mouseX, mouseY, delta)
     }
 
-    private fun drawHitbox(graphics: GuiGraphics, x: Int, y: Int, w: Int, h: Int, hovered: Boolean) {
+    private fun drawHitbox(graphics: GuiGraphicsExtractor, x: Int, y: Int, w: Int, h: Int, hovered: Boolean) {
         if (!hovered) return
 
         graphics.fill(x, y, x + w, y + h, 0x22FFFFFF)
@@ -134,7 +134,7 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
         return super.keyPressed(keyEvent)
     }
 
-    override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         // no background — keep game world visible
     }
 

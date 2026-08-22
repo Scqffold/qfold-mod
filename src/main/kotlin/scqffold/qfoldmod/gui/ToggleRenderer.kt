@@ -1,18 +1,18 @@
 package scqffold.qfoldmod.gui
 
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import kotlin.math.sqrt
 
 object ToggleRenderer {
 
     private const val GAP = 1
 
-    fun drawToggle(graphics: GuiGraphics, centerX: Int, centerY: Int, radius: Int, enabled: Boolean, color: Int) {
+    fun drawToggle(graphics: GuiGraphicsExtractor, centerX: Int, centerY: Int, radius: Int, enabled: Boolean, color: Int) {
         if (enabled) drawRingWithFill(graphics, centerX, centerY, radius, color)
         else drawRing(graphics, centerX, centerY, radius, color)
     }
 
-    private fun drawRing(graphics: GuiGraphics, cx: Int, cy: Int, r: Int, color: Int) {
+    private fun drawRing(graphics: GuiGraphicsExtractor, cx: Int, cy: Int, r: Int, color: Int) {
         val outer = r + 0.5
         val inner = r - 0.35
         for (dy in -r..r) {
@@ -25,7 +25,7 @@ object ToggleRenderer {
         }
     }
 
-    private fun drawRingWithFill(graphics: GuiGraphics, cx: Int, cy: Int, r: Int, color: Int) {
+    private fun drawRingWithFill(graphics: GuiGraphicsExtractor, cx: Int, cy: Int, r: Int, color: Int) {
         drawRing(graphics, cx, cy, r, color)
         val innerR = r - GAP
         if (innerR > 0) {

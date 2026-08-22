@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.diana.DianaFeatures
@@ -88,7 +88,7 @@ object BurrowSpeedFeature {
         hasDugSinceStart = false
     }
 
-    fun draw(graphics: GuiGraphics) {
+    fun draw(graphics: GuiGraphicsExtractor) {
         val text = displayString.ifEmpty { "§f0.00" }
 
         if (HudRegistry.isEditing) {
@@ -100,7 +100,7 @@ object BurrowSpeedFeature {
         drawText(graphics, text)
     }
 
-    private fun drawText(graphics: GuiGraphics, text: String) {
+    private fun drawText(graphics: GuiGraphicsExtractor, text: String) {
         val pose = graphics.pose()
         pose.pushMatrix()
         pose.scale(scale, scale)

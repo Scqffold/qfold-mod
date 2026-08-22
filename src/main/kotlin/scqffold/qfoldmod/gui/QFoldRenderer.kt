@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.gui
 
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 
 object QFoldRenderer {
@@ -31,7 +31,7 @@ object QFoldRenderer {
     private val legacyColorCodeRegex = Regex("§[0-9a-fk-or]")
     private fun stripFormatting(text: String): String = text.replace(legacyColorCodeRegex, "")
 
-    fun drawMainContainer(graphics: GuiGraphics, layout: QFoldLayout, modVersion: String) {
+    fun drawMainContainer(graphics: GuiGraphicsExtractor, layout: QFoldLayout, modVersion: String) {
         graphics.fill(0, 0, layout.splitX, layout.splitY, COLOR_BG_DARK)
         graphics.fill(0, layout.splitY, layout.splitX, layout.height, COLOR_BG_MID)
         graphics.fill(layout.splitX, 0, layout.width, layout.splitY, COLOR_BG_DARK)
@@ -47,14 +47,14 @@ object QFoldRenderer {
         graphics.fill(layout.splitX, 0, layout.splitX + 1, layout.height, COLOR_DIVIDER)
     }
 
-    fun drawModInfo(graphics: GuiGraphics, layout: QFoldLayout, modVersion: String) {
+    fun drawModInfo(graphics: GuiGraphicsExtractor, layout: QFoldLayout, modVersion: String) {
         val text = "Version $modVersion"
         val x = layout.splitX + (layout.width - layout.splitX - HudTextRendererUtils.textRenderer.width(text)) / 2
         val y = (layout.splitY - HudTextRendererUtils.textRenderer.lineHeight) / 2
         HudTextRendererUtils.drawText(graphics, text, x, y, COLOR_TEXT)
     }
 
-    fun drawEditHudButton(graphics: GuiGraphics, layout: QFoldLayout, hovered: Boolean) {
+    fun drawEditHudButton(graphics: GuiGraphicsExtractor, layout: QFoldLayout, hovered: Boolean) {
         val y = layout.height - EDIT_HUD_HEIGHT - 3
         val bg = if (hovered) 0xFF222222.toInt() else 0xFF161616.toInt()
         val textColor = if (hovered) COLOR_TEXT_SELECTED else COLOR_TEXT
@@ -68,7 +68,7 @@ object QFoldRenderer {
         HudTextRendererUtils.drawText(graphics, text, textX, textY, textColor)
     }
 
-    fun drawCategories(graphics: GuiGraphics, layout: QFoldLayout, categories: List<Category>, selected: Category) {
+    fun drawCategories(graphics: GuiGraphicsExtractor, layout: QFoldLayout, categories: List<Category>, selected: Category) {
         var y = layout.splitY
         categories.forEach { category ->
             val isSelected = category == selected
@@ -104,7 +104,7 @@ object QFoldRenderer {
         graphics.fill(0, layout.splitY, layout.splitX, layout.splitY + 1, COLOR_DIVIDER)
     }
 
-    private fun drawChevron(graphics: GuiGraphics, x: Int, centerY: Int, expanded: Boolean, color: Int) {
+    private fun drawChevron(graphics: GuiGraphicsExtractor, x: Int, centerY: Int, expanded: Boolean, color: Int) {
         if (expanded) {
             graphics.fill(x,     centerY - 2, x + 7, centerY - 1, color)
             graphics.fill(x + 1, centerY - 1, x + 6, centerY,     color)
@@ -118,7 +118,7 @@ object QFoldRenderer {
         }
     }
 
-    fun drawWarningBanner(graphics: GuiGraphics, layout: QFoldLayout, text: String) {
+    fun drawWarningBanner(graphics: GuiGraphicsExtractor, layout: QFoldLayout, text: String) {
         val bannerY = layout.splitY + 1
         graphics.fill(layout.splitX + 1, bannerY, layout.width, bannerY + WARNING_BANNER_HEIGHT, COLOR_BG_BANNER)
         graphics.fill(layout.splitX + 1, bannerY + WARNING_BANNER_HEIGHT, layout.width, bannerY + WARNING_BANNER_HEIGHT + 1, COLOR_DIVIDER)
@@ -146,7 +146,7 @@ object QFoldRenderer {
     }
 
     fun drawFeatures(
-        graphics: GuiGraphics,
+        graphics: GuiGraphicsExtractor,
         layout: QFoldLayout,
         features: List<Feature>,
         hitboxes: MutableList<FeatureHitbox>,
@@ -185,7 +185,7 @@ object QFoldRenderer {
     }
 
     private fun drawFeaturesInternal(
-        graphics: GuiGraphics,
+        graphics: GuiGraphicsExtractor,
         layout: QFoldLayout,
         features: List<Feature>,
         hitboxes: MutableList<FeatureHitbox>,
