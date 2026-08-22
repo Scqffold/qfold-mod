@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.core.utils
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.core.events.ServerTickEvent
 
 object DungeonUtils {
@@ -14,8 +15,10 @@ object DungeonUtils {
             if (phase != 0) {
                 phaseTicks[phase - 1]++
 
-                if (!LocationUtils.currentArea.contains("Catacombs", true)) {
-                    reset()
+                Minecraft.getInstance().execute {
+                    if (LocationUtils.mode != "dungeon") {
+                        reset()
+                    }
                 }
             }
         }
