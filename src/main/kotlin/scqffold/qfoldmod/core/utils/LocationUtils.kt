@@ -1,28 +1,39 @@
 package scqffold.qfoldmod.core.utils
 
-import scqffold.qfoldmod.QFoldMod
+import net.hypixel.data.type.GameType
+import net.hypixel.data.type.ServerType
+import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
+import scqffold.qfoldmod.core.events.HypixelLocationEvent
 
 object LocationUtils {
 
-    val isInSkyblock: Boolean
-        get() {
-            val mc = QFoldMod.mc
-            val scoreboard = mc.level?.scoreboard
-            return scoreboard?.getObjective("SBScoreboard") != null
+    @Volatile
+    private var currentLocation: ClientboundLocationPacket? = null
+
+    fun init() {
+        HypixelLocationEvent.register { packet ->
+            currentLocation = packet
         }
+    }
 
-    val currentArea: String
-        get() {
-            if (!isInSkyblock) return ""
+    val serverName: String?
+        get() = currentLocation?.serverName
 
-            val mc = QFoldMod.mc
-            val areaEntry = mc.connection?.onlinePlayers?.find {
-                val name = it.tabListDisplayName?.string ?: ""
-                name.startsWith("Area: ") || name.startsWith("Dungeon: ")
-            }?.tabListDisplayName?.string ?: return ""
+    val serverType: ServerType?
+        get() = currentLocation?.serverType?.orElse(null)
 
-            return areaEntry.removePrefix("Area: ").removePrefix("Dungeon: ")
-        }
+    val lobbyName: String?
+        get() = currentLocation?.lobbyName?.orElse(null)
 
-    fun inArea(area: String): Boolean = isInSkyblock && currentArea == area
+    val mode: String?
+        get() = currentLocation?.mode?.orElse(null)
+
+    val map: String?
+        get() = currentLocation?.map?.orElse(null)
+
+    val isOnHypixel: Boolean
+        get() = currentLocation != null
+
+    val isOnSkyblock: Boolean
+        get() = serverType == GameType.SKYBLOCK
 }
