@@ -29,11 +29,13 @@ object ConfigManager {
     )
     data class MasterToggles(
         val diana: Boolean = true,
-        val dungeons: Boolean = true
+        val dungeons: Boolean = true,
+        val foraging: Boolean = true
     )
     data class RuntimeToggles(
         val diana: DianaToggles = DianaToggles(),
-        val dungeons: DungeonsToggles = DungeonsToggles()
+        val dungeons: DungeonsToggles = DungeonsToggles(),
+        val foraging: ForagingToggles = ForagingToggles()
     )
     data class DianaToggles(
         val trackers: Boolean = false,
@@ -51,6 +53,9 @@ object ConfigManager {
         val i4Warning: Boolean = false,
         val terminalTitleFilter: Boolean = false,
         val announceExploShot: Boolean = false
+    )
+    data class ForagingToggles(
+        val miriaContest: Boolean = false
     )
 
     fun init() {

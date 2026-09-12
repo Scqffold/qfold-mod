@@ -1,4 +1,4 @@
-package com.scqffold.qfoldmod.core.events
+package scqffold.qfoldmod.core.events
 
 import net.hypixel.modapi.HypixelModAPI
 import net.hypixel.modapi.packet.ClientboundHypixelPacket

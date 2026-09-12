@@ -19,6 +19,13 @@ object MasterFeatures {
                 contentHeight = FEATURE_HEIGHT,
                 getter = { ConfigManager.mainConfig.masterToggles.dungeons },
                 configPath = "masterToggles.dungeons"
+            ),
+            BoolFeature(
+                name = "Foraging",
+                description = "Enables all Foraging features. Takes effect on next launch.",
+                contentHeight = FEATURE_HEIGHT,
+                getter = { ConfigManager.mainConfig.masterToggles.foraging },
+                configPath = "masterToggles.foraging"
             )
         )
     )

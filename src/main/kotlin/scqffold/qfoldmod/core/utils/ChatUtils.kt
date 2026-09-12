@@ -5,8 +5,6 @@ import net.minecraft.network.chat.HoverEvent
 import scqffold.qfoldmod.QFoldMod.mc
 
 object ChatUtils {
-    private var isSending = false
-
     data class SackDropResult(val itemName: String, val amount: Int)
     data class ShardResult(val mobName: String, val amount: Int)
 
@@ -15,13 +13,11 @@ object ChatUtils {
     private val mythFish = Regex("""^WOW! You just dug out a Myth the Fish!$""")
     private val mythDye = Regex("""^WOW! (?:\[.+?] )?\S+ found a Mythological Dye!$""")
     private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
-    private val shardDrop = Regex("""^§.§l(?:CHARM|NAGA|SALT)§7 You charmed a §.(.+?)§7 and captured (?:§9(\d+) Shards §7from it|its §9Shard§7)\.$""")
-
+    private val shardDrop = Regex("""^§b§lCHARM! §7You charmed the §c§2(?:Blessed|Stalwart|Venerable|Exalted|Empyrean) (.+?) §7and received §a(\d+) """)
     data class RareDropResult(val item: String, val magicFind: Int)
     data class DugOutResult(val mob: String, val isTreasure: Boolean)
 
     fun regex(message: String, regex: Regex): List<String>? {
-        if (isSending) return null
         val matchResult = regex.find(message) ?: return null
         return matchResult.groupValues.drop(1)
     }
@@ -32,7 +28,6 @@ object ChatUtils {
     }
 
     fun parseRareDrop(message: String): RareDropResult? {
-        if (isSending) return null
         val match = rareDrop.matchEntire(message) ?: return null
         val rawItem = match.groupValues[1]
         val item = if (rawItem == "Enchanted Book (Chimera I)") "Chimera" else rawItem
@@ -41,7 +36,6 @@ object ChatUtils {
     }
 
     fun parseDugOut(message: String): DugOutResult? {
-        if (isSending) return null
         val match = dugOut.matchEntire(message) ?: return null
         val prefix = match.groupValues[1]
         val mob = match.groupValues[2]
@@ -50,35 +44,25 @@ object ChatUtils {
     }
 
     fun parseShardDrop(message: String): ShardResult? {
-        if (isSending) return null
-        val match = shardDrop.matchEntire(message) ?: return null
+        val match = shardDrop.find(message) ?: return null
         val mobName = match.groupValues[1]
-        val countText = match.groupValues[2]
-        val count = if (countText.isEmpty()) 1 else countText.toIntOrNull() ?: 0
+        val count = match.groupValues[2].toIntOrNull() ?: return null
         return ShardResult(mobName, count)
     }
 
     fun parseMythFish(message: String): Boolean {
-        if (isSending) return false
         return mythFish.matches(message)
     }
     fun parseMythDye(message: String): Boolean {
-        if (isSending) return false
         return mythDye.matches(message)
     }
 
     fun sendMessage(message: String) {
-        if (isSending) return
-        isSending = true
-        mc.player?.sendSystemMessage(
-            Component.literal("§8[§6QF§8] §r$message")
-        )
-        isSending = false
+        mc.schedule { mc.gui.chat.addClientSystemMessage(Component.literal("§8[§6QF§8] §r$message")) }
     }
 
     fun parseSackMessageDirect(message: Component): List<SackDropResult> {
         val discoveredDrops = mutableListOf<SackDropResult>()
-        if (isSending) return discoveredDrops
         val plainText = message.string
 
         if (plainText.startsWith("[Sacks]")) {

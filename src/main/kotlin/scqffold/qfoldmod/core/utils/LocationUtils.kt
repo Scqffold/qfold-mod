@@ -3,7 +3,7 @@ package scqffold.qfoldmod.core.utils
 import net.hypixel.data.type.GameType
 import net.hypixel.data.type.ServerType
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
-import scqffold.qfoldmod.core.events.HypixelLocationEvent
+import scqffold.qfoldmod.core.events.onHypixelEventPacket
 
 object LocationUtils {
 
@@ -11,7 +11,7 @@ object LocationUtils {
     private var currentLocation: ClientboundLocationPacket? = null
 
     fun init() {
-        HypixelLocationEvent.register { packet ->
+        onHypixelEventPacket<ClientboundLocationPacket> { packet ->
             currentLocation = packet
         }
     }

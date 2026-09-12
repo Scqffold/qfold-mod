@@ -1,7 +1,10 @@
 package scqffold.qfoldmod.features.diana.hud
 
+import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
+import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.diana.DianaSession
+import scqffold.qfoldmod.core.events.onHypixelEventPacket
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 
@@ -26,6 +29,14 @@ object DianaTrackerState {
     fun init() {
         currentSession = DianaSession.sessionConfig
         elapsedMs = currentSession.elapsedMs
+
+        onHypixelEventPacket<ClientboundLocationPacket> {
+            Minecraft.getInstance().execute {
+                if (state == State.RUNNING) {
+                    pause()
+                }
+            }
+        }
     }
 
     fun getSession() = currentSession
@@ -38,6 +49,9 @@ object DianaTrackerState {
         if (state == State.STANDBY) {
             state = State.RUNNING
             startTimeMs = System.currentTimeMillis()
+            if (lastBurrowMs != -1L) {
+                lastBurrowMs = System.currentTimeMillis()
+            }
             BurrowSpeedFeature.onTrackerStart()
         }
     }
