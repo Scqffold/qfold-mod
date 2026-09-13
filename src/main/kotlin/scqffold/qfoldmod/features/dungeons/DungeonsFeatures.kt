@@ -4,8 +4,12 @@ import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.core.utils.DungeonUtils
+import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
+import scqffold.qfoldmod.features.dungeons.mechanics.I4IncompleteWarning
+import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
+import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
 import scqffold.qfoldmod.gui.BoolFeature
 import scqffold.qfoldmod.gui.Category
 import scqffold.qfoldmod.gui.FEATURE_HEIGHT
@@ -125,9 +129,13 @@ object DungeonsFeatures {
 
         DungeonUtils.init()
 
+        ExplosiveShot.init()
+        I4IncompleteWarning.init()
+        I4Timer.init()
         LastBreathTracker.init()
         RTCADisplay.init()
         RTCADisplay.register()
+        SSTimer.init()
 
         isEnabled = true
     }

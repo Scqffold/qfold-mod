@@ -1,6 +1,22 @@
 package scqffold.qfoldmod.core.utils
 
+import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.Event
+import scqffold.qfoldmod.core.events.EventBus
+import scqffold.qfoldmod.core.events.onEvent
+
+data class Phase3ActionEvent(
+    val player: String,
+    val section: Int,
+    val isDevice: Boolean,
+    val outOfSection: Boolean,
+    val sectionCleared: Boolean
+) : Event
+
 object Phase3Utils {
+    private val P3ActionRegex = Regex("^(\\w+) (?:activated|completed) a (terminal|device|lever)! \\((\\d+)/[78]\\)$")
+    private val P3GateRegex = Regex("^The gate has been destroyed!$")
+
     var section: Int = 0
         private set
 
@@ -18,13 +34,24 @@ object Phase3Utils {
 
     private var lastDeviceActionTick: Long = -1L
 
-    data class ActionResult(
-        val player: String,
-        val section: Int,
-        val isDevice: Boolean,
-        val outOfSection: Boolean,
-        val sectionCleared: Boolean
-    )
+    fun init() {
+        onEvent<ChatMessageEvent> { event ->
+            val cleanText = event.message.trim()
+
+            val p3ActionMatch = ChatUtils.regex(cleanText, P3ActionRegex)
+            if (p3ActionMatch != null) {
+                val playerName = p3ActionMatch[0]
+                val action = p3ActionMatch[1]
+                val count = p3ActionMatch[2].toInt()
+                onAction(playerName, action, count)?.let { EventBus.post(it) }
+                return@onEvent
+            }
+
+            if (ChatUtils.regex(cleanText, P3GateRegex) != null) {
+                onGateDestroyed()?.let { EventBus.post(it) }
+            }
+        }
+    }
 
     fun onPhase3Start() {
         section = 1
@@ -35,7 +62,7 @@ object Phase3Utils {
         phase3StartMs = System.currentTimeMillis()
     }
 
-    fun onAction(playerName: String, action: String, count: Int): ActionResult? {
+    fun onAction(playerName: String, action: String, count: Int): Phase3ActionEvent? {
         if (DungeonUtils.phase != 3) return null
         if (section !in 1..4) return null
 
@@ -52,24 +79,24 @@ object Phase3Utils {
                 devicesCompleted++
 
                 val cleared = !outOfSection && tryClearSection()
-                ActionResult(player = playerName, section = currentSection, isDevice = true, outOfSection = outOfSection, sectionCleared = cleared)
+                Phase3ActionEvent(player = playerName, section = currentSection, isDevice = true, outOfSection = outOfSection, sectionCleared = cleared)
             }
             "terminal", "lever" -> {
                 sectionCounts[section - 1] = count
                 val cleared = tryClearSection()
-                ActionResult(player = playerName, section = section, isDevice = false, outOfSection = false, sectionCleared = cleared)
+                Phase3ActionEvent(player = playerName, section = section, isDevice = false, outOfSection = false, sectionCleared = cleared)
             }
             else -> null
         }
     }
 
-    fun onGateDestroyed(): ActionResult? {
+    fun onGateDestroyed(): Phase3ActionEvent? {
         if (DungeonUtils.phase != 3) return null
         if (section !in 1..3) return null
 
         gatesDestroyed++
         val cleared = tryClearSection()
-        return ActionResult(player = "", section = section, isDevice = false, outOfSection = false, sectionCleared = cleared)
+        return Phase3ActionEvent(player = "", section = section, isDevice = false, outOfSection = false, sectionCleared = cleared)
     }
 
     private fun tryClearSection(): Boolean {

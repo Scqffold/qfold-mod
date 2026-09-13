@@ -23,7 +23,7 @@ object QFoldMod : ClientModInitializer {
 
 		ConfigManager.init()
 
-		ServerChatEvent.init()
+		initServerChat()
 		ServerTickEvent.init()
 
 		HypixelPartyUtils.init()
@@ -33,7 +33,6 @@ object QFoldMod : ClientModInitializer {
 		SkyblockDateUtils.init()
 
 		DianaTrackerState.init()
-		ChatListener.register()
 		HelmetListener.register()
 
 		QFoldCommands.register()

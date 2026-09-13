@@ -3,17 +3,22 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
+import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.Phase3ActionEvent
 import scqffold.qfoldmod.core.utils.Phase3Utils
 import scqffold.qfoldmod.core.utils.PlayerUtils
 import kotlin.math.abs
 
 object I4Timer {
-    fun onDeviceComplete(result: Phase3Utils.ActionResult) {
-        if (!result.outOfSection) return
-        onI4Complete(result.player)
+    fun init() {
+        onEvent<Phase3ActionEvent> { event ->
+            if (!event.isDevice) return@onEvent
+            if (!event.outOfSection) return@onEvent
+            onI4Complete(event.player)
+        }
     }
 
     private fun onI4Complete(player: String) {

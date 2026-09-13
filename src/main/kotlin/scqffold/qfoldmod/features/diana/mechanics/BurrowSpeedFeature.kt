@@ -5,9 +5,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.diana.DianaFeatures
+import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.diana.data.DianaBurrowEvent
 import scqffold.qfoldmod.hud.HudAnchor
 import scqffold.qfoldmod.hud.HudRegistry
 
@@ -51,6 +53,10 @@ object BurrowSpeedFeature {
             },
             getHeight = { (HudTextRendererUtils.textRenderer.lineHeight * scale).toInt() }
         ))
+
+        onEvent<DianaBurrowEvent> { event ->
+            onBurrowDug(event.activeTimeMs)
+        }
     }
 
     fun register() {

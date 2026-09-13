@@ -3,16 +3,16 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
-import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.core.utils.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.NumberFormatUtils
-import scqffold.qfoldmod.core.utils.Phase3Utils
-import scqffold.qfoldmod.core.utils.PlayerUtils
+import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.utils.*
 
 object SSTimer {
-    fun onDeviceComplete(result: Phase3Utils.ActionResult) {
-        if (result.section != 1 || result.outOfSection) return
-        onSSComplete(result.player)
+    fun init() {
+        onEvent<Phase3ActionEvent> { event ->
+            if (!event.isDevice) return@onEvent
+            if (event.section != 1 || event.outOfSection) return@onEvent
+            onSSComplete(event.player)
+        }
     }
 
     private fun onSSComplete(player: String) {

@@ -5,6 +5,7 @@ import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.features.diana.data.DianaChatHandler
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.features.diana.hud.MobTracker
@@ -144,6 +145,7 @@ object DianaFeatures {
 
         HypixelPartyUtils.registerHandler(DianaPartyCommands)
 
+        DianaChatHandler.init()
         ProfitData.load()
         MobData.load()
         CrownTracker.init()
