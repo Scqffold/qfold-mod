@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
 import scqffold.qfoldmod.QFoldMod.mc
-import scqffold.qfoldmod.features.diana.mechanics.CrownTracker
+import scqffold.qfoldmod.features.diana.data.CrownTracker
 
 object HelmetListener {
 

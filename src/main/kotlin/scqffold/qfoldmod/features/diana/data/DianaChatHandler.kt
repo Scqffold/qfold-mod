@@ -7,8 +7,7 @@ import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
-import scqffold.qfoldmod.features.diana.hud.ProfitTracker
-import scqffold.qfoldmod.features.diana.mechanics.SinceTracker
+import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
 
 data class DianaBurrowEvent(val activeTimeMs: Long) : Event
 data class DianaMobSpawnEvent(val mob: String) : Event

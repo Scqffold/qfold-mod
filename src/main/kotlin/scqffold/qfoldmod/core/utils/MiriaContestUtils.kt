@@ -17,11 +17,6 @@ object MiriaContestUtils {
     @Volatile
     private var currentBracket: String = NO_BRACKET
 
-    // The Skyblock date this contest's bracket was last advanced under. Contests start the
-    // instant a new day begins, so a bracket can already reflect the new date before
-    // DateChangeEvent fires for it - comparing against this (rather than trusting every
-    // DateChangeEvent as a real reset trigger) prevents a same-day contest's bracket from
-    // being wiped back to NONE by a date change it's already accounted for.
     @Volatile
     private var lastBracketDate: String? = null
 
@@ -37,7 +32,7 @@ object MiriaContestUtils {
 
         onEvent<DateChangeEvent> { event ->
             if (event.date != lastBracketDate) {
-                updateBracket(NO_BRACKET, null)
+                updateBracket(NO_BRACKET, event.date)
             }
         }
     }

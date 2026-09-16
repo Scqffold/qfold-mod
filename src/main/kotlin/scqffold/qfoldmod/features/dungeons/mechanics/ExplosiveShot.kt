@@ -1,16 +1,35 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
+import scqffold.qfoldmod.gui.BoolFeature
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
 
 object ExplosiveShot {
+    private val scope = DungeonsFeatures.scope.child("exploShot")
+
+    private val onlyInBossFeature = BoolFeature(
+        name = "Only in boss",
+        description = "",
+        scope = scope,
+        key = "onlyInBoss",
+        isSubFeature = true
+    )
+
+    private val onlyInBoss: Boolean get() = onlyInBossFeature.value
+
+    val feature = BoolFeature(
+        name = "Announce Explosive Shot",
+        description = "Announces damage dealt per enemy in party chat",
+        scope = scope,
+        dropdown = listOf(onlyInBossFeature)
+    )
+
     private val formatter = DecimalFormat("#,###.#", DecimalFormatSymbols(Locale.US))
 
     private val ExplosiveShotRegex = Regex("^Your Explosive Shot hit (\\d+) (?:enemies|enemy) for ([0-9,.]+) damage\\.$")
@@ -26,8 +45,8 @@ object ExplosiveShot {
     }
 
     fun handleExplosiveShot(enemyCount: Int, totalDamage: Double) {
-        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.announceExploShot) return
-        if (DungeonsConfig.currentConfig.exploShotInBoss && DungeonUtils.phase == 0) return
+        if (!feature.value) return
+        if (onlyInBoss && DungeonUtils.phase == 0) return
         if (enemyCount <= 0) return
         val perEnemy = formatter.format(totalDamage / enemyCount)
         HypixelPartyUtils.sendPartyChat("Explosive Shot did $perEnemy damage per enemy.")

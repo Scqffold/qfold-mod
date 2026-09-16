@@ -1,14 +1,23 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.PlayerUtils
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
+import scqffold.qfoldmod.gui.BoolFeature
 
 object TerminalTitleFilter {
+    private val scope = DungeonsFeatures.scope.child("terminalTitleFilter")
+
+    val feature = BoolFeature(
+        name = "Terminal Title Filter",
+        description = "Hides titles from other players in phase 3",
+        scope = scope
+    )
+
     private val TerminalSubtitleRegex = Regex("^(\\w+) (?:activated|completed) a (?:terminal|device|lever)! \\((\\d+)/(\\d+)\\)$")
+
     fun processTitle(component: Component?): Boolean {
-        if (!ConfigManager.mainConfig.masterToggles.dungeons) return true
-        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.terminalTitleFilter) return true
+        if (!feature.value) return true
         if (component == null) return true
 
         val rawText = component.string
@@ -21,7 +30,6 @@ object TerminalTitleFilter {
             val playerWhoCompleted = match.groups[1]?.value ?: ""
             val currentProgress = match.groups[2]?.value?.toIntOrNull() ?: 0
             val totalNeeded = match.groups[3]?.value?.toIntOrNull() ?: 0
-
 
             if (playerWhoCompleted != PlayerUtils.username && currentProgress < totalNeeded) {
                 return false

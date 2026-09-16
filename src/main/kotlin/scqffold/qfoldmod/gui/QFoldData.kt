@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.gui
 
-import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.hud.TrackerLine
 
 sealed class Feature {
@@ -14,13 +14,19 @@ sealed class Feature {
 data class BoolFeature(
     override val name: String,
     override val description: String,
-    override val contentHeight: Int,
-    val getter: () -> Boolean,
-    val configPath: String,
-    val writer: (String, Boolean) -> Unit = { path, value -> ConfigManager.setConfigValue(path, value) },
+    val scope: ConfigScope,
+    val key: String = "enabled",
+    val default: Boolean = false,
+    val isSubFeature: Boolean = false,
     override val dropdown: List<Feature> = emptyList(),
     override var expanded: Boolean = false
-) : Feature()
+) : Feature() {
+    override val contentHeight: Int get() = if (isSubFeature) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
+
+    val value: Boolean get() = scope.getBoolean(key, default)
+    fun toggle(newValue: Boolean) = scope.setBoolean(key, newValue)
+    fun ensureDefault() = scope.ensureBoolean(key, default)
+}
 
 data class TrackerHeaderFeature(
     override val name: String,

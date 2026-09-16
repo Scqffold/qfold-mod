@@ -6,13 +6,16 @@ import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.commands.QFoldCommands
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.events.*
+import scqffold.qfoldmod.core.events.HelmetListener
+import scqffold.qfoldmod.core.events.ServerTickEvent
+import scqffold.qfoldmod.core.events.initServerChat
 import scqffold.qfoldmod.core.utils.*
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
-import scqffold.qfoldmod.features.general.TrackerFeature
+import scqffold.qfoldmod.features.master.MasterFeatures
+import scqffold.qfoldmod.gui.FeatureRegistry
 
 object QFoldMod : ClientModInitializer {
     val logger = LoggerFactory.getLogger("qfold-mod")
@@ -36,16 +39,16 @@ object QFoldMod : ClientModInitializer {
 		HelmetListener.register()
 
 		QFoldCommands.register()
-
-		TrackerFeature.init()
-		TrackerFeature.register()
+		FeatureRegistry.ensureAllDefaults()
 
 		ClientTickEvents.END_CLIENT_TICK.register {
-			DianaTrackerState.tick()
+			if (MasterFeatures.dianaFeature.value) {
+				DianaTrackerState.tick()
+			}
 		}
 
-		if (ConfigManager.mainConfig.masterToggles.diana) DianaFeatures.enable()
-		if (ConfigManager.mainConfig.masterToggles.dungeons) DungeonsFeatures.enable()
-		if (ConfigManager.mainConfig.masterToggles.foraging) ForagingFeatures.enable()
+		if (MasterFeatures.dianaFeature.value) DianaFeatures.enable()
+		if (MasterFeatures.dungeonsFeature.value) DungeonsFeatures.enable()
+		if (MasterFeatures.foragingFeature.value) ForagingFeatures.enable()
 	}
 }

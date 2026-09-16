@@ -2,13 +2,26 @@ package scqffold.qfoldmod.features.diana.hud
 
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import net.minecraft.client.Minecraft
-import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
 import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
+import scqffold.qfoldmod.features.diana.mechanics.MobTracker
+import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
+import scqffold.qfoldmod.gui.BoolFeature
 
 object DianaTrackerState {
+    private val scope = DianaFeatures.scope.child("trackers")
+
+    val feature: BoolFeature by lazy {
+        BoolFeature(
+            name = "Trackers",
+            description = "Enables Diana session tracking",
+            scope = scope,
+            dropdown = listOf(ProfitTracker.feature, MobTracker.feature)
+        )
+    }
 
     enum class State { STOPPED, STANDBY, RUNNING }
 
@@ -89,7 +102,7 @@ object DianaTrackerState {
     }
 
     fun tick() {
-        val trackerEnabled = ConfigManager.mainConfig.runtimeToggles.diana.trackers
+        val trackerEnabled = scope.getBoolean("enabled", default = false)
         if (!trackerEnabled) {
             if (state != State.STOPPED) stop()
             return

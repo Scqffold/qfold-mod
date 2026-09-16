@@ -1,12 +1,20 @@
 package scqffold.qfoldmod.features.foraging.mechanics
 
-import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.MiriaContestUtils
+import scqffold.qfoldmod.features.foraging.ForagingFeatures
+import scqffold.qfoldmod.gui.BoolFeature
 
 object MiriaContest {
+    private val scope = ForagingFeatures.scope.child("miriaContest")
+
+    val feature = BoolFeature(
+        name = "Miria Contest",
+        description = "Various features for Miria's contests",
+        scope = scope
+    )
 
     @Volatile
     private var hasProcessedFirstBracket = false
@@ -21,7 +29,7 @@ object MiriaContest {
                 return@onEvent
             }
 
-            if (!ConfigManager.mainConfig.runtimeToggles.foraging.miriaContest) return@onEvent
+            if (!feature.value) return@onEvent
 
             when {
                 event.bracket == MiriaContestUtils.NO_BRACKET -> {

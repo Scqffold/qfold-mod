@@ -13,16 +13,27 @@ object FeatureRegistry {
         MasterFeatures.category
     )
 
+    fun ensureAllDefaults() {
+        categories.forEach { ensureFeatureDefaults(it.features) }
+    }
+
+    private fun ensureFeatureDefaults(features: List<Feature>) {
+        features.forEach { feature ->
+            if (feature is BoolFeature) feature.ensureDefault()
+            if (feature.dropdown.isNotEmpty()) ensureFeatureDefaults(feature.dropdown)
+        }
+    }
+
     val masterSnapshot = mapOf(
         "Diana" to MasterFeatures.category.features
             .filterIsInstance<BoolFeature>()
-            .first { it.name == "Diana" }.getter(),
+            .first { it.name == "Diana" }.value,
         "Dungeons" to MasterFeatures.category.features
             .filterIsInstance<BoolFeature>()
-            .first { it.name == "Dungeons" }.getter(),
+            .first { it.name == "Dungeons" }.value,
         "Foraging" to MasterFeatures.category.features
             .filterIsInstance<BoolFeature>()
-            .first { it.name == "Foraging" }.getter()
+            .first { it.name == "Foraging" }.value
     )
 
     fun isCategoryEnabled(category: Category): Boolean {

@@ -1,12 +1,11 @@
-package scqffold.qfoldmod.features.diana.mechanics
+package scqffold.qfoldmod.features.diana.data
 
 import net.minecraft.world.item.ItemStack
-import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
-import scqffold.qfoldmod.core.utils.ChatUtils.sendMessage
+import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockData
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockUuid
-import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 
 object CrownTracker {
 
@@ -39,7 +38,7 @@ object CrownTracker {
         if (coins >= CROWN_CAP) return
 
         if (trackedUuid == null || trackedUuid != uuid) {
-            sendMessage("New crown detected. UUID: $uuid")
+            ChatUtils.sendMessage("New crown detected. UUID: $uuid")
             trackedUuid = uuid
             lastTrackedCoins = coins
             return

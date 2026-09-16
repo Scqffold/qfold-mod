@@ -1,24 +1,49 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.resources.Identifier
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.dungeons.DungeonsConfig
-import scqffold.qfoldmod.core.utils.MenuScraperUtils
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.MenuScraperUtils
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClass
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClassData
-import scqffold.qfoldmod.features.dungeons.data.DungeonsXP
 import scqffold.qfoldmod.features.dungeons.data.DungeonsOptimizationSolver
-import scqffold.qfoldmod.hud.HudAnchor
+import scqffold.qfoldmod.features.dungeons.data.DungeonsXP
+import scqffold.qfoldmod.gui.BoolFeature
 import scqffold.qfoldmod.hud.HudRegistry
 import java.text.NumberFormat
-import java.util.Locale
+import java.util.*
 import kotlin.math.ceil
 
 object RTCADisplay {
+    private val scope = DungeonsFeatures.scope.child("rtcaDisplay")
+
+    @Volatile
+    var config: Config = Config()
+        private set
+
+    data class Config(
+        val classXpPerRun: Long = 420000L,
+        val position: ConfigManager.GuiItem = ConfigManager.GuiItem()
+    )
+
+    private val displayAsRunsFeature = BoolFeature(
+        name = "Show as runs",
+        description = "Display as number of runs",
+        scope = scope,
+        key = "displayAsRuns",
+        isSubFeature = true
+    )
+
+    private val displayAsRuns: Boolean get() = displayAsRunsFeature.value
+
+    val feature = BoolFeature(
+        name = "RTCA Display",
+        description = "Displays optimal XP gain for class average in the Dungeoneering skill menu",
+        scope = scope,
+        dropdown = listOf(displayAsRunsFeature)
+    )
 
     private val TARGET_SLOTS = listOf(29, 30, 31, 32, 33)
     private val formatter = NumberFormat.getInstance(Locale.US)
@@ -34,44 +59,46 @@ object RTCADisplay {
     private const val DIVIDER_RUNS = "§8-----------------"
     private const val DIVIDER_XP = "§8---------------------"
 
-    private val cfg get() = DungeonsConfig.currentConfig.rtcaDisplay
-    private val scale get() = cfg.scale
-    private val baseWidth get() = (if (DungeonsConfig.currentConfig.rtcaDisplayAsRuns)
+    private val scale get() = config.position.scale
+    private val baseWidth get() = if (displayAsRuns)
         HudTextRendererUtils.textRenderer.width(DIVIDER_RUNS)
     else
-        HudTextRendererUtils.textRenderer.width(DIVIDER_XP))
+        HudTextRendererUtils.textRenderer.width(DIVIDER_XP)
 
-    private fun screenX() = cfg.x
-    private fun screenY() = cfg.y
+    private fun screenX() = config.position.x
+    private fun screenY() = config.position.y
+
+    fun saveGuiPosition(x: Int, y: Int, s: Float) {
+        val current = scope.load(Config(), Config::class.java)
+        val updated = current.copy(position = ConfigManager.GuiItem(x, y, s))
+        scope.save(updated)
+        config = updated
+    }
 
     fun init() {
-        HudRegistry.register(HudRegistry.HudEntry(
+        config = scope.load(Config(), Config::class.java)
+
+        HudRegistry.registerElement(
             id = "rtca_display",
             name = "RTCA Display",
-            anchor = HudAnchor.TOP_LEFT,
-            isEnabled = { ConfigManager.mainConfig.runtimeToggles.dungeons.rtcaDisplay },
+            feature = feature,
             getX = { screenX() },
             getY = { screenY() },
             getScale = { scale },
-            setPosition = { x, y, s ->
-                DungeonsConfig.saveGuiPosition(x, y, s)
-            },
+            setPosition = { x, y, s -> saveGuiPosition(x, y, s) },
             getWidth = { (baseWidth * scale).toInt() },
-            getHeight = { (LINE_COUNT * LINE_HEIGHT * scale).toInt() }
-        ))
+            getHeight = { (LINE_COUNT * LINE_HEIGHT * scale).toInt() },
+            draw = { graphics ->
+                if (HudRegistry.isEditing) {
+                    drawPlaceholder(graphics)
+                } else if (shouldRender && displayLines.isNotEmpty()) {
+                    draw(graphics)
+                }
+            }
+        )
     }
 
     fun register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("qfoldmod", "rtca_display")) { graphics, _ ->
-            if (!ConfigManager.mainConfig.runtimeToggles.dungeons.rtcaDisplay) return@addLast
-            if (HudRegistry.isEditing) {
-                drawPlaceholder(graphics)
-                return@addLast
-            }
-            if (!shouldRender || displayLines.isEmpty()) return@addLast
-            draw(graphics)
-        }
-
         MenuScraperUtils.registerMenuHook("Dungeoneering", TARGET_SLOTS) { rawSnapshots ->
             val xpLeftMap = mutableMapOf<DungeonsClass, Long>()
             for (snapshot in rawSnapshots) {
@@ -119,7 +146,6 @@ object RTCADisplay {
         pose.translate(screenX().toFloat(), screenY().toFloat())
         pose.scale(scale, scale)
 
-        val displayAsRuns = DungeonsConfig.currentConfig.rtcaDisplayAsRuns
         val divider = if (displayAsRuns) DIVIDER_RUNS else DIVIDER_XP
         val placeholderLines = if (displayAsRuns) {
             listOf(
@@ -158,9 +184,8 @@ object RTCADisplay {
     private fun updateDisplayLinesCache(optimalGrindPlan: Map<DungeonsClass, Long>) {
         val newLines = mutableListOf<String>()
         var totalActiveGrind = 0L
-        val displayAsRuns = DungeonsConfig.currentConfig.rtcaDisplayAsRuns
         val divider = if (displayAsRuns) DIVIDER_RUNS else DIVIDER_XP
-        val xpPerRun = DungeonsConfig.currentConfig.classXpPerRun.toDouble().coerceAtLeast(1.0)
+        val xpPerRun = config.classXpPerRun.toDouble().coerceAtLeast(1.0)
 
         newLines.add("§c§lClass Average:")
         newLines.add(divider)

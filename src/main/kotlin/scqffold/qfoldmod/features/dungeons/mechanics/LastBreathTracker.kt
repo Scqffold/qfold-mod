@@ -4,13 +4,21 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.world.entity.EntityType
-import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
+import scqffold.qfoldmod.gui.BoolFeature
 
 object LastBreathTracker {
+    private val scope = DungeonsFeatures.scope.child("lastBreathTracker")
+
+    val feature = BoolFeature(
+        name = "Last Breath Timer",
+        description = "Shows last breath release time in phase 2",
+        scope = scope
+    )
 
     private var expectingLastBreathArrow = false
 
@@ -19,7 +27,7 @@ object LastBreathTracker {
     }
 
     fun onBowRelease() {
-        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.lastBreathTracker) return
+        if (!feature.value) return
         if (DungeonUtils.phase != 2) return
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return

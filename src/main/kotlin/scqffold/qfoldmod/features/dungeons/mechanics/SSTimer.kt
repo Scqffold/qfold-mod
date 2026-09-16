@@ -1,13 +1,38 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.*
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
+import scqffold.qfoldmod.gui.BoolFeature
 
 object SSTimer {
+    private val scope = DungeonsFeatures.scope.child("ssTimer")
+
+    @Volatile
+    var config: Config = Config()
+
+    data class Config(
+        val sendToParty: Boolean = false
+    )
+
+    val feature = BoolFeature(
+        name = "Simon Says Time",
+        description = "Displays simon says completion time in chat",
+        scope = scope,
+        dropdown = listOf(
+            BoolFeature(
+                name = "Send to party chat",
+                description = "",
+                scope = scope,
+                key = "sendToParty",
+                isSubFeature = true
+            )
+        )
+    )
+
     fun init() {
+        config = scope.load(Config(), Config::class.java)
         onEvent<Phase3ActionEvent> { event ->
             if (!event.isDevice) return@onEvent
             if (event.section != 1 || event.outOfSection) return@onEvent
@@ -16,7 +41,7 @@ object SSTimer {
     }
 
     private fun onSSComplete(player: String) {
-        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.ssTimer) return
+        if (!feature.value) return
         val currentTime = System.currentTimeMillis()
         val ssTime = currentTime - Phase3Utils.phase3StartMs
         if (player == PlayerUtils.username) {
@@ -30,7 +55,7 @@ object SSTimer {
         } else {
             ChatUtils.sendMessage("§aSimon Says completed in §e${NumberFormatUtils.formatMs(ssTime)}s§a.")
         }
-        if (DungeonsConfig.currentConfig.ssTimeToParty) {
+        if (config.sendToParty) {
             HypixelPartyUtils.sendPartyChat("Simon Says completed in ${NumberFormatUtils.formatMs(ssTime)}s.")
         }
     }

@@ -177,8 +177,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                 0 -> {
                     when (hit.feature) {
                         is BoolFeature -> {
-                            val newValue = !hit.feature.getter()
-                            hit.feature.writer(hit.feature.configPath, newValue)
+                            hit.feature.toggle(!hit.feature.value)
                         }
                         is TrackerLineFeature -> hit.feature.onToggle()
                         else -> {}

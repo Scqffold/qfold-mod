@@ -5,63 +5,29 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import net.fabricmc.loader.api.FabricLoader
 import scqffold.qfoldmod.config.diana.DianaData
-import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.config.diana.DianaSession
-import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import java.io.File
 
 object ConfigManager {
     val gson: Gson = GsonBuilder().setPrettyPrinting().create()
     private val configDir = FabricLoader.getInstance().configDir.toFile()
-
     val modSubDir: File = File(configDir, "qfoldmod").also { it.mkdirs() }
-    private val mainConfigFile = File(modSubDir, "qfoldmod.json")
+    private val configFile = File(modSubDir, "qfoldmod.json")
 
-    var mainConfig: MainConfig = MainConfig()
-        private set
-    private var mainConfigJson: JsonObject = JsonObject()
+    data class GuiItem(val x: Int = 0, val y: Int = 0, val scale: Float = 1.0f)
+    data class TrackerItem(val x: Int = 0, val y: Int = 0, val scale: Float = 1.0f, val hiddenLines: List<String> = emptyList())
 
-    data class MainConfig(
-        val masterToggles: MasterToggles = MasterToggles(),
-        val runtimeToggles: RuntimeToggles = RuntimeToggles()
-    )
-    data class MasterToggles(
-        val diana: Boolean = true,
-        val dungeons: Boolean = true,
-        val foraging: Boolean = true
-    )
-    data class RuntimeToggles(
-        val diana: DianaToggles = DianaToggles(),
-        val dungeons: DungeonsToggles = DungeonsToggles(),
-        val foraging: ForagingToggles = ForagingToggles()
-    )
-    data class DianaToggles(
-        val trackers: Boolean = false,
-        val profitTracker: Boolean = false,
-        val mobTracker: Boolean = false,
-        val dianaPartyCommands: Boolean = false,
-        val burrowSpeed: Boolean = false,
-        val mobKillTime: Boolean = false
-    )
-    data class DungeonsToggles(
-        val lastBreathTracker: Boolean = false,
-        val rtcaDisplay: Boolean = false,
-        val ssTimer: Boolean = false,
-        val i4Timer: Boolean = false,
-        val i4Warning: Boolean = false,
-        val terminalTitleFilter: Boolean = false,
-        val announceExploShot: Boolean = false
-    )
-    data class ForagingToggles(
-        val miriaContest: Boolean = false
-    )
+    private var rootJson: JsonObject = JsonObject()
+
+    val masterToggles = ConfigScope("masterToggles")
+    val runtimeToggles = ConfigScope("runtimeToggles")
 
     fun init() {
-        mainConfigJson = if (mainConfigFile.exists()) {
+        rootJson = if (configFile.exists()) {
             try {
-                gson.fromJson(mainConfigFile.readText(), JsonObject::class.java)
+                gson.fromJson(configFile.readText(), JsonObject::class.java) ?: JsonObject()
             } catch (e: Exception) {
                 e.printStackTrace()
                 JsonObject()
@@ -69,30 +35,57 @@ object ConfigManager {
         } else {
             JsonObject()
         }
+        saveToDisk()
 
-        mainConfig = ConfigFileUtils.loadMerged(mainConfigFile, MainConfig(), MainConfig::class.java)
-
-        // Diana
-        DianaFeatures.init()
         DianaSession.init()
         DianaPrices.init()
         DianaData.init()
-        // Dungeons
-        DungeonsConfig.init()
         DungeonsPbs.init()
     }
 
-    fun saveMainConfig(config: MainConfig) {
-        mainConfig = config
-        mainConfigJson = gson.toJsonTree(config).asJsonObject
-        ConfigFileUtils.save(mainConfigFile, config)
+    fun getBoolean(path: String, default: Boolean): Boolean =
+        ConfigFileUtils.getBoolean(rootJson, path, default)
+
+    fun setBoolean(path: String, value: Boolean) {
+        ConfigFileUtils.setNestedValue(rootJson, path, value)
+        saveToDisk()
     }
 
-    fun setConfigValue(path: String, value: Boolean) {
-        ConfigFileUtils.setNestedValue(mainConfigJson, path, value)
-        ConfigFileUtils.save(mainConfigFile, mainConfigJson)
-        mainConfig = gson.fromJson(mainConfigJson, MainConfig::class.java)
+    fun hasBoolean(path: String): Boolean = ConfigFileUtils.hasBoolean(rootJson, path)
+
+    fun ensureBoolean(path: String, default: Boolean) {
+        if (!hasBoolean(path)) setBoolean(path, default)
     }
+
+    fun <T> loadAt(path: String, default: T, type: Class<T>): T {
+        val defaultJson = gson.toJsonTree(default).asJsonObject
+        val existing = getNestedObject(path)
+        deepMergeJson(defaultJson, existing)
+        ConfigFileUtils.setNestedObject(rootJson, path, defaultJson)
+        saveToDisk()
+        return gson.fromJson(defaultJson, type)
+    }
+
+    fun <T> saveAt(path: String, value: T) {
+        val newJson = gson.toJsonTree(value).asJsonObject
+        val merged = (getNestedObject(path)?.deepCopy() ?: JsonObject())
+        deepMergeJson(merged, newJson)
+        ConfigFileUtils.setNestedObject(rootJson, path, merged)
+        saveToDisk()
+    }
+
+    private fun getNestedObject(path: String): JsonObject? {
+        if (path.isEmpty()) return rootJson
+        var node: JsonObject = rootJson
+        for (part in path.split(".")) {
+            val child = node.get(part) ?: return null
+            if (!child.isJsonObject) return null
+            node = child.asJsonObject
+        }
+        return node
+    }
+
+    private fun saveToDisk() = configFile.writeText(gson.toJson(rootJson))
 
     fun deepMergeJson(target: JsonObject, source: JsonObject?) {
         if (source == null) return

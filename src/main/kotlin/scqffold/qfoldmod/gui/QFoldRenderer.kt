@@ -137,7 +137,8 @@ object QFoldRenderer {
             if (feature.dropdown.isNotEmpty()) {
                 val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
                 if (progress > 0f) {
-                    featureHeight += (progress * measureDropHeight(feature.dropdown, indentLevel + 1)).toInt()
+                    // inside measureVisibleHeight:
+                    featureHeight += (progress * measureDropHeight(feature.dropdown, indentLevel + 1, animProgress)).toInt()
                 }
             }
             total += featureHeight + padding
@@ -172,13 +173,16 @@ object QFoldRenderer {
         return measureVisibleHeight(features, animProgress, 0)
     }
 
-    private fun measureDropHeight(features: List<Feature>, indentLevel: Int): Int {
+    private fun measureDropHeight(features: List<Feature>, indentLevel: Int, animProgress: Map<Feature, Float>): Int {
         val padding = if (indentLevel > 0) FEATURE_PADDING_SUB else FEATURE_PADDING
         var h = 0
         features.forEach { feature ->
             h += feature.contentHeight + padding
             if (feature.dropdown.isNotEmpty()) {
-                h += measureDropHeight(feature.dropdown, indentLevel + 1)
+                val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
+                if (progress > 0f) {
+                    h += (progress * measureDropHeight(feature.dropdown, indentLevel + 1, animProgress)).toInt()
+                }
             }
         }
         return h
@@ -214,7 +218,7 @@ object QFoldRenderer {
             val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
             var visibleDropH = 0
             if (feature.dropdown.isNotEmpty() && progress > 0f) {
-                val fullDropH = measureDropHeight(feature.dropdown, indentLevel + 1)
+                val fullDropH = measureDropHeight(feature.dropdown, indentLevel + 1, animProgress)
                 visibleDropH = (progress * fullDropH).toInt()
             }
 
@@ -237,7 +241,7 @@ object QFoldRenderer {
                 graphics.fill(parentToggleX, toggleY, toggleX - radius, toggleY + 1, lineColor)
             }
 
-            val enabled = if (feature is BoolFeature) feature.getter() else false
+            val enabled = if (feature is BoolFeature) feature.value else false
             val toggleColor = if (isDisabled) COLOR_TOGGLE_DISABLED else COLOR_LINE
 
             if (feature is TrackerHeaderFeature) {

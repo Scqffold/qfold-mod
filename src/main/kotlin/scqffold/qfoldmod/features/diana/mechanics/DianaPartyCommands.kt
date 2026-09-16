@@ -1,15 +1,17 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
-import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.PartyCommandHandler
+import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.features.diana.data.SinceTracker
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
+import scqffold.qfoldmod.gui.BoolFeature
 
 object DianaPartyCommands : PartyCommandHandler {
+    private val scope = DianaFeatures.scope.child("partyCommands")
 
     private data class CommandSpec(
         val name: String,
@@ -38,131 +40,95 @@ object DianaPartyCommands : PartyCommandHandler {
 
     private val sinceTargets = mapOf(
         "king" to SinceTarget.MobTarget("King Minos"),
-
         "inq" to SinceTarget.MobTarget("Minos Inquisitor"),
         "inquisitor" to SinceTarget.MobTarget("Minos Inquisitor"),
-
         "manti" to SinceTarget.MobTarget("Manticore"),
         "manticore" to SinceTarget.MobTarget("Manticore"),
-
         "sphinx" to SinceTarget.MobTarget("Sphinx"),
         "sph" to SinceTarget.MobTarget("Sphinx"),
-
         "chim" to SinceTarget.DropTarget("ENCHANTMENT_ULTIMATE_CHIMERA_1", "Chimera", "Minos Inquisitor"),
         "chimera" to SinceTarget.DropTarget("ENCHANTMENT_ULTIMATE_CHIMERA_1", "Chimera", "Minos Inquisitor"),
-
         "wool" to SinceTarget.DropTarget("SHIMMERING_WOOL", "Shimmering Wool", "King Minos"),
-
         "core" to SinceTarget.DropTarget("MANTI_CORE", "Manti-core", "Manticore"),
-
         "relic" to SinceTarget.DropTarget("MINOS_RELIC", "Minos Relic", "Minos Champion"),
-
         "brain" to SinceTarget.DropTarget("BRAIN_FOOD", "Brain Food", "Sphinx"),
         "brainfood" to SinceTarget.DropTarget("BRAIN_FOOD", "Brain Food", "Sphinx"),
-
         "stick" to SinceTarget.DropTarget("DAEDALUS_STICK", "Daedalus Stick", "Minotaur")
     )
 
-    private val crownSpec = CommandSpec("crown", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> crown() }
-    )
-    private val burrowSpec = CommandSpec("burrow", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> burrow() }
-    )
-    // Mobs
-    private val kingSpec = CommandSpec("king", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportMob("King Minos") }
-    )
-    private val inqSpec = CommandSpec("inq", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportMob("Minos Inquisitor") }
-    )
-    private val mantiSpec = CommandSpec("manti", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportMob("Manticore") }
-    )
-    private val sphinxSpec = CommandSpec("sphinx", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportMob("Sphinx") }
-    )
-    private val mobsSpec = CommandSpec("mobs", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> mobs() }
-    )
-    // Rare drops
-    private val chimSpec = CommandSpec("chim", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportDrop("Chimera", "ENCHANTMENT_ULTIMATE_CHIMERA_1", "Minos Inquisitor") }
-    )
-    private val woolSpec = CommandSpec("wool", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportDrop("Shimmering Wool", "SHIMMERING_WOOL", "King Minos") }
-    )
-    private val coreSpec = CommandSpec("core", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportDrop("Manti-core", "MANTI_CORE", "Manticore") }
-    )
-    private val relicSpec = CommandSpec("relic", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportDrop("Minos Relic", "MINOS_RELIC", "Minos Champion") }
-    )
-    private val brainSpec = CommandSpec("brain", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportDrop("Brain Food", "BRAIN_FOOD", "Sphinx") }
-    )
-    private val stickSpec = CommandSpec("stick", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> reportDrop("Daedalus Stick", "DAEDALUS_STICK", "Minotaur") }
-    )
-    private val profitSpec = CommandSpec("profit", minArgs = 0, maxArgs = 0,
-        handler = { _, _ -> profit() }
-    )
-
-    private val sinceSpec = CommandSpec("since", minArgs = 0, maxArgs = 1,
-        handler = { _, args -> since(args) }
-    )
+    private val crownSpec = CommandSpec("crown", minArgs = 0, maxArgs = 0, handler = { _, _ -> crown() })
+    private val burrowSpec = CommandSpec("burrow", minArgs = 0, maxArgs = 0, handler = { _, _ -> burrow() })
+    private val kingSpec = CommandSpec("king", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportMob("King Minos") })
+    private val inqSpec = CommandSpec("inq", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportMob("Minos Inquisitor") })
+    private val mantiSpec = CommandSpec("manti", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportMob("Manticore") })
+    private val sphinxSpec = CommandSpec("sphinx", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportMob("Sphinx") })
+    private val mobsSpec = CommandSpec("mobs", minArgs = 0, maxArgs = 0, handler = { _, _ -> mobs() })
+    private val chimSpec = CommandSpec("chim", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportDrop("Chimera", "ENCHANTMENT_ULTIMATE_CHIMERA_1", "Minos Inquisitor") })
+    private val woolSpec = CommandSpec("wool", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportDrop("Shimmering Wool", "SHIMMERING_WOOL", "King Minos") })
+    private val coreSpec = CommandSpec("core", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportDrop("Manti-core", "MANTI_CORE", "Manticore") })
+    private val relicSpec = CommandSpec("relic", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportDrop("Minos Relic", "MINOS_RELIC", "Minos Champion") })
+    private val brainSpec = CommandSpec("brain", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportDrop("Brain Food", "BRAIN_FOOD", "Sphinx") })
+    private val stickSpec = CommandSpec("stick", minArgs = 0, maxArgs = 0, handler = { _, _ -> reportDrop("Daedalus Stick", "DAEDALUS_STICK", "Minotaur") })
+    private val profitSpec = CommandSpec("profit", minArgs = 0, maxArgs = 0, handler = { _, _ -> profit() })
+    private val sinceSpec = CommandSpec("since", minArgs = 0, maxArgs = 1, handler = { _, args -> since(args) })
 
     private val commands = mapOf(
-        "crown" to crownSpec,
-        "coa" to crownSpec,
-
-        "burrow" to burrowSpec,
-        "burrows" to burrowSpec,
-        "bph" to burrowSpec,
-
+        "crown" to crownSpec, "coa" to crownSpec,
+        "burrow" to burrowSpec, "burrows" to burrowSpec, "bph" to burrowSpec,
         "king" to kingSpec,
-
-        "inq" to inqSpec,
-        "inquisitor" to inqSpec,
-
-        "manti" to mantiSpec,
-        "manticore" to mantiSpec,
-
-        "sphinx" to sphinxSpec,
-        "sph" to sphinxSpec,
-
-        "mobs" to mobsSpec,
-        "mob" to mobsSpec,
-
-        "chim" to chimSpec,
-        "chimera" to chimSpec,
-
+        "inq" to inqSpec, "inquisitor" to inqSpec,
+        "manti" to mantiSpec, "manticore" to mantiSpec,
+        "sphinx" to sphinxSpec, "sph" to sphinxSpec,
+        "mobs" to mobsSpec, "mob" to mobsSpec,
+        "chim" to chimSpec, "chimera" to chimSpec,
         "wool" to woolSpec,
-
         "core" to coreSpec,
-
         "relic" to relicSpec,
-
-        "brain" to brainSpec,
-        "brainfood" to brainSpec,
-
+        "brain" to brainSpec, "brainfood" to brainSpec,
         "stick" to stickSpec,
-
         "profit" to profitSpec,
-
         "since" to sinceSpec
     )
 
     val commandNames: List<String> = commands.values.distinct().map { it.name }
 
+    data class Config(
+        val commandToggles: Map<String, Boolean> = commandNames.associateWith { true }
+    )
+
+    @Volatile
+    var config: Config = Config()
+        private set
+
+    val commandToggleFeatures: List<BoolFeature> = commandNames.map { commandName ->
+        BoolFeature(
+            name = commandName,
+            description = "",
+            scope = scope,
+            key = "commandToggles.$commandName",
+            isSubFeature = true
+        )
+    }
+
+    val feature = BoolFeature(
+        name = "Party Commands",
+        description = "Enables party commands for Diana",
+        scope = scope,
+        dropdown = commandToggleFeatures
+    )
+
+    fun init() {
+        config = scope.load(Config(), Config::class.java)
+    }
+
     override fun onPartyCommand(username: String, args: String) {
-        if (!ConfigManager.mainConfig.runtimeToggles.diana.dianaPartyCommands) return
+        if (!feature.value) return
         val parts = if (args.isBlank()) emptyList() else args.trim().split(Regex("\\s+"))
         val command = parts.firstOrNull()?.lowercase() ?: return
         val rest = parts.drop(1)
 
         val spec = commands[command] ?: return
-        if (DianaFeatures.currentConfig.commandToggles[spec.name] == false) return
+        if (config.commandToggles[spec.name] == false) return
         if (rest.size < spec.minArgs || rest.size > spec.maxArgs) return
 
         spec.handler(username, rest)
@@ -172,26 +138,19 @@ object DianaPartyCommands : PartyCommandHandler {
         val crownCoins = ProfitData.getCrownCoins().toDouble()
         val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
         val perHour = if (elapsedHours > 0) crownCoins / elapsedHours else 0.0
-
-        HypixelPartyUtils.sendPartyChat(
-            "Crown: ${NumberFormatUtils.formatCoins(crownCoins)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
-        )
+        HypixelPartyUtils.sendPartyChat("Crown: ${NumberFormatUtils.formatCoins(crownCoins)} (${NumberFormatUtils.formatCoins(perHour)}/h)")
     }
 
     private fun burrow() {
         val burrows = ProfitData.getBurrows()
         val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
         val perHour = if (elapsedHours > 0) burrows / elapsedHours else 0.0
-
-        HypixelPartyUtils.sendPartyChat(
-            "Burrows: ${NumberFormatUtils.formatItemCount(burrows)} (${NumberFormatUtils.formatItemRate(perHour)}/h)"
-        )
+        HypixelPartyUtils.sendPartyChat("Burrows: ${NumberFormatUtils.formatItemCount(burrows)} (${NumberFormatUtils.formatItemRate(perHour)}/h)")
     }
 
     private fun reportMob(mobName: String) {
         val count = MobData.getCount(mobName)
         val chance = MobData.getMobChance(mobName)
-
         HypixelPartyUtils.sendPartyChat("$mobName: $count ($chance)")
     }
 
@@ -199,10 +158,7 @@ object DianaPartyCommands : PartyCommandHandler {
         val totalMobs = MobData.getTotalMobs()
         val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
         val perHour = if (elapsedHours > 0) totalMobs / elapsedHours else 0.0
-
-        HypixelPartyUtils.sendPartyChat(
-            "Mobs: ${NumberFormatUtils.formatItemCount(totalMobs)} (${NumberFormatUtils.formatItemRate(perHour)}/h)"
-        )
+        HypixelPartyUtils.sendPartyChat("Mobs: ${NumberFormatUtils.formatItemCount(totalMobs)} (${NumberFormatUtils.formatItemRate(perHour)}/h)")
     }
 
     private fun reportDrop(label: String, skyblockId: String, dropSource: String) {
@@ -210,7 +166,6 @@ object DianaPartyCommands : PartyCommandHandler {
         val mobCount = MobData.getCount(dropSource)
         val itemCount = ProfitData.getCount(skyblockId)
         val chance = MobData.getDropChance(itemCount, mobCount)
-
         HypixelPartyUtils.sendPartyChat("$label: $count ($chance)")
     }
 
@@ -218,10 +173,7 @@ object DianaPartyCommands : PartyCommandHandler {
         val total = ProfitData.totalProfit
         val elapsedHours = DianaTrackerState.getElapsedMs() / 3_600_000.0
         val perHour = if (elapsedHours > 0) total / elapsedHours else 0.0
-
-        HypixelPartyUtils.sendPartyChat(
-            "Profit: ${NumberFormatUtils.formatCoins(total)} (${NumberFormatUtils.formatCoins(perHour)}/h)"
-        )
+        HypixelPartyUtils.sendPartyChat("Profit: ${NumberFormatUtils.formatCoins(total)} (${NumberFormatUtils.formatCoins(perHour)}/h)")
     }
 
     private fun since(args: List<String>) {

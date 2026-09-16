@@ -1,7 +1,6 @@
-package scqffold.qfoldmod.features.diana.mechanics
+package scqffold.qfoldmod.features.diana.data
 
 import scqffold.qfoldmod.config.diana.DianaData
-import scqffold.qfoldmod.features.diana.data.SinceDefaults
 
 object SinceTracker {
 

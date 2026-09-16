@@ -1,27 +1,53 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
-import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.diana.DianaFeatures
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils.sendPartyChat
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaBurrowEvent
 import scqffold.qfoldmod.features.diana.data.DianaMobSpawnEvent
 import scqffold.qfoldmod.features.diana.data.DianaMobs
+import scqffold.qfoldmod.gui.BoolFeature
 
 object MobKillTime {
+    private val scope = DianaFeatures.scope.child("mobKillTime")
+
+    @Volatile
+    var config: Config = Config()
+
+    data class Config(
+        val sendToParty: Boolean = false
+    )
+
+    val feature = BoolFeature(
+        name = "Rare Mob Kill Time",
+        description = "Displays time to kill rare mobs in chat",
+        scope = scope,
+        dropdown = listOf(
+            BoolFeature(
+                name = "Send in party chat",
+                description = "Sends inquisitor and king kill times in party chat",
+                scope = scope,
+                key = "sendToParty",
+                isSubFeature = true
+            )
+        )
+    )
+
+
     var startTime: Long = -1L
     var currentMob: String? = null
 
     fun init() {
+        config = scope.load(Config(), Config::class.java)
         reset()
         onEvent<DianaBurrowEvent> { endKill() }
         onEvent<DianaMobSpawnEvent> { event -> startKill(event.mob) }
     }
 
     fun startKill(mob: String) {
-        if (!ConfigManager.mainConfig.runtimeToggles.diana.mobKillTime) return
+        if (!feature.value) return
         reset()
         if (mob in DianaMobs.rareMobs) {
             currentMob = mob
@@ -34,7 +60,7 @@ object MobKillTime {
             val killTime = System.currentTimeMillis() - startTime
             val formattedKillTime = NumberFormatUtils.formatMs(killTime)
             ChatUtils.sendMessage("§2${currentMob} §7killed in §e${formattedKillTime}s§7.")
-            if (DianaFeatures.currentConfig.mobKillToParty) {
+            if (config.sendToParty) {
                 if (currentMob == "Minos Inquisitor" || currentMob == "King Minos") sendPartyChat("${currentMob} killed in ${formattedKillTime}s.")
             }
         }

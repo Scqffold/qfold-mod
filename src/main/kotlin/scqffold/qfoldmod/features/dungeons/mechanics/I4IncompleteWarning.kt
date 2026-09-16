@@ -1,18 +1,38 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
 import net.minecraft.sounds.SoundEvents
-import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.config.dungeons.DungeonsConfig
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.DelayUtils
-import scqffold.qfoldmod.core.utils.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.Phase3ActionEvent
-import scqffold.qfoldmod.core.utils.Phase3Utils
-import scqffold.qfoldmod.core.utils.SoundUtils
-import scqffold.qfoldmod.core.utils.TitleUtils
+import scqffold.qfoldmod.core.utils.*
+import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
+import scqffold.qfoldmod.gui.BoolFeature
 
 object I4IncompleteWarning {
+    private val scope = DungeonsFeatures.scope.child("i4Warning")
+
+    @Volatile
+    var config: Config = Config()
+
+    data class Config(
+        val sendToParty: Boolean = false
+    )
+
+    val feature = BoolFeature(
+        name = "I4 Incomplete Warning",
+        description = "Sends a warning if i4 is not complete in the last section",
+        scope = scope,
+        dropdown = listOf(
+            BoolFeature(
+                name = "Send to party chat",
+                description = "",
+                scope = scope,
+                key = "sendToParty",
+                isSubFeature = true
+            )
+        )
+    )
+
     fun init() {
+        config = scope.load(Config(), Config::class.java)
         onEvent<Phase3ActionEvent> { event ->
             if (!event.sectionCleared) return@onEvent
             if (event.section != 4) return@onEvent
@@ -21,12 +41,12 @@ object I4IncompleteWarning {
     }
 
     private fun handleI4Warning() {
-        if (!ConfigManager.mainConfig.runtimeToggles.dungeons.i4Warning) return
+        if (!feature.value) return
         if (Phase3Utils.devicesCompleted < 4) {
             DelayUtils.runAfterMs(500) {
                 TitleUtils.showTitle(title = "§cI4 Incomplete")
                 SoundUtils.playSound(SoundEvents.NOTE_BLOCK_PLING.value())
-                if (DungeonsConfig.currentConfig.i4WarningToParty) {
+                if (config.sendToParty) {
                     HypixelPartyUtils.sendPartyChat("I4 Incomplete!")
                 }
             }
