@@ -3,7 +3,7 @@ package scqffold.qfoldmod.hud
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.Toggleable
 
 object HudRegistry {
     var isEditing = false
@@ -31,7 +31,7 @@ object HudRegistry {
         id: String,
         name: String,
         anchor: HudAnchor = HudAnchor.TOP_LEFT,
-        feature: BoolFeature,
+        feature: Toggleable,
         getX: () -> Int,
         getY: () -> Int,
         getScale: () -> Float,

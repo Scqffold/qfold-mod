@@ -3,12 +3,12 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.core.utils.PlayerUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.MainFeature
 
 object TerminalTitleFilter {
     private val scope = DungeonsFeatures.scope.child("terminalTitleFilter")
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "Terminal Title Filter",
         description = "Hides titles from other players in phase 3",
         scope = scope

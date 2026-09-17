@@ -4,7 +4,8 @@ import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.*
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.MainFeature
 
 object SSTimer {
     private val scope = DungeonsFeatures.scope.child("ssTimer")
@@ -16,17 +17,16 @@ object SSTimer {
         val sendToParty: Boolean = false
     )
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "Simon Says Time",
         description = "Displays simon says completion time in chat",
         scope = scope,
         dropdown = listOf(
-            BoolFeature(
+            BoolSubfeature(
                 name = "Send to party chat",
                 description = "",
                 scope = scope,
-                key = "sendToParty",
-                isSubFeature = true
+                key = "sendToParty"
             )
         )
     )

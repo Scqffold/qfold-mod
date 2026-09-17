@@ -8,7 +8,8 @@ import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaBurrowEvent
 import scqffold.qfoldmod.features.diana.data.DianaMobSpawnEvent
 import scqffold.qfoldmod.features.diana.data.DianaMobs
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.MainFeature
 
 object MobKillTime {
     private val scope = DianaFeatures.scope.child("mobKillTime")
@@ -20,17 +21,16 @@ object MobKillTime {
         val sendToParty: Boolean = false
     )
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "Rare Mob Kill Time",
         description = "Displays time to kill rare mobs in chat",
         scope = scope,
         dropdown = listOf(
-            BoolFeature(
+            BoolSubfeature(
                 name = "Send in party chat",
                 description = "Sends inquisitor and king kill times in party chat",
                 scope = scope,
-                key = "sendToParty",
-                isSubFeature = true
+                key = "sendToParty"
             )
         )
     )

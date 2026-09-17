@@ -4,7 +4,8 @@ import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.*
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.MainFeature
 import kotlin.math.abs
 
 object I4Timer {
@@ -17,17 +18,16 @@ object I4Timer {
         val sendToParty: Boolean = false
     )
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "I4 Time",
         description = "Displays I4 completion time in chat",
         scope = scope,
         dropdown = listOf(
-            BoolFeature(
+            BoolSubfeature(
                 name = "Send to party chat",
                 description = "",
                 scope = scope,
-                key = "sendToParty",
-                isSubFeature = true
+                key = "sendToParty"
             )
         )
     )

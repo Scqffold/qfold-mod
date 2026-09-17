@@ -10,7 +10,8 @@ import scqffold.qfoldmod.features.dungeons.data.DungeonsClass
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClassData
 import scqffold.qfoldmod.features.dungeons.data.DungeonsOptimizationSolver
 import scqffold.qfoldmod.features.dungeons.data.DungeonsXP
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.MainFeature
 import scqffold.qfoldmod.hud.HudRegistry
 import java.text.NumberFormat
 import java.util.*
@@ -28,17 +29,16 @@ object RTCADisplay {
         val position: ConfigManager.GuiItem = ConfigManager.GuiItem()
     )
 
-    private val displayAsRunsFeature = BoolFeature(
+    private val displayAsRunsFeature = BoolSubfeature(
         name = "Show as runs",
         description = "Display as number of runs",
         scope = scope,
-        key = "displayAsRuns",
-        isSubFeature = true
+        key = "displayAsRuns"
     )
 
     private val displayAsRuns: Boolean get() = displayAsRunsFeature.value
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "RTCA Display",
         description = "Displays optimal XP gain for class average in the Dungeoneering skill menu",
         scope = scope,

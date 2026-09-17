@@ -118,6 +118,16 @@ object QFoldRenderer {
         }
     }
 
+    private fun drawToggleRow(
+        graphics: GuiGraphicsExtractor,
+        x: Int, textY: Int, toggleY: Int, radius: Int,
+        label: String, enabled: Boolean,
+        textColor: Int, toggleColor: Int
+    ) {
+        ToggleRenderer.drawToggle(graphics, x, toggleY, radius, enabled, toggleColor)
+        HudTextRendererUtils.drawText(graphics, label, x + radius + 6, textY, textColor)
+    }
+
     fun drawWarningBanner(graphics: GuiGraphicsExtractor, layout: QFoldLayout, text: String) {
         val bannerY = layout.splitY + 1
         graphics.fill(layout.splitX + 1, bannerY, layout.width, bannerY + WARNING_BANNER_HEIGHT, COLOR_BG_BANNER)
@@ -128,16 +138,13 @@ object QFoldRenderer {
     }
 
     internal fun measureVisibleHeight(features: List<Feature>, animProgress: Map<Feature, Float>, indentLevel: Int): Int {
-        val isSub = indentLevel > 0
-        val rowHeight = if (isSub) FEATURE_HEIGHT_SUB else FEATURE_HEIGHT
-        val padding = if (isSub) FEATURE_PADDING_SUB else FEATURE_PADDING
+        val padding = if (indentLevel > 0) FEATURE_PADDING_SUB else FEATURE_PADDING
         var total = 0
         features.forEach { feature ->
-            var featureHeight = rowHeight
+            var featureHeight = feature.contentHeight
             if (feature.dropdown.isNotEmpty()) {
                 val progress = animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
                 if (progress > 0f) {
-                    // inside measureVisibleHeight:
                     featureHeight += (progress * measureDropHeight(feature.dropdown, indentLevel + 1, animProgress)).toInt()
                 }
             }
@@ -241,23 +248,16 @@ object QFoldRenderer {
                 graphics.fill(parentToggleX, toggleY, toggleX - radius, toggleY + 1, lineColor)
             }
 
-            val enabled = if (feature is BoolFeature) feature.value else false
             val toggleColor = if (isDisabled) COLOR_TOGGLE_DISABLED else COLOR_LINE
 
-            if (feature is TrackerHeaderFeature) {
-                HudTextRendererUtils.drawText(graphics, feature.name, toggleX, textY, textColor)
-            } else if (feature is TrackerLineFeature) {
-                val hidden = feature.isHidden()
-                val displayText = if (hidden) {
-                    "§7§m${stripFormatting(feature.name)}"
-                } else {
-                    feature.name
+            when (feature) {
+                is MainFeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
+                is BoolSubfeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
+                is TrackerHeaderFeature -> HudTextRendererUtils.drawText(graphics, feature.name, toggleX, textY, textColor)
+                is TrackerLineFeature -> {
+                    val displayText = if (feature.isHidden()) "§7§m${stripFormatting(feature.name)}" else feature.name
+                    HudTextRendererUtils.drawText(graphics, displayText, toggleX, textY, textColor)
                 }
-                val lineTextColor = if (isDisabled) COLOR_TEXT_DISABLED else COLOR_TEXT
-                HudTextRendererUtils.drawText(graphics, displayText, toggleX, textY, lineTextColor)
-            } else {
-                ToggleRenderer.drawToggle(graphics, toggleX, toggleY, radius, enabled, toggleColor)
-                HudTextRendererUtils.drawText(graphics, feature.name, toggleX + radius + 6, textY, textColor)
             }
 
             if (feature.dropdown.isNotEmpty()) {

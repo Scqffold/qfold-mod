@@ -6,7 +6,7 @@ import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.hud.MobTrackerLine
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.FEATURE_HEIGHT_TRACKERLINE
 import scqffold.qfoldmod.gui.TrackerHeaderFeature
 import scqffold.qfoldmod.gui.TrackerLineFeature
@@ -44,7 +44,7 @@ object MobTracker {
         config = updated
     }
 
-    val feature: BoolFeature by lazy {
+    val feature: BoolSubfeature by lazy {
         val header = TrackerHeaderFeature(
             name = tracker.header,
             contentHeight = FEATURE_HEIGHT_TRACKERLINE
@@ -58,12 +58,11 @@ object MobTracker {
                 onToggle = { toggleLineVisibility(line.id, line.id !in config.position.hiddenLines) }
             )
         }
-        BoolFeature(
+        BoolSubfeature(
             name = "Mob Tracker",
             description = "Tracks mythological mob kills",
             scope = scope,
-            dropdown = listOf(header) + lines,
-            isSubFeature = true
+            dropdown = listOf(header) + lines
         )
     }
 

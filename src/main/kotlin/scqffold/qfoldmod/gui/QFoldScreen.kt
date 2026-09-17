@@ -174,14 +174,11 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val hit = featureHitboxes.firstOrNull { mx in it.rowX1..it.rowX2 && my in it.rowY1..it.rowY2 }
         if (hit != null) {
             when (event.button()) {
-                0 -> {
-                    when (hit.feature) {
-                        is BoolFeature -> {
-                            hit.feature.toggle(!hit.feature.value)
-                        }
-                        is TrackerLineFeature -> hit.feature.onToggle()
-                        else -> {}
-                    }
+                0 -> when (val f = hit.feature) {
+                    is MainFeature -> f.toggle(!f.value)
+                    is BoolSubfeature -> f.toggle(!f.value)
+                    is TrackerLineFeature -> f.onToggle()
+                    is TrackerHeaderFeature -> {}
                 }
                 1 -> {
                     if (hit.feature.dropdown.isNotEmpty()) {

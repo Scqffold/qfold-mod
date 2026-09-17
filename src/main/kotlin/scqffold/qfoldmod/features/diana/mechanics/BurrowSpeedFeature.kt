@@ -8,7 +8,7 @@ import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaBurrowEvent
 import scqffold.qfoldmod.features.diana.data.ProfitData
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.MainFeature
 import scqffold.qfoldmod.hud.HudAnchor
 import scqffold.qfoldmod.hud.HudRegistry
 
@@ -23,7 +23,7 @@ object BurrowSpeedFeature {
         val position: ConfigManager.GuiItem = ConfigManager.GuiItem()
     )
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "Burrow Speed",
         description = "Shows last burrow to average time comparison",
         scope = scope

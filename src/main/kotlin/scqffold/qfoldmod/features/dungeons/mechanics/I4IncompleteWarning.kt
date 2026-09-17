@@ -4,7 +4,8 @@ import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.*
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.MainFeature
 
 object I4IncompleteWarning {
     private val scope = DungeonsFeatures.scope.child("i4Warning")
@@ -16,17 +17,16 @@ object I4IncompleteWarning {
         val sendToParty: Boolean = false
     )
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "I4 Incomplete Warning",
         description = "Sends a warning if i4 is not complete in the last section",
         scope = scope,
         dropdown = listOf(
-            BoolFeature(
+            BoolSubfeature(
                 name = "Send to party chat",
                 description = "",
                 scope = scope,
-                key = "sendToParty",
-                isSubFeature = true
+                key = "sendToParty"
             )
         )
     )

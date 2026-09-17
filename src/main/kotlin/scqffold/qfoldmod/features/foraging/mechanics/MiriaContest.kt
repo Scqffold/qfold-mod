@@ -5,12 +5,12 @@ import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.MiriaContestUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.MainFeature
 
 object MiriaContest {
     private val scope = ForagingFeatures.scope.child("miriaContest")
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "Miria Contest",
         description = "Various features for Miria's contests",
         scope = scope

@@ -19,20 +19,20 @@ object FeatureRegistry {
 
     private fun ensureFeatureDefaults(features: List<Feature>) {
         features.forEach { feature ->
-            if (feature is BoolFeature) feature.ensureDefault()
+            if (feature is Toggleable) feature.ensureDefault()
             if (feature.dropdown.isNotEmpty()) ensureFeatureDefaults(feature.dropdown)
         }
     }
 
     val masterSnapshot = mapOf(
         "Diana" to MasterFeatures.category.features
-            .filterIsInstance<BoolFeature>()
+            .filterIsInstance<MainFeature>()
             .first { it.name == "Diana" }.value,
         "Dungeons" to MasterFeatures.category.features
-            .filterIsInstance<BoolFeature>()
+            .filterIsInstance<MainFeature>()
             .first { it.name == "Dungeons" }.value,
         "Foraging" to MasterFeatures.category.features
-            .filterIsInstance<BoolFeature>()
+            .filterIsInstance<MainFeature>()
             .first { it.name == "Foraging" }.value
     )
 

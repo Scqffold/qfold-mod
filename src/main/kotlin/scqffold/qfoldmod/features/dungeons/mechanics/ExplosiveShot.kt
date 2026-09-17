@@ -5,7 +5,8 @@ import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolFeature
+import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.MainFeature
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
@@ -13,17 +14,16 @@ import java.util.*
 object ExplosiveShot {
     private val scope = DungeonsFeatures.scope.child("exploShot")
 
-    private val onlyInBossFeature = BoolFeature(
+    private val onlyInBossFeature = BoolSubfeature(
         name = "Only in boss",
         description = "",
         scope = scope,
-        key = "onlyInBoss",
-        isSubFeature = true
+        key = "onlyInBoss"
     )
 
     private val onlyInBoss: Boolean get() = onlyInBossFeature.value
 
-    val feature = BoolFeature(
+    val feature = MainFeature(
         name = "Announce Explosive Shot",
         description = "Announces damage dealt per enemy in party chat",
         scope = scope,
