@@ -1,0 +1,42 @@
+package scqffold.qfoldmod.features.safari.mechanics
+
+import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.utils.DelayUtils
+import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.LocationUtils
+import scqffold.qfoldmod.features.safari.SafariFeatures
+import scqffold.qfoldmod.gui.MainFeature
+
+object CooldownNotifier {
+    val scope = SafariFeatures.scope.child("cooldownNotifier")
+
+    val feature = MainFeature(
+        name = "Cooldown Notifier",
+        description = "Notifies when Safari warp cooldown is over.",
+        scope = scope,
+    )
+
+    @Volatile
+    private var scheduleToken = 0
+    private val safariEnteredRegex = Regex("""-{29,}\n(?:\[[^]]+] )?(\w+) entered Critter Safari!\n-{29,}""")
+
+    fun init() {
+        onEvent<ChatMessageEvent> { event ->
+            if (!feature.value) return@onEvent
+            if (safariEnteredRegex.containsMatchIn(event.message)) {
+                onSafariEntered()
+            }
+        }
+    }
+
+    fun onSafariEntered() {
+        val myToken = ++scheduleToken
+        DelayUtils.runAfterMs(30_000) {
+            if (scheduleToken != myToken) return@runAfterMs
+            if (feature.value && LocationUtils.mode != "safari") {
+                HypixelPartyUtils.notifyParty("§2Safari §ecooldown done!")
+            }
+        }
+    }
+}

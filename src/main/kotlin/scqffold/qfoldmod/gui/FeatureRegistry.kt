@@ -4,12 +4,14 @@ import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.features.master.MasterFeatures
+import scqffold.qfoldmod.features.safari.SafariFeatures
 
 object FeatureRegistry {
     val categories = listOf(
         DianaFeatures.category,
         DungeonsFeatures.category,
         ForagingFeatures.category,
+        SafariFeatures.category,
         MasterFeatures.category
     )
 
@@ -33,7 +35,10 @@ object FeatureRegistry {
             .first { it.name == "Dungeons" }.value,
         "Foraging" to MasterFeatures.category.features
             .filterIsInstance<MainFeature>()
-            .first { it.name == "Foraging" }.value
+            .first { it.name == "Foraging" }.value,
+        "Safari" to MasterFeatures.category.features
+            .filterIsInstance<MainFeature>()
+            .first { it.name == "Safari" }.value
     )
 
     fun isCategoryEnabled(category: Category): Boolean {
