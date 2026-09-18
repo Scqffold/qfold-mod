@@ -2,6 +2,7 @@ package scqffold.qfoldmod.gui
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.TextFormatUtils
 
 object QFoldRenderer {
 
@@ -27,9 +28,6 @@ object QFoldRenderer {
     private val COLOR_LINE = 0xFF4A9EFF.toInt()
     private val COLOR_LINE_DISABLED = 0xFF444444.toInt()
     private val COLOR_TOGGLE_DISABLED = 0xFF444444.toInt()
-
-    private val legacyColorCodeRegex = Regex("§[0-9a-fk-or]")
-    private fun stripFormatting(text: String): String = text.replace(legacyColorCodeRegex, "")
 
     fun drawMainContainer(graphics: GuiGraphicsExtractor, layout: QFoldLayout, modVersion: String) {
         graphics.fill(0, 0, layout.splitX, layout.splitY, COLOR_BG_DARK)
@@ -255,7 +253,7 @@ object QFoldRenderer {
                 is BoolSubfeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
                 is TrackerHeaderFeature -> HudTextRendererUtils.drawText(graphics, feature.name, toggleX, textY, textColor)
                 is TrackerLineFeature -> {
-                    val displayText = if (feature.isHidden()) "§7§m${stripFormatting(feature.name)}" else feature.name
+                    val displayText = if (feature.isHidden()) "§7§m${TextFormatUtils.strip(feature.name)}" else feature.name
                     HudTextRendererUtils.drawText(graphics, displayText, toggleX, textY, textColor)
                 }
             }
