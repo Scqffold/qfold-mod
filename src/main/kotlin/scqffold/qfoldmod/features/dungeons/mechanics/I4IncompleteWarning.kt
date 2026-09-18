@@ -45,7 +45,7 @@ object I4IncompleteWarning {
         if (Phase3Utils.devicesCompleted < 4) {
             DelayUtils.runAfterMs(500) {
                 TitleUtils.showTitle(title = "§cI4 Incomplete")
-                SoundUtils.playSound(SoundEvents.NOTE_BLOCK_PLING.value())
+                SoundUtils.playSound(SoundEvents.NOTE_BLOCK_PLING)
                 if (config.sendToParty) {
                     HypixelPartyUtils.sendPartyChat("I4 Incomplete!")
                 }

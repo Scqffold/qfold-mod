@@ -1,13 +1,16 @@
 package scqffold.qfoldmod.features.foraging.mechanics
 
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
+import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
+import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.core.utils.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.MiriaContestUtils
 import scqffold.qfoldmod.core.utils.PartyMemberTransferEvent
+import scqffold.qfoldmod.core.utils.SoundUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
@@ -26,21 +29,21 @@ object MiriaContest {
         name = "When switching servers",
         description = "",
         scope = scope,
-        key = "whenSwitchingServers"
+        key = "switchingServer"
     )
 
     private val whenPartyLeaderSwitchesServers = BoolSubfeature(
         name = "When party leader switches servers",
         description = "",
         scope = scope,
-        key = "whenPartyLeaderSwitchesServers"
+        key = "leaderSwitchServer"
     )
 
     private val repeatUntilUncommon = BoolSubfeature(
         name = "Send reminders until uncommon bracket reached",
         description = "",
         scope = scope,
-        key = "repeatUntilUncommon"
+        key = "repeat"
     )
 
     private val deferReminder = BoolSubfeature(
@@ -51,12 +54,26 @@ object MiriaContest {
         dropdown = listOf(onlyInSafari, whenSwitchingServers, whenPartyLeaderSwitchesServers, repeatUntilUncommon)
     )
 
+    private val playSound = BoolSubfeature(
+        name = "Play sound",
+        description = "",
+        scope = scope,
+        key = "playSound"
+    )
+
+    private val sendToParty = BoolSubfeature(
+        name = "Send to party chat",
+        description = "",
+        scope = scope,
+        key = "sendToParty"
+    )
+
     private val reminder = BoolSubfeature(
         name = "Reminder",
         description = "Sends a reminder when a new contest starts",
         scope = scope,
         key = "reminder",
-        dropdown = listOf(deferReminder)
+        dropdown = listOf(deferReminder, playSound, sendToParty)
     )
 
     val feature = MainFeature(
@@ -65,6 +82,7 @@ object MiriaContest {
         scope = scope,
         dropdown = listOf(reminder)
     )
+
 
     @Volatile
     private var hasProcessedFirstBracket = false
@@ -127,6 +145,16 @@ object MiriaContest {
 
     private fun sendReminder(clearPending: Boolean = true) {
         if (clearPending) pendingReminder = false
-        HypixelPartyUtils.sendPartyChat("REMINDER: Miria's contest!")
+
+        val message = "§cREMINDER: §eMiria's contest!"
+        if (sendToParty.value) {
+            HypixelPartyUtils.notifyParty(message)
+        } else {
+            ChatUtils.sendMessage(message)
+        }
+
+        if (playSound.value) {
+            SoundUtils.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP)
+        }
     }
 }

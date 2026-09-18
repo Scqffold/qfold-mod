@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.core.utils
 
 import net.minecraft.client.Minecraft
+import net.minecraft.core.Holder
 import net.minecraft.sounds.SoundEvent
 
 object SoundUtils {
@@ -10,4 +11,5 @@ object SoundUtils {
             player.playSound(sound, volume, pitch)
         }
     }
+    fun playSound(sound: Holder<SoundEvent>) = playSound(sound.value())
 }
