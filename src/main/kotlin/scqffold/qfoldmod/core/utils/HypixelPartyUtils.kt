@@ -6,10 +6,14 @@ import net.hypixel.modapi.packet.impl.clientbound.ClientboundPartyInfoPacket
 import net.hypixel.modapi.packet.impl.serverbound.ServerboundPartyInfoPacket
 import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.Event
+import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.logger
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.events.onHypixelPacket
 import java.util.UUID
+
+data class PartyMemberTransferEvent(val username: String, val location: String) : Event
 
 interface PartyCommandHandler {
     fun onPartyCommand(username: String, args: String)
@@ -18,9 +22,9 @@ interface PartyCommandHandler {
 object HypixelPartyUtils {
     private val handlers = mutableListOf<PartyCommandHandler>()
 
-    private val partyCommandRegex = Regex(
-        "^§9Party §8> (?:§.\\[[A-Za-z]+(?:§.\\+{1,2})?§.] )?(\\w+)§f: !(.+)$"
-    )
+    private val partyMemberTransferRegex = Regex("""^§9§l» §b(\w+) §eis traveling to §a(.+?) §e§lFOLLOW$""")
+    private val partyCommandRegex = Regex("^§9Party §8> (?:§.\\[[A-Za-z]+(?:§.\\+{1,2})?§.] )?(\\w+)§f: !(.+)$")
+
 
     @Volatile
     private var inParty: Boolean = false
@@ -39,6 +43,11 @@ object HypixelPartyUtils {
         }
 
         onEvent<ChatMessageEvent> { event ->
+            partyMemberTransferRegex.find(event.message)?.let { match ->
+                val (username, location) = match.destructured
+                EventBus.post(PartyMemberTransferEvent(username, location))
+            }
+
             val match = partyCommandRegex.find(event.message) ?: return@onEvent
             val (username, args) = match.destructured
             handlers.forEach { it.onPartyCommand(username, args) }
@@ -71,10 +80,16 @@ object HypixelPartyUtils {
         handlers.add(handler)
     }
 
-    fun sendPartyChat(message: String) {
-        if (!inParty) return
+    fun sendPartyChat(message: String): Boolean {
+        if (!inParty) return false
         val mc = Minecraft.getInstance()
-        val connection = mc.player?.connection ?: return
-        connection.sendCommand("pc $message")
+        val connection = mc.player?.connection ?: return false
+        connection.sendCommand("pc ${TextFormatUtils.strip(message)}")
+        return true
+    }
+
+    fun notifyParty(message: String) {
+        if (sendPartyChat(message)) return
+        ChatUtils.sendMessage(message)
     }
 }
