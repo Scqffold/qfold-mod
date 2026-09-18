@@ -13,7 +13,7 @@ object CooldownNotifier {
 
     val feature = MainFeature(
         name = "Cooldown Notifier",
-        description = "Notifies when Safari warp cooldown is over.",
+        description = "Notifies when Safari warp cooldown is over",
         scope = scope,
     )
 
