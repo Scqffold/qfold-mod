@@ -1,19 +1,69 @@
 package scqffold.qfoldmod.features.foraging.mechanics
 
+import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.events.onHypixelEventPacket
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.core.utils.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.MiriaContestUtils
+import scqffold.qfoldmod.core.utils.PartyMemberTransferEvent
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
+import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
 
 object MiriaContest {
     private val scope = ForagingFeatures.scope.child("miriaContest")
 
+    private val onlyInSafari = BoolSubfeature(
+        name = "Only when in Safari",
+        description = "",
+        scope = scope,
+        key = "onlyInSafari"
+    )
+
+    private val whenSwitchingServers = BoolSubfeature(
+        name = "When switching servers",
+        description = "",
+        scope = scope,
+        key = "whenSwitchingServers"
+    )
+
+    private val whenPartyLeaderSwitchesServers = BoolSubfeature(
+        name = "When party leader switches servers",
+        description = "",
+        scope = scope,
+        key = "whenPartyLeaderSwitchesServers"
+    )
+
+    private val repeatUntilUncommon = BoolSubfeature(
+        name = "Send reminders until uncommon bracket reached",
+        description = "",
+        scope = scope,
+        key = "repeatUntilUncommon"
+    )
+
+    private val deferReminder = BoolSubfeature(
+        name = "Defer Reminder",
+        description = "Specifications for reminder deferral",
+        scope = scope,
+        key = "deferReminder",
+        dropdown = listOf(onlyInSafari, whenSwitchingServers, whenPartyLeaderSwitchesServers, repeatUntilUncommon)
+    )
+
+    private val reminder = BoolSubfeature(
+        name = "Reminder",
+        description = "Sends a reminder when a new contest starts",
+        scope = scope,
+        key = "reminder",
+        dropdown = listOf(deferReminder)
+    )
+
     val feature = MainFeature(
         name = "Miria Contest",
         description = "Various features for Miria's contests",
-        scope = scope
+        scope = scope,
+        dropdown = listOf(reminder)
     )
 
     @Volatile
@@ -21,6 +71,9 @@ object MiriaContest {
 
     @Volatile
     private var hasSentDoneMessage = false
+
+    @Volatile
+    private var pendingReminder = false
 
     fun init() {
         onEvent<MiriaBracketChangeEvent> { event ->
@@ -34,14 +87,46 @@ object MiriaContest {
             when {
                 event.bracket == MiriaContestUtils.NO_BRACKET -> {
                     hasSentDoneMessage = false
-                    HypixelPartyUtils.sendPartyChat("REMINDER: Miria's contest!")
+                    if (reminder.value) sendOrDeferReminder()
                 }
 
                 event.bracket != "COMMON" && !hasSentDoneMessage -> {
                     hasSentDoneMessage = true
+                    pendingReminder = false
                     HypixelPartyUtils.sendPartyChat("Contest done!")
                 }
             }
         }
+
+        onHypixelEventPacket<ClientboundLocationPacket> { _ ->
+            if (!pendingReminder) return@onHypixelEventPacket
+            if (deferReminder.value && whenSwitchingServers.value) {
+                sendReminder(clearPending = !repeatUntilUncommon.value)
+            }
+        }
+
+        onEvent<PartyMemberTransferEvent> { event ->
+            if (!pendingReminder) return@onEvent
+            if (deferReminder.value && whenPartyLeaderSwitchesServers.value &&
+                event.username == HypixelPartyUtils.getLeader()) {
+                sendReminder(clearPending = !repeatUntilUncommon.value)
+            }
+        }
+    }
+
+    private fun sendOrDeferReminder() {
+        val inSafariGate = !onlyInSafari.value || LocationUtils.mode == "safari"
+        val hasTrigger = whenSwitchingServers.value || whenPartyLeaderSwitchesServers.value
+        val shouldDefer = deferReminder.value && inSafariGate && hasTrigger
+        if (shouldDefer) {
+            pendingReminder = true
+        } else {
+            sendReminder()
+        }
+    }
+
+    private fun sendReminder(clearPending: Boolean = true) {
+        if (clearPending) pendingReminder = false
+        HypixelPartyUtils.sendPartyChat("REMINDER: Miria's contest!")
     }
 }
