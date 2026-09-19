@@ -3,31 +3,36 @@ package scqffold.qfoldmod.gui
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.core.utils.TextFormatUtils
+import scqffold.qfoldmod.gui.textedit.TextFocusState
 
 object QFoldRenderer {
 
     private const val CHEVRON_MARGIN = 16
     const val EDIT_HUD_HEIGHT = 22
 
-    private val COLOR_BG_DARK = 0xFF0D0D0D.toInt()
-    private val COLOR_BG_MID = 0xFF1A1A1A.toInt()
-    private val COLOR_BG_LIGHT = 0xFF262626.toInt()
-    private val COLOR_BG_SUB = 0xFF1E1E1E.toInt()
-    private val COLOR_BG_SELECTED = 0xFF2E2E2E.toInt()
-    private val COLOR_BG_DISABLED = 0xFF141414.toInt()
-    private val COLOR_BG_DISABLED_SUB = 0xFF111111.toInt()
-    private val COLOR_BG_DISABLED_SELECTED = 0xFF1C1C1C.toInt()
-    private val COLOR_BG_BANNER = 0xFF3A1A1A.toInt()
-    private val COLOR_DIVIDER = 0xFF777777.toInt()
-    private val COLOR_TEXT = 0xFFFFFFFF.toInt()
-    private val COLOR_TEXT_SELECTED = 0xFF6AB0FF.toInt()
-    private val COLOR_TEXT_MASTER = 0xFFFF5555.toInt()
-    private val COLOR_TEXT_DISABLED = 0xFF666666.toInt()
-    private val COLOR_TEXT_DISABLED_SELECTED = 0xFF888888.toInt()
-    private val COLOR_TEXT_BANNER = 0xFFFF5555.toInt()
-    private val COLOR_LINE = 0xFF4A9EFF.toInt()
-    private val COLOR_LINE_DISABLED = 0xFF444444.toInt()
-    private val COLOR_TOGGLE_DISABLED = 0xFF444444.toInt()
+    private const val COLOR_BG_DARK = 0xFF0D0D0D.toInt()
+    private const val COLOR_BG_MID = 0xFF1A1A1A.toInt()
+    private const val COLOR_BG_LIGHT = 0xFF262626.toInt()
+    private const val COLOR_BG_SUB = 0xFF1E1E1E.toInt()
+    private const val COLOR_BG_SELECTED = 0xFF2E2E2E.toInt()
+    private const val COLOR_BG_DISABLED = 0xFF141414.toInt()
+    private const val COLOR_BG_DISABLED_SUB = 0xFF111111.toInt()
+    private const val COLOR_BG_DISABLED_SELECTED = 0xFF1C1C1C.toInt()
+    private const val COLOR_BG_BANNER = 0xFF3A1A1A.toInt()
+    private const val COLOR_DIVIDER = 0xFF777777.toInt()
+    private const val COLOR_TEXT = 0xFFFFFFFF.toInt()
+    private const val COLOR_TEXT_SELECTED = 0xFF6AB0FF.toInt()
+    private const val COLOR_TEXT_MASTER = 0xFFFF5555.toInt()
+    private const val COLOR_TEXT_DISABLED = 0xFF666666.toInt()
+    private const val COLOR_TEXT_DISABLED_SELECTED = 0xFF888888.toInt()
+    private const val COLOR_TEXT_BANNER = 0xFFFF5555.toInt()
+    private const val COLOR_LINE = 0xFF4A9EFF.toInt()
+    private const val COLOR_LINE_DISABLED = 0xFF444444.toInt()
+    private const val COLOR_TOGGLE_DISABLED = 0xFF444444.toInt()
+    private const val COLOR_TEXTBOX_BG = 0xFF080808.toInt()
+    private const val COLOR_TEXTBOX_BG_SELECTED = 0xFF242424.toInt()
+    private const val COLOR_TEXTBOX_BORDER = 0xFF333333.toInt()
+    private const val COLOR_TEXTBOX_SELECTION = 0xFF073BA6.toInt()
 
     fun drawMainContainer(graphics: GuiGraphicsExtractor, layout: QFoldLayout, modVersion: String) {
         graphics.fill(0, 0, layout.splitX, layout.splitY, COLOR_BG_DARK)
@@ -116,6 +121,73 @@ object QFoldRenderer {
         }
     }
 
+    private fun drawTextBox(
+        graphics: GuiGraphicsExtractor,
+        rowX2: Int, rowY1: Int, rowHeight: Int,
+        value: String, cursorIndex: Int, selection: IntRange?, scrollPx: Int, isFocused: Boolean
+    ): Triple<Int, Int, Int> {
+        val boxX2 = rowX2 - CHEVRON_MARGIN - TEXTBOX_RIGHT_MARGIN
+        val boxX1 = boxX2 - TEXTBOX_WIDTH
+        val boxY1 = rowY1 + (rowHeight - TEXTBOX_HEIGHT) / 2
+        val boxY2 = boxY1 + TEXTBOX_HEIGHT
+
+        graphics.fill(boxX1 - 1, boxY1 - 1, boxX2 + 1, boxY2 + 1, COLOR_TEXTBOX_BORDER)
+        graphics.fill(boxX1, boxY1, boxX2, boxY2, if (isFocused) COLOR_TEXTBOX_BG_SELECTED else COLOR_TEXTBOX_BG)
+
+        val contentX1 = boxX1 + TEXTBOX_TEXT_PADDING
+        val contentX2 = boxX2 - TEXTBOX_TEXT_PADDING
+        val textY = boxY1 + (TEXTBOX_HEIGHT - HudTextRendererUtils.textRenderer.lineHeight) / 2 + 2
+
+        graphics.enableScissor(contentX1, boxY1, contentX2, boxY2)
+
+        if (isFocused && selection != null) {
+            val startPx = cursorPixelOffset(value, selection.first) + 1
+            val endPx = cursorPixelOffset(value, selection.last + 1)
+            val highlightX1 = contentX1 - scrollPx + startPx
+            val highlightX2 = contentX1 - scrollPx + endPx
+            graphics.fill(highlightX1, boxY1 + 1, highlightX2, boxY2 - 1, COLOR_TEXTBOX_SELECTION)
+        }
+
+        HudTextRendererUtils.drawText(graphics, value, contentX1 - scrollPx, textY, COLOR_TEXT)
+
+        if (isFocused && selection == null && (System.currentTimeMillis() / 500) % 2 == 0L) {
+            val cursorPx = cursorPixelOffset(value, cursorIndex)
+            val cursorX = contentX1 - scrollPx + cursorPx
+            graphics.fill(cursorX, boxY1 + 2, cursorX + 1, boxY2 - 2, COLOR_TEXT)
+        }
+        graphics.disableScissor()
+
+        return Triple(boxX1, boxX2, contentX1)
+    }
+
+    private fun cursorPixelOffset(text: String, index: Int): Int {
+        val clamped = index.coerceIn(0, text.length)
+        val raw = HudTextRendererUtils.textRenderer.width(text.substring(0, clamped))
+        return if (clamped == 0) 0 else (raw - 1).coerceAtLeast(0)
+    }
+
+    fun charIndexAtPixel(text: String, targetPx: Int): Int {
+        if (targetPx <= 0) return 0
+        var prevWidth = 0
+        for (i in text.indices) {
+            val width = HudTextRendererUtils.textRenderer.width(text.substring(0, i + 1))
+            val midpoint = (prevWidth + width) / 2
+            if (targetPx < midpoint) return i
+            prevWidth = width
+        }
+        return text.length
+    }
+
+    fun recomputeTextScroll(text: String, cursorIndex: Int, currentScrollPx: Int): Int {
+        val cursorPx = cursorPixelOffset(text, cursorIndex)
+        val totalWidth = HudTextRendererUtils.textRenderer.width(text)
+        var scroll = currentScrollPx
+        if (cursorPx < scroll) scroll = cursorPx
+        if (cursorPx - scroll > TEXTBOX_INNER_WIDTH - 1) scroll = cursorPx - (TEXTBOX_INNER_WIDTH - 1)
+        val maxScroll = (totalWidth - TEXTBOX_INNER_WIDTH).coerceAtLeast(0)
+        return scroll.coerceIn(0, maxScroll)
+    }
+
     private fun drawToggleRow(
         graphics: GuiGraphicsExtractor,
         x: Int, textY: Int, toggleY: Int, radius: Int,
@@ -159,7 +231,8 @@ object QFoldRenderer {
         animProgress: Map<Feature, Float> = emptyMap(),
         isDisabled: Boolean = false,
         startYOffset: Int = 0,
-        scrollOffset: Int = 0
+        scrollOffset: Int = 0,
+        textFocus: TextFocusState = TextFocusState()
     ): Int {
         val viewTop = layout.splitY + 1 + startYOffset
         val viewBottom = layout.height
@@ -167,7 +240,7 @@ object QFoldRenderer {
         graphics.enableScissor(layout.splitX + 1, viewTop, layout.width, viewBottom)
         val (endY, _) = drawFeaturesInternal(
             graphics, layout, features, hitboxes,
-            viewTop - scrollOffset, 0, -1, animProgress, isDisabled
+            viewTop - scrollOffset, 0, -1, animProgress, isDisabled, textFocus
         )
         graphics.disableScissor()
 
@@ -202,7 +275,8 @@ object QFoldRenderer {
         indentLevel: Int,
         parentToggleX: Int,
         animProgress: Map<Feature, Float>,
-        isDisabled: Boolean
+        isDisabled: Boolean,
+        textFocus: TextFocusState
     ): Pair<Int, Int> {
         val isSub = indentLevel > 0
         val radius = if (isSub) TOGGLE_RADIUS_SUB else TOGGLE_RADIUS
@@ -242,19 +316,40 @@ object QFoldRenderer {
             val toggleX = if (isSub && parentToggleX >= 0) parentToggleX + 5 + radius
             else bgX1 + TOGGLE_MARGIN
 
+            val labelX = toggleX + radius + 6
+            val stemEndX = when (feature) {
+                is MainFeature -> toggleX - radius
+                is BoolSubfeature -> toggleX - radius
+                is HeaderSubfeature -> toggleX + radius
+                is TextSubfeature -> toggleX + radius
+                is TrackerHeaderFeature -> toggleX + radius
+                is TrackerLineFeature -> toggleX + radius
+            }
+
             if (isSub && parentToggleX >= 0) {
-                graphics.fill(parentToggleX, toggleY, toggleX - radius, toggleY + 1, lineColor)
+                graphics.fill(parentToggleX, toggleY, stemEndX, toggleY + 1, lineColor)
             }
 
             val toggleColor = if (isDisabled) COLOR_TOGGLE_DISABLED else COLOR_LINE
 
+            var textBoxBounds: Triple<Int, Int, Int>? = null
             when (feature) {
                 is MainFeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
                 is BoolSubfeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
-                is TrackerHeaderFeature -> HudTextRendererUtils.drawText(graphics, feature.name, toggleX, textY, textColor)
+                is HeaderSubfeature -> HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
+                is TextSubfeature -> {
+                    HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
+                    val isFocused = feature === textFocus.feature
+                    val displayValue = if (isFocused) textFocus.buffer else feature.value
+                    val cursor = if (isFocused) textFocus.cursorIndex else displayValue.length
+                    val selection = if (isFocused) textFocus.selection else null
+                    val scroll = if (isFocused) textFocus.scrollPx else 0
+                    textBoxBounds = drawTextBox(graphics, rowX2, rowY1, rowHeight, displayValue, cursor, selection, scroll, isFocused)
+                }
+                is TrackerHeaderFeature -> HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
                 is TrackerLineFeature -> {
                     val displayText = if (feature.isHidden()) "§7§m${TextFormatUtils.strip(feature.name)}" else feature.name
-                    HudTextRendererUtils.drawText(graphics, displayText, toggleX, textY, textColor)
+                    HudTextRendererUtils.drawText(graphics, displayText, labelX, textY, textColor)
                 }
             }
 
@@ -276,7 +371,7 @@ object QFoldRenderer {
                 val (_, childLastToggleY) = drawFeaturesInternal(
                     graphics, layout, feature.dropdown,
                     if (progress >= 1f) hitboxes else mutableListOf(),
-                    clipTop, indentLevel + 1, toggleX, animProgress, isDisabled
+                    clipTop, indentLevel + 1, toggleX, animProgress, isDisabled, textFocus
                 )
                 graphics.disableScissor()
 
@@ -295,7 +390,10 @@ object QFoldRenderer {
                     feature = feature,
                     rowX1 = bgX1, rowY1 = rowY1, rowX2 = rowX2, rowY2 = rowY2,
                     toggleX = toggleX, toggleY = toggleY, toggleRadius = radius,
-                    indentLevel = indentLevel
+                    indentLevel = indentLevel,
+                    textBoxX1 = textBoxBounds?.first,
+                    textBoxX2 = textBoxBounds?.second,
+                    textBoxContentX1 = textBoxBounds?.third
                 )
             )
 

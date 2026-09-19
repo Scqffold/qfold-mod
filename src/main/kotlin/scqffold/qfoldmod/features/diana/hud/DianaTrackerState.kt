@@ -102,7 +102,7 @@ object DianaTrackerState {
     }
 
     fun tick() {
-        val trackerEnabled = scope.getBoolean("enabled", default = false)
+        val trackerEnabled = scope.getValue("enabled", default = false)
         if (!trackerEnabled) {
             if (state != State.STOPPED) stop()
             return

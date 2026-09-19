@@ -1,10 +1,10 @@
 package scqffold.qfoldmod.config
 
 import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
 
 object ConfigFileUtils {
     fun <T> loadMerged(file: java.io.File, default: T, type: Class<T>): T {
-        // unchanged
         if (!file.exists()) {
             file.writeText(ConfigManager.gson.toJson(default))
             return default
@@ -27,53 +27,76 @@ object ConfigFileUtils {
         file.writeText(ConfigManager.gson.toJson(value))
     }
 
-    fun setNestedValue(root: JsonObject, path: String, value: Boolean) {
-        val parts = path.split(".")
+    private fun resolveParentForWrite(root: JsonObject, parts: List<String>): JsonObject {
         var node = root
-        for (part in parts.dropLast(1)) {
+        for (part in parts) {
             if (!node.has(part) || !node.get(part).isJsonObject) {
                 node.add(part, JsonObject())
             }
             node = node.getAsJsonObject(part)
         }
-        node.addProperty(parts.last(), value)
+        return node
     }
 
-    /** Reads a boolean at a dot-path, returning [default] if any segment is missing or not a boolean. */
-    fun getBoolean(root: JsonObject, path: String, default: Boolean): Boolean {
-        var node: JsonObject = root
-        val parts = path.split(".")
-        for (part in parts.dropLast(1)) {
-            node = node.getAsJsonObject(part) ?: return default
-        }
-        val leaf = node.get(parts.last()) ?: return default
-        return if (leaf.isJsonPrimitive) leaf.asBoolean else default
-    }
-
-    fun hasBoolean(root: JsonObject, path: String): Boolean {
-        var node: JsonObject = root
-        val parts = path.split(".")
-        for (part in parts.dropLast(1)) {
-            val child = node.get(part) ?: return false
-            if (!child.isJsonObject) return false
+    private fun resolveParentForRead(root: JsonObject, parts: List<String>): JsonObject? {
+        var node = root
+        for (part in parts) {
+            val child = node.get(part) ?: return null
+            if (!child.isJsonObject) return null
             node = child.asJsonObject
         }
-        val leaf = node.get(parts.last()) ?: return false
-        return leaf.isJsonPrimitive && leaf.asJsonPrimitive.isBoolean
+        return node
     }
 
-    /** Replaces the JsonObject at a dot-path wholesale, creating missing intermediate objects. */
+    fun getLeafPrimitive(root: JsonObject, path: String): JsonPrimitive? {
+        val parts = path.split(".")
+        val parent = resolveParentForRead(root, parts.dropLast(1)) ?: return null
+        val leaf = parent.get(parts.last()) ?: return null
+        return leaf.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+    }
+
+    private fun setLeaf(root: JsonObject, path: String, apply: JsonObject.(key: String) -> Unit) {
+        val parts = path.split(".")
+        val parent = resolveParentForWrite(root, parts.dropLast(1))
+        parent.apply(parts.last())
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T> getValue(root: JsonObject, path: String, default: T): T {
+        val leaf = getLeafPrimitive(root, path) ?: return default
+        return when (default) {
+            is Boolean -> (if (leaf.isBoolean) leaf.asBoolean else default) as T
+            is String -> (if (leaf.isString) leaf.asString else default) as T
+            else -> default
+        }
+    }
+
+    fun <T> setValue(root: JsonObject, path: String, value: T) {
+        setLeaf(root, path) { key ->
+            when (value) {
+                is Boolean -> addProperty(key, value)
+                is String -> addProperty(key, value)
+                else -> throw IllegalArgumentException("ConfigFileUtils.setValue: unsupported type ${value?.let { it::class.simpleName }}")
+            }
+        }
+    }
+
+    inline fun <reified T> hasValue(root: JsonObject, path: String): Boolean {
+        val leaf = getLeafPrimitive(root, path) ?: return false
+        return when (T::class) {
+            Boolean::class -> leaf.isBoolean
+            String::class -> leaf.isString
+            else -> false
+        }
+    }
+
     fun setNestedObject(root: JsonObject, path: String, value: JsonObject) {
         if (path.isEmpty()) {
             for ((key, element) in value.entrySet()) root.add(key, element)
             return
         }
         val parts = path.split(".")
-        var node = root
-        for (part in parts.dropLast(1)) {
-            if (!node.has(part) || !node.get(part).isJsonObject) node.add(part, JsonObject())
-            node = node.getAsJsonObject(part)
-        }
-        node.add(parts.last(), value)
+        val parent = resolveParentForWrite(root, parts.dropLast(1))
+        parent.add(parts.last(), value)
     }
 }

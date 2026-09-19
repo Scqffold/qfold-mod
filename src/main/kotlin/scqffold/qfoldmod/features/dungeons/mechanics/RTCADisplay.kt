@@ -12,6 +12,7 @@ import scqffold.qfoldmod.features.dungeons.data.DungeonsOptimizationSolver
 import scqffold.qfoldmod.features.dungeons.data.DungeonsXP
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.NumberSubfeature
 import scqffold.qfoldmod.hud.HudRegistry
 import java.text.NumberFormat
 import java.util.*
@@ -25,15 +26,27 @@ object RTCADisplay {
         private set
 
     data class Config(
-        val classXpPerRun: Long = 420000L,
         val position: ConfigManager.GuiItem = ConfigManager.GuiItem()
     )
+
+    private const val DEFAULT_CLASS_XP_PER_RUN = "420000"
+
+    private val classXpPerRunFeature = NumberSubfeature(
+        name = "XP per run:",
+        scope = scope,
+        key = "classXpPerRun",
+        default = DEFAULT_CLASS_XP_PER_RUN
+    )
+
+    val classXpPerRun: Long
+        get() = classXpPerRunFeature.value.toLongOrNull() ?: DEFAULT_CLASS_XP_PER_RUN.toLong()
 
     private val displayAsRunsFeature = BoolSubfeature(
         name = "Show as runs",
         description = "Display as number of runs",
         scope = scope,
-        key = "displayAsRuns"
+        key = "displayAsRuns",
+        dropdown = listOf(classXpPerRunFeature)
     )
 
     private val displayAsRuns: Boolean get() = displayAsRunsFeature.value
@@ -185,7 +198,7 @@ object RTCADisplay {
         val newLines = mutableListOf<String>()
         var totalActiveGrind = 0L
         val divider = if (displayAsRuns) DIVIDER_RUNS else DIVIDER_XP
-        val xpPerRun = config.classXpPerRun.toDouble().coerceAtLeast(1.0)
+        val xpPerRun = classXpPerRun.toDouble().coerceAtLeast(1.0)
 
         newLines.add("§c§lClass Average:")
         newLines.add(divider)

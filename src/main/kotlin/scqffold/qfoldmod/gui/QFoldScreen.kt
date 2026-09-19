@@ -3,8 +3,14 @@ package scqffold.qfoldmod.gui
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
+import org.lwjgl.glfw.GLFW
+import scqffold.qfoldmod.gui.textedit.TextEditActions
+import scqffold.qfoldmod.gui.textedit.TextEditState
+import scqffold.qfoldmod.gui.textedit.TextFocusState
 
 class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
@@ -21,6 +27,11 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     private var mouseStillSince = 0L
     private var hoveredFeature: Feature? = null
     private var isHoveringEditHud = false
+    private var dragTargetContentX1: Int = -1
+    private var focusedFeature: TextSubfeature? = null
+    private var focusedEditState: TextEditState = TextEditState()
+    private var focusedScrollPx: Int = 0
+    private val MAX_TEXT_INPUT_LENGTH = 24
 
     private val modVersion: String = FabricLoader.getInstance()
         .getModContainer("qfold-mod")
@@ -75,6 +86,10 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         feature.dropdown.forEach { updateFeatureAnim(it, speed) }
     }
 
+    private fun updateTextScroll() {
+        focusedScrollPx = QFoldRenderer.recomputeTextScroll(focusedEditState.text, focusedEditState.cursor, focusedScrollPx)
+    }
+
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         graphics.fill(0, 0, width, height, 0xAA000000.toInt())
 
@@ -109,8 +124,10 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         }
 
         val hitboxes = mutableListOf<FeatureHitbox>()
+        val textFocus = TextFocusState(focusedFeature, focusedEditState.text, focusedEditState.cursor, focusedEditState.selectionRange, focusedScrollPx)
         val contentHeight = QFoldRenderer.drawFeatures(
-            graphics, layout, selectedCategory.features, hitboxes, animProgress, isDisabled, bannerOffset, scrollOffset
+            graphics, layout, selectedCategory.features, hitboxes, animProgress, isDisabled, bannerOffset, scrollOffset,
+            textFocus
         )
 
         val viewTop = layout.splitY + 1 + bannerOffset
@@ -157,6 +174,13 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             return true
         }
 
+        val hit = featureHitboxes.firstOrNull { mx in it.rowX1..it.rowX2 && my in it.rowY1..it.rowY2 }
+        val clickedOwnBox = hit?.feature === focusedFeature &&
+                hit?.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2
+        if (focusedFeature != null && !clickedOwnBox) {
+            commitFocusedText()
+        }
+
         if (mx < layout.splitX && my > layout.splitY) {
             var y = layout.splitY
             categories.forEach { category ->
@@ -171,20 +195,27 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
         if (!FeatureRegistry.isCategoryEnabled(selectedCategory)) return true
 
-        val hit = featureHitboxes.firstOrNull { mx in it.rowX1..it.rowX2 && my in it.rowY1..it.rowY2 }
         if (hit != null) {
             when (event.button()) {
                 0 -> when (val f = hit.feature) {
                     is MainFeature -> f.toggle(!f.value)
                     is BoolSubfeature -> f.toggle(!f.value)
+                    is HeaderSubfeature -> {}
+                    is TextSubfeature -> {
+                        if (hit.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2) {
+                            focusedFeature = f
+                            focusedEditState = TextEditState(text = f.value, cursor = f.value.length)
+                            focusedScrollPx = 0
+                            updateTextScroll()
+                            dragTargetContentX1 = hit.textBoxContentX1 ?: hit.textBoxX1
+                            val clickedIndex = QFoldRenderer.charIndexAtPixel(f.value, mx - dragTargetContentX1 + focusedScrollPx)
+                            focusedEditState = focusedEditState.withCursor(clickedIndex, extendSelection = false)
+                        }
+                    }
                     is TrackerLineFeature -> f.onToggle()
                     is TrackerHeaderFeature -> {}
                 }
-                1 -> {
-                    if (hit.feature.dropdown.isNotEmpty()) {
-                        hit.feature.expanded = !hit.feature.expanded
-                    }
-                }
+                1 -> if (hit.feature.dropdown.isNotEmpty()) hit.feature.expanded = !hit.feature.expanded
             }
             return true
         }
@@ -198,6 +229,63 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             return true
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
+    }
+
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        if (focusedFeature != null && dragTargetContentX1 >= 0) {
+            val mx = event.x.toInt()
+            val targetPx = mx - dragTargetContentX1 + focusedScrollPx
+            val index = QFoldRenderer.charIndexAtPixel(focusedEditState.text, targetPx)
+            focusedEditState = focusedEditState.withCursor(index, extendSelection = true)
+            updateTextScroll()
+            return true
+        }
+        return super.mouseDragged(event, dragX, dragY)
+    }
+
+    override fun charTyped(event: CharacterEvent): Boolean {
+        val feature = focusedFeature ?: return super.charTyped(event)
+        val chars = event.codepointAsString()
+        if (feature.isCharAllowed(chars)) {
+            focusedEditState = TextEditActions.insertChars(focusedEditState, chars, MAX_TEXT_INPUT_LENGTH)
+            updateTextScroll()
+        }
+        return true
+    }
+
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (focusedFeature != null) {
+            val keyCode = event.key
+            when (keyCode) {
+                GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_ESCAPE -> {
+                    commitFocusedText()
+                    return true
+                }
+                else -> {
+                    val ctrl = event.hasControlDown()
+                    val shift = event.hasShiftDown()
+                    val next = TextEditActions.handleKeyPress(focusedEditState, keyCode, ctrl, shift)
+                    if (next != null) {
+                        focusedEditState = next
+                        updateTextScroll()
+                        return true
+                    }
+                }
+            }
+        }
+        return super.keyPressed(event)
+    }
+
+    override fun onClose() {
+        commitFocusedText()
+        super.onClose()
+    }
+
+    private fun commitFocusedText() {
+        focusedFeature?.value = focusedEditState.text
+        focusedFeature = null
+        focusedEditState = TextEditState()
+        focusedScrollPx = 0
     }
 
     override fun isPauseScreen() = false

@@ -19,7 +19,7 @@ object ConfigManager {
     data class GuiItem(val x: Int = 0, val y: Int = 0, val scale: Float = 1.0f)
     data class TrackerItem(val x: Int = 0, val y: Int = 0, val scale: Float = 1.0f, val hiddenLines: List<String> = emptyList())
 
-    private var rootJson: JsonObject = JsonObject()
+    var rootJson: JsonObject = JsonObject()
 
     val masterToggles = ConfigScope("masterToggles")
     val runtimeToggles = ConfigScope("runtimeToggles")
@@ -43,18 +43,18 @@ object ConfigManager {
         DungeonsPbs.init()
     }
 
-    fun getBoolean(path: String, default: Boolean): Boolean =
-        ConfigFileUtils.getBoolean(rootJson, path, default)
+    fun <T> getValue(path: String, default: T): T =
+        ConfigFileUtils.getValue(rootJson, path, default)
 
-    fun setBoolean(path: String, value: Boolean) {
-        ConfigFileUtils.setNestedValue(rootJson, path, value)
+    fun <T> setValue(path: String, value: T) {
+        ConfigFileUtils.setValue(rootJson, path, value)
         saveToDisk()
     }
 
-    fun hasBoolean(path: String): Boolean = ConfigFileUtils.hasBoolean(rootJson, path)
+    inline fun <reified T> hasValue(path: String): Boolean = ConfigFileUtils.hasValue<T>(rootJson, path)
 
-    fun ensureBoolean(path: String, default: Boolean) {
-        if (!hasBoolean(path)) setBoolean(path, default)
+    inline fun <reified T> ensureValue(path: String, default: T) {
+        if (!hasValue<T>(path)) setValue(path, default)
     }
 
     fun <T> loadAt(path: String, default: T, type: Class<T>): T {
