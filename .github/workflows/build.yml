@@ -21,7 +21,7 @@ jobs:
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: Artifacts
           path: |
             build/libs/qfold-mod-*.jar
             !build/libs/qfold-mod-*-sources.jar
+          archive: false
