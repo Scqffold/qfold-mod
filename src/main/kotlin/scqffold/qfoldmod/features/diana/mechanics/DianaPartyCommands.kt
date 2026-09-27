@@ -104,7 +104,6 @@ object DianaPartyCommands : PartyCommandHandler {
     val commandToggleFeatures: List<BoolSubfeature> = commandNames.map { commandName ->
         BoolSubfeature(
             name = commandName,
-            description = "",
             scope = scope,
             key = "commandToggles.$commandName"
         )

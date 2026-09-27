@@ -24,7 +24,6 @@ object SSTimer {
         dropdown = listOf(
             BoolSubfeature(
                 name = "Send to party chat",
-                description = "",
                 scope = scope,
                 key = "sendToParty"
             )

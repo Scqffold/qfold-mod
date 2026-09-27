@@ -16,7 +16,6 @@ object ExplosiveShot {
 
     private val onlyInBossFeature = BoolSubfeature(
         name = "Only in boss",
-        description = "",
         scope = scope,
         key = "onlyInBoss"
     )

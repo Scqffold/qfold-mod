@@ -21,28 +21,24 @@ object MiriaContest {
 
     private val onlyInSafari = BoolSubfeature(
         name = "Only when in Safari",
-        description = "",
         scope = scope,
         key = "onlyInSafari"
     )
 
     private val whenSwitchingServers = BoolSubfeature(
         name = "When switching servers",
-        description = "",
         scope = scope,
         key = "switchingServer"
     )
 
     private val whenPartyLeaderSwitchesServers = BoolSubfeature(
         name = "When party leader switches servers",
-        description = "",
         scope = scope,
         key = "leaderSwitchServer"
     )
 
     private val repeatUntilUncommon = BoolSubfeature(
         name = "Send reminders until uncommon bracket reached",
-        description = "",
         scope = scope,
         key = "repeat"
     )
@@ -57,14 +53,12 @@ object MiriaContest {
 
     private val playSound = BoolSubfeature(
         name = "Play sound",
-        description = "",
         scope = scope,
         key = "playSound"
     )
 
     private val sendToParty = BoolSubfeature(
         name = "Send to party chat",
-        description = "",
         scope = scope,
         key = "sendToParty"
     )
@@ -81,7 +75,7 @@ object MiriaContest {
         name = "Miria Contest",
         description = "Various features for Miria's contests",
         scope = scope,
-        dropdown = listOf(reminder)
+        dropdown = listOf(reminder, notifyWhenComplete)
     )
 
 

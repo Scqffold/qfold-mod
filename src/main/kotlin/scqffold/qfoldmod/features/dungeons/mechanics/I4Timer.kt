@@ -25,7 +25,6 @@ object I4Timer {
         dropdown = listOf(
             BoolSubfeature(
                 name = "Send to party chat",
-                description = "",
                 scope = scope,
                 key = "sendToParty"
             )
