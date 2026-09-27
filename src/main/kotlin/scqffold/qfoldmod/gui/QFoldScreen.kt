@@ -202,7 +202,9 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                     is BoolSubfeature -> f.toggle(!f.value)
                     is HeaderSubfeature -> {}
                     is TextSubfeature -> {
-                        if (hit.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2) {
+                        if (hit.resetIconX1 != null && hit.resetIconX2 != null && mx in hit.resetIconX1..hit.resetIconX2) {
+                            f.resetToDefault()
+                        } else if (hit.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2) {
                             focusedFeature = f
                             focusedEditState = TextEditState(text = f.value, cursor = f.value.length)
                             focusedScrollPx = 0

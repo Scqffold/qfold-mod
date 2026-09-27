@@ -70,6 +70,7 @@ open class TextSubfeature(
         set(v) { scope.setValue(key, v) }
 
     fun ensureDefault() = scope.ensureValue(key, default)
+    open fun resetToDefault() { value = default }
 
     open val charFilter: Regex = TEXT_CHAR_REGEX
     open fun isCharAllowed(s: String): Boolean = charFilter.matches(s)

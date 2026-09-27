@@ -7,5 +7,7 @@ data class FeatureHitbox(
     val indentLevel: Int,
     val textBoxX1: Int? = null,
     val textBoxX2: Int? = null,
-    val textBoxContentX1: Int? = null
+    val textBoxContentX1: Int? = null,
+    val resetIconX1: Int? = null,
+    val resetIconX2: Int? = null
 )

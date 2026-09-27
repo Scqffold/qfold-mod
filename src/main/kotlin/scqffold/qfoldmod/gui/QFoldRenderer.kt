@@ -34,6 +34,14 @@ object QFoldRenderer {
     private const val COLOR_TEXTBOX_BORDER = 0xFF333333.toInt()
     private const val COLOR_TEXTBOX_SELECTION = 0xFF073BA6.toInt()
 
+    private data class TextBoxBounds(
+        val boxX1: Int,
+        val boxX2: Int,
+        val contentX1: Int,
+        val resetIconX1: Int?,
+        val resetIconX2: Int?
+    )
+
     fun drawMainContainer(graphics: GuiGraphicsExtractor, layout: QFoldLayout, modVersion: String) {
         graphics.fill(0, 0, layout.splitX, layout.splitY, COLOR_BG_DARK)
         graphics.fill(0, layout.splitY, layout.splitX, layout.height, COLOR_BG_MID)
@@ -124,12 +132,24 @@ object QFoldRenderer {
     private fun drawTextBox(
         graphics: GuiGraphicsExtractor,
         rowX2: Int, rowY1: Int, rowHeight: Int,
-        value: String, cursorIndex: Int, selection: IntRange?, scrollPx: Int, isFocused: Boolean
-    ): Triple<Int, Int, Int> {
+        value: String, cursorIndex: Int, selection: IntRange?, scrollPx: Int, isFocused: Boolean,
+        showResetIcon: Boolean
+    ): TextBoxBounds {
         val boxX2 = rowX2 - CHEVRON_MARGIN - TEXTBOX_RIGHT_MARGIN
         val boxX1 = boxX2 - TEXTBOX_WIDTH
         val boxY1 = rowY1 + (rowHeight - TEXTBOX_HEIGHT) / 2
         val boxY2 = boxY1 + TEXTBOX_HEIGHT
+
+        var resetIconX1: Int? = null
+        var resetIconX2: Int? = null
+        if (showResetIcon) {
+            val iconX2 = boxX1 - RESET_ICON_GAP
+            val iconX1 = iconX2 - RESET_ICON_SIZE
+            val iconY1 = boxY1 + (TEXTBOX_HEIGHT - RESET_ICON_SIZE) / 2
+            drawResetIcon(graphics, iconX1, iconY1)
+            resetIconX1 = iconX1
+            resetIconX2 = iconX2
+        }
 
         graphics.fill(boxX1 - 1, boxY1 - 1, boxX2 + 1, boxY2 + 1, COLOR_TEXTBOX_BORDER)
         graphics.fill(boxX1, boxY1, boxX2, boxY2, if (isFocused) COLOR_TEXTBOX_BG_SELECTED else COLOR_TEXTBOX_BG)
@@ -157,7 +177,33 @@ object QFoldRenderer {
         }
         graphics.disableScissor()
 
-        return Triple(boxX1, boxX2, contentX1)
+        return TextBoxBounds(boxX1, boxX2, contentX1, resetIconX1, resetIconX2)
+    }
+
+    private val RESET_ICON_PIXELS = listOf(
+        "000000000000",
+        "000011110000",
+        "000111111010",
+        "001100011110",
+        "001000001110",
+        "000000011110",
+        "011110000000",
+        "011100000100",
+        "011110001100",
+        "010111111000",
+        "000011110000",
+        "000000000000"
+    )
+
+    private fun drawResetIcon(graphics: GuiGraphicsExtractor, x1: Int, y1: Int) {
+        val color = 0xFFAAAAAA.toInt()
+        RESET_ICON_PIXELS.forEachIndexed { row, line ->
+            line.forEachIndexed { col, c ->
+                if (c == '1') {
+                    graphics.fill(x1 + col, y1 + row, x1 + col + 1, y1 + row + 1, color)
+                }
+            }
+        }
     }
 
     private fun cursorPixelOffset(text: String, index: Int): Int {
@@ -332,7 +378,7 @@ object QFoldRenderer {
 
             val toggleColor = if (isDisabled) COLOR_TOGGLE_DISABLED else COLOR_LINE
 
-            var textBoxBounds: Triple<Int, Int, Int>? = null
+            var textBoxBounds: TextBoxBounds? = null
             when (feature) {
                 is MainFeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
                 is BoolSubfeature -> drawToggleRow(graphics, toggleX, textY, toggleY, radius, feature.name, feature.value, textColor, toggleColor)
@@ -344,7 +390,8 @@ object QFoldRenderer {
                     val cursor = if (isFocused) textFocus.cursorIndex else displayValue.length
                     val selection = if (isFocused) textFocus.selection else null
                     val scroll = if (isFocused) textFocus.scrollPx else 0
-                    textBoxBounds = drawTextBox(graphics, rowX2, rowY1, rowHeight, displayValue, cursor, selection, scroll, isFocused)
+                    val showResetIcon = feature.value != feature.default
+                    textBoxBounds = drawTextBox(graphics, rowX2, rowY1, rowHeight, displayValue, cursor, selection, scroll, isFocused, showResetIcon)
                 }
                 is TrackerHeaderFeature -> HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
                 is TrackerLineFeature -> {
@@ -391,9 +438,11 @@ object QFoldRenderer {
                     rowX1 = bgX1, rowY1 = rowY1, rowX2 = rowX2, rowY2 = rowY2,
                     toggleX = toggleX, toggleY = toggleY, toggleRadius = radius,
                     indentLevel = indentLevel,
-                    textBoxX1 = textBoxBounds?.first,
-                    textBoxX2 = textBoxBounds?.second,
-                    textBoxContentX1 = textBoxBounds?.third
+                    textBoxX1 = textBoxBounds?.boxX1,
+                    textBoxX2 = textBoxBounds?.boxX2,
+                    textBoxContentX1 = textBoxBounds?.contentX1,
+                    resetIconX1 = textBoxBounds?.resetIconX1,
+                    resetIconX2 = textBoxBounds?.resetIconX2
                 )
             )
 
