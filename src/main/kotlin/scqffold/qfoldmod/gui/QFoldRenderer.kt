@@ -386,7 +386,7 @@ object QFoldRenderer {
                 is TextSubfeature -> {
                     HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
                     val isFocused = feature === textFocus.feature
-                    val displayValue = if (isFocused) textFocus.buffer else feature.value
+                    val displayValue = if (isFocused) textFocus.buffer else TextFormatUtils.sectionToAmpersand(feature.value)
                     val cursor = if (isFocused) textFocus.cursorIndex else displayValue.length
                     val selection = if (isFocused) textFocus.selection else null
                     val scroll = if (isFocused) textFocus.scrollPx else 0

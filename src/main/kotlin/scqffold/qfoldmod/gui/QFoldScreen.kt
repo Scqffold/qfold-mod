@@ -8,6 +8,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
+import scqffold.qfoldmod.core.utils.TextFormatUtils
 import scqffold.qfoldmod.gui.textedit.TextEditActions
 import scqffold.qfoldmod.gui.textedit.TextEditState
 import scqffold.qfoldmod.gui.textedit.TextFocusState
@@ -205,12 +206,13 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                         if (hit.resetIconX1 != null && hit.resetIconX2 != null && mx in hit.resetIconX1..hit.resetIconX2) {
                             f.resetToDefault()
                         } else if (hit.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2) {
+                            val displayText = TextFormatUtils.sectionToAmpersand(f.value)
                             focusedFeature = f
-                            focusedEditState = TextEditState(text = f.value, cursor = f.value.length)
+                            focusedEditState = TextEditState(text = displayText, cursor = displayText.length)
                             focusedScrollPx = 0
                             updateTextScroll()
                             dragTargetContentX1 = hit.textBoxContentX1 ?: hit.textBoxX1
-                            val clickedIndex = QFoldRenderer.charIndexAtPixel(f.value, mx - dragTargetContentX1 + focusedScrollPx)
+                            val clickedIndex = QFoldRenderer.charIndexAtPixel(displayText, mx - dragTargetContentX1 + focusedScrollPx)
                             focusedEditState = focusedEditState.withCursor(clickedIndex, extendSelection = false)
                         }
                     }
@@ -284,7 +286,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     }
 
     private fun commitFocusedText() {
-        focusedFeature?.value = focusedEditState.text
+        focusedFeature?.value = TextFormatUtils.ampersandToSection(focusedEditState.text)
         focusedFeature = null
         focusedEditState = TextEditState()
         focusedScrollPx = 0
