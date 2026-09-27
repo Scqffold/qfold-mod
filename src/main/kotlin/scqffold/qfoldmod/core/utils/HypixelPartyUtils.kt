@@ -3,15 +3,10 @@ package scqffold.qfoldmod.core.utils
 import net.hypixel.modapi.HypixelModAPI
 import net.hypixel.modapi.packet.impl.clientbound.ClientboundHelloPacket
 import net.hypixel.modapi.packet.impl.clientbound.ClientboundPartyInfoPacket
+import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import net.hypixel.modapi.packet.impl.serverbound.ServerboundPartyInfoPacket
 import net.minecraft.client.Minecraft
-import scqffold.qfoldmod.core.events.ChatMessageEvent
-import scqffold.qfoldmod.core.events.Event
-import scqffold.qfoldmod.core.events.EventBus
-import scqffold.qfoldmod.core.events.logger
-import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.events.onHypixelPacket
-import java.util.UUID
+import scqffold.qfoldmod.core.events.*
 
 data class PartyMemberTransferEvent(val username: String, val location: String) : Event
 
@@ -22,15 +17,14 @@ interface PartyCommandHandler {
 object HypixelPartyUtils {
     private val handlers = mutableListOf<PartyCommandHandler>()
 
-    private val partyMemberTransferRegex = Regex("""^§9§l» §b(\w+) §eis traveling to §a(.+?) §e§lFOLLOW$""")
+    private val partyMemberTransferRegex = Regex("""^ §9§l» §b(\w+) §eis traveling to §a(.+?) §e§lFOLLOW$""")
     private val partyCommandRegex = Regex("^§9Party §8> (?:§.\\[[A-Za-z]+(?:§.\\+{1,2})?§.] )?(\\w+)§f: !(.+)$")
 
 
     @Volatile
     private var inParty: Boolean = false
 
-    @Volatile
-    private var partyByUsername: Map<String, ClientboundPartyInfoPacket.PartyRole> = emptyMap()
+    private val partyByUsername = mutableMapOf<String, ClientboundPartyInfoPacket.PartyRole>()
 
     fun init() {
         onHypixelPacket<ClientboundHelloPacket> {
@@ -40,6 +34,14 @@ object HypixelPartyUtils {
         onHypixelPacket<ClientboundPartyInfoPacket> { packet ->
             logger.info("Party info packet received: inParty=${packet.isInParty}, members=${packet.memberMap.mapValues { it.value.role }}")
             buildPartyData(packet)
+        }
+
+        onHypixelEventPacket<ClientboundLocationPacket> { _ ->
+            if (!inParty) return@onHypixelEventPacket
+            if (!LocationUtils.isOnSkyblock) return@onHypixelEventPacket
+            if (PlayerUtils.username.isEmpty()) return@onHypixelEventPacket
+            val location = LocationUtils.map ?: return@onHypixelEventPacket
+            EventBus.post(PartyMemberTransferEvent(PlayerUtils.username, location))
         }
 
         onEvent<ChatMessageEvent> { event ->
@@ -56,14 +58,19 @@ object HypixelPartyUtils {
 
     private fun buildPartyData(packet: ClientboundPartyInfoPacket) {
         inParty = packet.isInParty
-        partyByUsername = packet.memberMap.values.associate { member ->
-            resolveUsername(member.uuid) to member.role
+        if (!inParty) {
+            partyByUsername.clear()
+            return
         }
-    }
 
-    private fun resolveUsername(uuid: UUID): String {
-        val connection = Minecraft.getInstance().player?.connection
-        return connection?.getPlayerInfo(uuid)?.profile?.name ?: uuid.toString()
+        val currentUuids = packet.memberMap.keys
+        partyByUsername.keys.retainAll { username -> currentUuids.any { UuidUtils.cachedUsername(it) == username } }
+
+        packet.memberMap.forEach { (uuid, member) ->
+            UuidUtils.resolveUsername(uuid) { username ->
+                partyByUsername[username] = member.role
+            }
+        }
     }
 
     fun getLeader(): String? =
