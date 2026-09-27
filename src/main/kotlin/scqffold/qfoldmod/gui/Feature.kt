@@ -18,7 +18,7 @@ interface Toggleable {
 
 data class MainFeature(
     override val name: String,
-    override val description: String,
+    override val description: String = "",
     val scope: ConfigScope,
     val key: String = "enabled",
     val default: Boolean = false,
@@ -44,7 +44,7 @@ data class HeaderSubfeature(
 
 data class BoolSubfeature(
     override val name: String,
-    override val description: String,
+    override val description: String = "",
     val scope: ConfigScope,
     val key: String = "enabled",
     val default: Boolean = false,
