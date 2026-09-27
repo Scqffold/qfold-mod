@@ -1,17 +1,22 @@
 {
-	"required": true,
-	"package": "scqffold.qfoldmod.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"mixins": [
-		"ClientPacketMixin",
-		"ConnectionMixin",
-		"GuiMixin",
-		"MinecraftMixin"
-	],
-	"injectors": {
-		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
-	}
+  "required": true,
+  "package": "scqffold.qfoldmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ClientPacketMixin",
+    "ConnectionMixin",
+    "GuiMixin",
+    "MinecraftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "client": [
+    "ClientCommonPacketListenerImplMixin",
+    "ItemModelResolverMixin",
+    "TooltipRenderUtilMixin"
+  ]
 }
