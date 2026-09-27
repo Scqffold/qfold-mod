@@ -10,6 +10,7 @@ import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.core.utils.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.MiriaContestUtils
 import scqffold.qfoldmod.core.utils.PartyMemberTransferEvent
+import scqffold.qfoldmod.core.utils.PlayerUtils
 import scqffold.qfoldmod.core.utils.SoundUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
@@ -118,7 +119,8 @@ object MiriaContest {
 
         onHypixelEventPacket<ClientboundLocationPacket> { _ ->
             if (!pendingReminder) return@onHypixelEventPacket
-            if (deferReminder.value && whenSwitchingServers.value) {
+            val handledByLeaderTrigger = (PlayerUtils.username == HypixelPartyUtils.getLeader()) && whenPartyLeaderSwitchesServers.value
+            if (deferReminder.value && whenSwitchingServers.value && !handledByLeaderTrigger) {
                 sendReminder(clearPending = !repeatUntilUncommon.value)
             }
         }
@@ -136,10 +138,15 @@ object MiriaContest {
         val inSafariGate = !onlyInSafari.value || LocationUtils.mode == "safari"
         val hasTrigger = whenSwitchingServers.value || whenPartyLeaderSwitchesServers.value
         val shouldDefer = deferReminder.value && inSafariGate && hasTrigger
+
         if (shouldDefer) {
             pendingReminder = true
-        } else {
-            sendReminder()
+            return
+        }
+
+        sendReminder()
+        if (deferReminder.value && hasTrigger && repeatUntilUncommon.value) {
+            pendingReminder = true
         }
     }
 
