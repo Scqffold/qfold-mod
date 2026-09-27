@@ -7,9 +7,17 @@ import scqffold.qfoldmod.core.utils.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.features.safari.SafariFeatures
 import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.TextSubfeature
 
 object CooldownNotifier {
     val scope = SafariFeatures.scope.child("cooldownNotifier")
+
+    val notifyText = TextSubfeature(
+        name = "Edit text:",
+        scope = scope,
+        key = "notifyText",
+        default = "§2Safari §ecooldown done!"
+    )
 
     val feature = MainFeature(
         name = "Cooldown Notifier",
@@ -35,7 +43,7 @@ object CooldownNotifier {
         DelayUtils.runAfterMs(30_000) {
             if (scheduleToken != myToken) return@runAfterMs
             if (feature.value && LocationUtils.mode != "safari") {
-                HypixelPartyUtils.notifyParty("§2Safari §ecooldown done!")
+                HypixelPartyUtils.notifyParty(notifyText.value)
             }
         }
     }

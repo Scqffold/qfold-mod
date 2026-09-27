@@ -15,9 +15,17 @@ import scqffold.qfoldmod.core.utils.SoundUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.TextSubfeature
 
 object MiriaContest {
     private val scope = ForagingFeatures.scope.child("miriaContest")
+
+    private val reminderText = TextSubfeature(
+        name = "Edit text:",
+        scope = scope,
+        key = "reminderText",
+        default = "§cREMINDER: §eMiria's contest!"
+    )
 
     private val onlyInSafari = BoolSubfeature(
         name = "Only when in Safari",
@@ -68,7 +76,22 @@ object MiriaContest {
         description = "Sends a reminder when a new contest starts",
         scope = scope,
         key = "reminder",
-        dropdown = listOf(deferReminder, playSound, sendToParty)
+        dropdown = listOf(reminderText, deferReminder, playSound, sendToParty)
+    )
+
+    private val notifyText = TextSubfeature(
+        name = "Edit text:",
+        scope = scope,
+        key = "notifyText",
+        default = "Contest done!"
+    )
+
+    private val notifyWhenComplete = BoolSubfeature(
+        name = "Notify party after participating",
+        description = "Tells your party once you have reached uncommon bracket",
+        scope = scope,
+        key = "notifyWhenComplete",
+        dropdown = listOf(notifyText)
     )
 
     val feature = MainFeature(
@@ -106,7 +129,7 @@ object MiriaContest {
                 event.bracket != "COMMON" && !hasSentDoneMessage -> {
                     hasSentDoneMessage = true
                     pendingReminder = false
-                    HypixelPartyUtils.sendPartyChat("Contest done!")
+                    if (notifyWhenComplete.value) HypixelPartyUtils.sendPartyChat(notifyText.value)
                 }
             }
         }
@@ -147,7 +170,7 @@ object MiriaContest {
     private fun sendReminder(clearPending: Boolean = true) {
         if (clearPending) pendingReminder = false
 
-        val message = "§cREMINDER: §eMiria's contest!"
+        val message = reminderText.value
         if (sendToParty.value) {
             HypixelPartyUtils.notifyParty(message)
         } else {
