@@ -5,9 +5,9 @@ import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 
 object TooltipRenderer {
 
-    private val COLOR_BG = 0xEE1A1A1A.toInt()
-    private val COLOR_BORDER = 0xFFAAAAAA.toInt()
-    private val COLOR_TEXT = 0xFFEEEEEE.toInt()
+    private const val COLOR_BG = 0xEE1A1A1A.toInt()
+    private const val COLOR_BORDER = 0xFFAAAAAA.toInt()
+    private const val COLOR_TEXT = 0xFFEEEEEE.toInt()
     private const val PADDING = 5
 
     fun draw(graphics: GuiGraphicsExtractor, text: String, mouseX: Int, mouseY: Int, screenWidth: Int, screenHeight: Int) {
