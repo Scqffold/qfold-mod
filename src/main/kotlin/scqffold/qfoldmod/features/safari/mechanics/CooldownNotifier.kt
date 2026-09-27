@@ -8,6 +8,7 @@ import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.features.safari.SafariFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.NumberSubfeature
 import scqffold.qfoldmod.gui.TextSubfeature
 
 object CooldownNotifier {
@@ -20,8 +21,16 @@ object CooldownNotifier {
         default = "§2Safari §ecooldown done!"
     )
 
+    val cooldownLength = NumberSubfeature(
+        name = "Cooldown length (ms):",
+        scope = scope,
+        key = "cooldownLength",
+        default = "30000"
+    )
+
     val notInSafari = BoolSubfeature(
         name = "Only when not in Safari",
+        description = "Only sends a notification when not in Safari",
         scope = scope,
         key = "notInSafari"
     )
@@ -30,7 +39,7 @@ object CooldownNotifier {
         name = "Cooldown Notifier",
         description = "Notifies when Safari warp cooldown is over",
         scope = scope,
-        dropdown = listOf(notifyText, notInSafari)
+        dropdown = listOf(notifyText, cooldownLength, notInSafari)
     )
 
     @Volatile
@@ -48,7 +57,7 @@ object CooldownNotifier {
 
     fun onSafariEntered() {
         val myToken = ++scheduleToken
-        DelayUtils.runAfterMs(30_000) {
+        DelayUtils.runAfterMs(cooldownLength.value.toLong()) {
             if (scheduleToken != myToken) return@runAfterMs
             if (!feature.value) return@runAfterMs
             if (notInSafari.value && LocationUtils.mode == "safari") return@runAfterMs
