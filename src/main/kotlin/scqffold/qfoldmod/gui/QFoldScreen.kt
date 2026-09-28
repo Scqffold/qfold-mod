@@ -33,6 +33,9 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     private var focusedEditState: TextEditState = TextEditState()
     private var focusedScrollPx: Int = 0
     private val MAX_TEXT_INPUT_LENGTH = 24
+    private var dropdownOptionHitboxes = listOf<QFoldRenderer.DropdownOptionHitbox>()
+    private var openDropdownFeature: DropdownSubfeature? = null
+    private val optionsAnimProgress = java.util.IdentityHashMap<DropdownSubfeature, Float>()
 
     private val modVersion: String = FabricLoader.getInstance()
         .getModContainer("qfold-mod")
@@ -64,6 +67,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
     private fun collapseFeature(feature: Feature) {
         feature.expanded = false
+        if (feature is DropdownSubfeature) feature.optionsOpen = false
         feature.dropdown.forEach { collapseFeature(it) }
     }
 
@@ -82,6 +86,13 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             val target = if (feature.expanded) 1f else 0f
             val delta = target - current
             animProgress[feature] = if (kotlin.math.abs(delta) < 0.005f) target
+            else current + delta * speed
+        }
+        if (feature is DropdownSubfeature) {
+            val current = optionsAnimProgress.getOrDefault(feature, 0f)
+            val target = if (feature.optionsOpen) 1f else 0f
+            val delta = target - current
+            optionsAnimProgress[feature] = if (kotlin.math.abs(delta) < 0.005f) target
             else current + delta * speed
         }
         feature.dropdown.forEach { updateFeatureAnim(it, speed) }
@@ -139,6 +150,22 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         featureHitboxes = if (isDisabled) emptyList()
         else hitboxes.filter { it.rowY2 > viewTop && it.rowY1 < layout.height }
 
+        var newDropdownHitboxes = listOf<QFoldRenderer.DropdownOptionHitbox>()
+        var newOpenFeature: DropdownSubfeature? = null
+        featureHitboxes.firstOrNull { it.feature is DropdownSubfeature && it.feature.optionsOpen }?.let { hit ->
+            val feature = hit.feature as DropdownSubfeature
+            val progress = optionsAnimProgress.getOrDefault(feature, 0f)
+            if (hit.textBoxX1 != null && hit.textBoxX2 != null) {
+                newOpenFeature = feature
+                newDropdownHitboxes = QFoldRenderer.drawDropdownOptions(
+                    graphics, hit.textBoxX1, hit.textBoxX2, hit.rowY1, hit.rowY2 - hit.rowY1,
+                    feature.options, feature.value, progress, mouseX, mouseY
+                )
+            }
+        }
+        dropdownOptionHitboxes = newDropdownHitboxes
+        openDropdownFeature = newOpenFeature
+
         updateHoverState(mouseX, mouseY)
         hoveredFeature?.let { feature ->
             if (feature.description.isNotBlank()) {
@@ -161,9 +188,16 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             hoveredFeature = null
             return
         }
-        hoveredFeature = featureHitboxes.firstOrNull {
+        val hovered = featureHitboxes.firstOrNull {
             mouseX in it.rowX1..it.rowX2 && mouseY in it.rowY1..it.rowY2
-        }?.feature
+        }
+        val overDropdownBox = hovered != null && hovered.feature is DropdownSubfeature &&
+                hovered.textBoxX1 != null && hovered.textBoxX2 != null &&
+                mouseX in hovered.textBoxX1..hovered.textBoxX2
+        val overOpenList = dropdownOptionHitboxes.any {
+            mouseX in it.x1..it.x2 && mouseY in it.y1..it.y2
+        }
+        hoveredFeature = if (overDropdownBox || overOpenList) null else hovered?.feature
     }
 
     override fun mouseClicked(event: MouseButtonEvent, bl: Boolean): Boolean {
@@ -180,6 +214,21 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                 hit?.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2
         if (focusedFeature != null && !clickedOwnBox) {
             commitFocusedText()
+        }
+
+        openDropdownFeature?.let { openFeature ->
+            val clickedOption = dropdownOptionHitboxes.firstOrNull { mx in it.x1..it.x2 && my in it.y1..it.y2 }
+            if (clickedOption != null) {
+                if (event.button() == 0) {
+                    openFeature.value = clickedOption.option
+                    openFeature.optionsOpen = false
+                }
+                return true
+            }
+            val ownHit = hit?.takeIf { it.feature === openFeature }
+            val insideOwnBox = ownHit?.textBoxX1 != null && ownHit.textBoxX2 != null &&
+                    mx in ownHit.textBoxX1..ownHit.textBoxX2
+            if (!insideOwnBox) openFeature.optionsOpen = false
         }
 
         if (mx < layout.splitX && my > layout.splitY) {
@@ -214,6 +263,11 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                             dragTargetContentX1 = hit.textBoxContentX1 ?: hit.textBoxX1
                             val clickedIndex = QFoldRenderer.charIndexAtPixel(displayText, mx - dragTargetContentX1 + focusedScrollPx)
                             focusedEditState = focusedEditState.withCursor(clickedIndex, extendSelection = false)
+                        }
+                    }
+                    is DropdownSubfeature -> {
+                        if (hit.textBoxX1 != null && hit.textBoxX2 != null && mx in hit.textBoxX1..hit.textBoxX2) {
+                            f.optionsOpen = !f.optionsOpen
                         }
                     }
                     is TrackerLineFeature -> f.onToggle()

@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.gui
 
 import scqffold.qfoldmod.config.ConfigScope
+import scqffold.qfoldmod.core.utils.HudTextRendererUtils
 import scqffold.qfoldmod.hud.TrackerLine
 
 sealed class Feature {
@@ -100,6 +101,33 @@ private fun stripLeadingZeros(raw: String): String {
 
 private val TEXT_CHAR_REGEX = Regex("[A-Za-z0-9_ .,!?'-]")
 private val NUMBER_CHAR_REGEX = Regex("[0-9]")
+
+open class DropdownSubfeature(
+    override val name: String,
+    override val description: String = "",
+    val scope: ConfigScope,
+    val key: String = "value",
+    val options: List<String>,
+    val default: String = options.first(),
+    val boxWidth: Int? = null,
+    val fitWidthToOptions: Boolean = false,
+    override val dropdown: List<Feature> = emptyList(),
+    override var expanded: Boolean = false
+) : Subfeature() {
+    var optionsOpen: Boolean = false
+
+    val width: Int
+        get() = boxWidth ?: if (fitWidthToOptions) {
+            options.maxOf { HudTextRendererUtils.textRenderer.width(it) } + TEXTBOX_TEXT_PADDING * 2
+        } else TEXTBOX_WIDTH
+
+    open var value: String
+        get() = scope.getValue(key, default)
+        set(v) { scope.setValue(key, v) }
+
+    fun ensureDefault() = scope.ensureValue(key, default)
+    open fun resetToDefault() { value = default }
+}
 
 data class TrackerHeaderFeature(
     override val name: String,

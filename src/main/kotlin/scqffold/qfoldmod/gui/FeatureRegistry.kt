@@ -4,6 +4,7 @@ import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.features.master.MasterFeatures
+import scqffold.qfoldmod.features.misc.MiscFeatures
 import scqffold.qfoldmod.features.safari.SafariFeatures
 
 object FeatureRegistry {
@@ -12,6 +13,7 @@ object FeatureRegistry {
         DungeonsFeatures.category,
         ForagingFeatures.category,
         SafariFeatures.category,
+        MiscFeatures.category,
         MasterFeatures.category
     )
 

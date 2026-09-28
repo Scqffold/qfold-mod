@@ -33,6 +33,11 @@ object QFoldRenderer {
     private const val COLOR_TEXTBOX_BG_SELECTED = 0xFF242424.toInt()
     private const val COLOR_TEXTBOX_BORDER = 0xFF333333.toInt()
     private const val COLOR_TEXTBOX_SELECTION = 0xFF073BA6.toInt()
+    private const val COLOR_DROPDOWN_BORDER = 0xFF141414.toInt()
+    private const val COLOR_DROPDOWN_BG = COLOR_BG_SUB
+    private const val COLOR_DROPDOWN_OPTION_BG = 0xFF191919.toInt()
+    private const val COLOR_DROPDOWN_OPTION_BG_SELECTED = 0xFF101010.toInt()
+    private const val COLOR_DROPDOWN_OPTION_BG_HOVER = COLOR_DROPDOWN_BG
 
     private data class TextBoxBounds(
         val boxX1: Int,
@@ -40,6 +45,14 @@ object QFoldRenderer {
         val contentX1: Int,
         val resetIconX1: Int?,
         val resetIconX2: Int?
+    )
+
+    data class DropdownOptionHitbox(
+        val option: String,
+        val x1: Int,
+        val y1: Int,
+        val x2: Int,
+        val y2: Int
     )
 
     fun drawMainContainer(graphics: GuiGraphicsExtractor, layout: QFoldLayout, modVersion: String) {
@@ -178,6 +191,82 @@ object QFoldRenderer {
         graphics.disableScissor()
 
         return TextBoxBounds(boxX1, boxX2, contentX1, resetIconX1, resetIconX2)
+    }
+
+    private fun dropdownBoxY1(rowY1: Int, rowHeight: Int) = rowY1 + (rowHeight - TEXTBOX_HEIGHT) / 2
+
+    private fun drawDropdownBox(
+        graphics: GuiGraphicsExtractor,
+        rowX2: Int, rowY1: Int, rowHeight: Int,
+        selectedValue: String, width: Int
+    ): TextBoxBounds {
+        val boxX2 = rowX2 - CHEVRON_MARGIN - TEXTBOX_RIGHT_MARGIN
+        val boxX1 = boxX2 - width
+        val boxY1 = dropdownBoxY1(rowY1, rowHeight)
+        val boxY2 = boxY1 + TEXTBOX_HEIGHT
+
+        graphics.fill(boxX1 - 1, boxY1 - 1, boxX2 + 1, boxY2 + 1, COLOR_DROPDOWN_BORDER)
+        graphics.fill(boxX1, boxY1, boxX2, boxY2, COLOR_DROPDOWN_BG)
+
+        val contentX1 = boxX1 + TEXTBOX_TEXT_PADDING
+        val textY = boxY1 + (TEXTBOX_HEIGHT - HudTextRendererUtils.textRenderer.lineHeight) / 2 + 2
+        graphics.enableScissor(contentX1, boxY1, boxX2 - TEXTBOX_TEXT_PADDING, boxY2)
+        HudTextRendererUtils.drawText(graphics, selectedValue, contentX1, textY, COLOR_TEXT)
+        graphics.disableScissor()
+
+        return TextBoxBounds(boxX1, boxX2, contentX1, null, null)
+    }
+
+    fun drawDropdownOptions(
+        graphics: GuiGraphicsExtractor,
+        boxX1: Int, boxX2: Int, rowY1: Int, rowHeight: Int,
+        options: List<String>, selected: String, progress: Float,
+        mouseX: Int, mouseY: Int
+    ): List<DropdownOptionHitbox> {
+        if (progress <= 0f) return emptyList()
+
+        val boxY1 = dropdownBoxY1(rowY1, rowHeight)
+        val boxY2 = boxY1 + TEXTBOX_HEIGHT
+        val visibleHeight = (options.size * DROPDOWN_OPTION_HEIGHT * progress).toInt()
+        val listBottom = boxY2 + visibleHeight
+        val lineHeight = HudTextRendererUtils.textRenderer.lineHeight
+        val textX = boxX1 + TEXTBOX_TEXT_PADDING
+
+        // one outline encasing the selected row and the list
+        graphics.fill(boxX1 - 1, boxY1 - 1, boxX2 + 1, listBottom + 1, COLOR_DROPDOWN_BORDER)
+
+        // top row: the currently selected value, identical to the closed box
+        graphics.fill(boxX1, boxY1, boxX2, boxY2, COLOR_DROPDOWN_BG)
+        HudTextRendererUtils.drawText(
+            graphics, selected, textX, boxY1 + (TEXTBOX_HEIGHT - lineHeight) / 2 + 2, COLOR_TEXT
+        )
+
+        val hitboxes = mutableListOf<DropdownOptionHitbox>()
+        graphics.enableScissor(boxX1, boxY2, boxX2, listBottom)
+
+        var y = boxY2
+        options.forEach { option ->
+            if (y >= listBottom) return@forEach
+            val optY2 = y + DROPDOWN_OPTION_HEIGHT
+            val hitbox = DropdownOptionHitbox(option, boxX1, y, boxX2, minOf(optY2, listBottom) - 1)
+            val hovered = mouseX in hitbox.x1..hitbox.x2 && mouseY in hitbox.y1..hitbox.y2
+
+            val bg = when {
+                hovered -> COLOR_DROPDOWN_OPTION_BG_HOVER
+                option == selected -> COLOR_DROPDOWN_OPTION_BG_SELECTED
+                else -> COLOR_DROPDOWN_OPTION_BG
+            }
+            graphics.fill(boxX1, y, boxX2, optY2, bg)
+            HudTextRendererUtils.drawText(
+                graphics, option, textX, y + (DROPDOWN_OPTION_HEIGHT - lineHeight) / 2 + 2, COLOR_TEXT
+            )
+
+            hitboxes.add(hitbox)
+            y = optY2
+        }
+
+        graphics.disableScissor()
+        return hitboxes
     }
 
     private val RESET_ICON_PIXELS = listOf(
@@ -368,6 +457,7 @@ object QFoldRenderer {
                 is BoolSubfeature -> toggleX - radius
                 is HeaderSubfeature -> toggleX + radius
                 is TextSubfeature -> toggleX + radius
+                is DropdownSubfeature -> toggleX + radius
                 is TrackerHeaderFeature -> toggleX + radius
                 is TrackerLineFeature -> toggleX + radius
             }
@@ -392,6 +482,10 @@ object QFoldRenderer {
                     val scroll = if (isFocused) textFocus.scrollPx else 0
                     val showResetIcon = feature.value != feature.default
                     textBoxBounds = drawTextBox(graphics, rowX2, rowY1, rowHeight, displayValue, cursor, selection, scroll, isFocused, showResetIcon)
+                }
+                is DropdownSubfeature -> {
+                    HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
+                    textBoxBounds = drawDropdownBox(graphics, rowX2, rowY1, rowHeight, feature.value, feature.width)
                 }
                 is TrackerHeaderFeature -> HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
                 is TrackerLineFeature -> {
@@ -424,7 +518,9 @@ object QFoldRenderer {
 
                 if (childLastToggleY >= 0) {
                     val stemEnd = minOf(childLastToggleY, clipBottom)
-                    graphics.fill(toggleX, toggleY + radius, toggleX + 1, stemEnd, lineColor)
+                    val hasToggleCircle = feature is MainFeature || feature is BoolSubfeature
+                    val stemStartY = if (hasToggleCircle) toggleY + radius else toggleY
+                    graphics.fill(toggleX, stemStartY, toggleX + 1, stemEnd, lineColor)
                 }
 
                 if (!isSub) {

@@ -15,6 +15,7 @@ import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.features.master.MasterFeatures
+import scqffold.qfoldmod.features.misc.MiscFeatures
 import scqffold.qfoldmod.features.safari.SafariFeatures
 import scqffold.qfoldmod.gui.FeatureRegistry
 
@@ -52,5 +53,6 @@ object QFoldMod : ClientModInitializer {
 		if (MasterFeatures.dungeonsFeature.value) DungeonsFeatures.enable()
 		if (MasterFeatures.foragingFeature.value) ForagingFeatures.enable()
 		if (MasterFeatures.safariFeature.value) SafariFeatures.enable()
+		MiscFeatures.enable()
 	}
 }
