@@ -1,13 +1,7 @@
 {
   "required": true,
   "package": "scqffold.qfoldmod.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "injectors": {
-    "defaultRequire": 1
-  },
-  "overwrites": {
-    "requireAnnotations": true
-  },
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "ClientCommonPacketListenerImplMixin",
     "ClientPacketMixin",
@@ -15,5 +9,14 @@
     "ItemModelResolverMixin",
     "MinecraftMixin",
     "TooltipRenderUtilMixin"
-  ]
+  ],
+  "mixins": [
+    "ConnectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
 }
