@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items
 import scqffold.qfoldmod.QFoldMod.logger
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DelayUtils
+import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
 import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.features.misc.MiscFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
@@ -30,12 +31,6 @@ import java.util.concurrent.Executors
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
-
-enum class PackBlockMode {
-    NEVER,
-    OUTSIDE_SKYBLOCK,
-    ALWAYS
-}
 
 object ResourcePack {
     private val LOGGER = logger
@@ -95,7 +90,7 @@ object ResourcePack {
 
     private val whitelistEnabled = BoolSubfeature(
         name = "Enable whitelist",
-        description = "Overrides texture blocking for whitelisted items",
+        description = "Overrides texture blocking for whitelisted items (edit with /qf whitelist)",
         scope = scope,
         key = "whitelistEnabled",
         default = false
@@ -196,30 +191,12 @@ object ResourcePack {
     private fun isNamespaceActive(namespace: String): Boolean =
         Minecraft.getInstance().resourceManager.namespaces.contains(namespace)
 
-
-    fun getBlockMode(): PackBlockMode {
-        val stored = scope.getValue("blockMode", PackBlockMode.NEVER.name)
-        return runCatching { PackBlockMode.valueOf(stored) }.getOrDefault(PackBlockMode.NEVER)
-    }
-
-    fun setBlockMode(mode: PackBlockMode) {
-        scope.setValue("blockMode", mode.name)
-    }
-
-    fun isBlockedInCurrentContext(): Boolean {
-        return when (getBlockMode()) {
-            PackBlockMode.NEVER -> false
-            PackBlockMode.ALWAYS -> true
-            PackBlockMode.OUTSIDE_SKYBLOCK -> !LocationUtils.isOnSkyblock
-        }
-    }
-
     fun shouldReplaceModel(itemStack: ItemStack, modelId: Identifier): Boolean {
         if (!feature.value) return false
         if (!isNamespaceActive(modelId.namespace)) return true
         if (!blockItemTextures.value) return false
         if (neverBlockPaper.value && itemStack.item == Items.PAPER) return false
-        // whitelistEnabled: placeholder, will slot in here
+        if (whitelistEnabled.value && whitelistedIds.contains(itemStack.skyblockId)) return false
         return true
     }
 
@@ -260,5 +237,33 @@ object ResourcePack {
             return RELOCATED_TOOLTIP_PREFIX + entryName.removePrefix(TOOLTIP_DIR)
         }
         return null
+    }
+
+    private val whitelistFile: Path = FabricLoader.getInstance().configDir
+        .resolve("qfoldmod").resolve("resources").resolve("item_whitelist.txt")
+
+    private val whitelistedIds: MutableSet<String> = java.util.concurrent.CopyOnWriteArraySet(loadWhitelist())
+
+    private fun loadWhitelist(): Set<String> {
+        if (!Files.exists(whitelistFile)) return emptySet()
+        return Files.readAllLines(whitelistFile).map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    private fun saveWhitelist() {
+        Files.createDirectories(whitelistFile.parent)
+        Files.write(whitelistFile, whitelistedIds.sorted())
+    }
+
+    fun addToWhitelist(skyblockId: String): Boolean {
+        if (skyblockId.isBlank()) return false
+        val added = whitelistedIds.add(skyblockId)
+        if (added) saveWhitelist()
+        return added
+    }
+
+    fun removeFromWhitelist(skyblockId: String): Boolean {
+        val removed = whitelistedIds.remove(skyblockId)
+        if (removed) saveWhitelist()
+        return removed
     }
 }
