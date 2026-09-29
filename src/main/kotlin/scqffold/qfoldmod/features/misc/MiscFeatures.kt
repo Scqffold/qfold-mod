@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.misc
 
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.features.misc.mechanics.ResourcePack
 import scqffold.qfoldmod.gui.Category
 
 object MiscFeatures {
@@ -11,7 +12,8 @@ object MiscFeatures {
     val scope = ConfigManager.runtimeToggles.child("misc")
 
     val category = Category(
-        name = "Foraging", listOf(
+        name = "Misc", listOf(
+            ResourcePack.feature
         )
     )
 
