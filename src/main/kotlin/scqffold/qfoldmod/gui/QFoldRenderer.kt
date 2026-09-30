@@ -460,6 +460,7 @@ object QFoldRenderer {
                 is DropdownSubfeature -> toggleX + radius
                 is TrackerHeaderFeature -> toggleX + radius
                 is TrackerLineFeature -> toggleX + radius
+                is Subfeature -> toggleX + radius
             }
 
             if (isSub && parentToggleX >= 0) {
@@ -492,6 +493,7 @@ object QFoldRenderer {
                     val displayText = if (feature.isHidden()) "§7§m${TextFormatUtils.strip(feature.name)}" else feature.name
                     HudTextRendererUtils.drawText(graphics, displayText, labelX, textY, textColor)
                 }
+                is Subfeature -> HudTextRendererUtils.drawText(graphics, feature.name, labelX, textY, textColor)
             }
 
             if (feature.dropdown.isNotEmpty()) {

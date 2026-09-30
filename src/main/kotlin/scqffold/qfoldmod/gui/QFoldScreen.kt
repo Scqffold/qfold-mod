@@ -272,6 +272,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                     }
                     is TrackerLineFeature -> f.onToggle()
                     is TrackerHeaderFeature -> {}
+                    is Subfeature -> {}
                 }
                 1 -> if (hit.feature.dropdown.isNotEmpty()) hit.feature.expanded = !hit.feature.expanded
             }
