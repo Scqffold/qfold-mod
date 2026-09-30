@@ -1,106 +1,90 @@
 package scqffold.qfoldmod.core.utils
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.decoration.ArmorStand
-import net.minecraft.world.level.Level
+import net.minecraft.network.chat.Component
+import net.minecraft.network.protocol.game.ClientboundLoginPacket
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
-import kotlin.math.abs
+import scqffold.qfoldmod.core.events.onPacket
+import java.util.*
 import kotlin.math.roundToLong
 
-sealed class MobEvent(val mob: LivingEntity, val tag: MobNametag) : Event {
-    val id get() = mob.id
+sealed class MobEvent(val id: Int, val tag: MobNametag) : Event {
     val name get() = tag.name
     val health get() = tag.health
     val maxHealth get() = tag.maxHealth
 }
 
-class MobSpawnEvent(mob: LivingEntity, tag: MobNametag) : MobEvent(mob, tag)
-class MobHealthEvent(mob: LivingEntity, tag: MobNametag, val previousHealth: Long?) : MobEvent(mob, tag)
-class MobDeathEvent(mob: LivingEntity, tag: MobNametag) : MobEvent(mob, tag)
+class MobSpawnEvent(id: Int, tag: MobNametag) : MobEvent(id, tag)
+class MobHealthEvent(id: Int, tag: MobNametag, val previousHealth: Long?) : MobEvent(id, tag)
+class MobDeathEvent(id: Int, tag: MobNametag) : MobEvent(id, tag)
 
 object SkyblockMobUtils {
     private const val FORGET_AFTER_TICKS = 20 * 60
 
-    private val pending = mutableListOf<LivingEntity>()
+    private class Tracked(var tag: MobNametag, var goneAt: Long = -1L, var dead: Boolean = false)
 
-    private class Tracked(var raw: String, var tag: MobNametag, var lastSeen: Long, var dead: Boolean = false)
     private val tracked = HashMap<Int, Tracked>()
-
-    private var lastLevel: Level? = null
     private var ticks = 0L
 
     fun init() {
-        ClientEntityEvents.ENTITY_LOAD.register { entity, _ ->
-            if (entity is LivingEntity && entity !is ArmorStand && entity !== Minecraft.getInstance().player) {
-                pending += entity
-            }
-        }
-        ClientTickEvents.END_CLIENT_TICK.register { tick() }
-    }
+        onPacket<ClientboundSetEntityDataPacket> { packet -> onEntityData(packet) }
+        onPacket<ClientboundRemoveEntitiesPacket> { packet -> onRemoved(packet) }
+        onPacket<ClientboundRespawnPacket> { Minecraft.getInstance().execute { tracked.clear() } }
+        onPacket<ClientboundLoginPacket> { Minecraft.getInstance().execute { tracked.clear() } }
 
-    private fun tick() {
-        ticks++
-        val level = Minecraft.getInstance().level
-        if (level !== lastLevel) {
-            lastLevel = level
-            pending.clear()
-            tracked.clear()
-        }
-        if (level == null) return
-
-        val pendingIter = pending.iterator()
-        while (pendingIter.hasNext()) {
-            val mob = pendingIter.next()
-            if (mob.isRemoved) { pendingIter.remove(); continue }
-            val stand = nametagStand(level, mob) ?: continue
-            pendingIter.remove()
-            onNametagFound(mob, stand)
-        }
-
-        val trackedIter = tracked.entries.iterator()
-        while (trackedIter.hasNext()) {
-            val (id, t) = trackedIter.next()
-            val mob = level.getEntity(id) as? LivingEntity
-            if (mob == null) {
-                if (ticks - t.lastSeen > FORGET_AFTER_TICKS) trackedIter.remove()
-                continue
-            }
-            t.lastSeen = ticks
-
-            val stand = level.getEntity(id + 1) as? ArmorStand ?: continue
-            val raw = stand.customName?.string ?: continue
-            if (raw == t.raw) continue
-            t.raw = raw
-            val tag = MobNametag.parse(raw) ?: continue
-            val previous = t.tag.health
-            t.tag = tag
-            if (tag.health == previous) continue
-
-            EventBus.post(MobHealthEvent(mob, tag, previous))
-            if (tag.health == 0L && !t.dead) {
-                t.dead = true
-                EventBus.post(MobDeathEvent(mob, tag))
-            }
+        ClientTickEvents.END_CLIENT_TICK.register {
+            ticks++
+            if (ticks % 20 == 0L) prune()
         }
     }
 
-    private fun onNametagFound(mob: LivingEntity, stand: ArmorStand) {
-        val raw = stand.customName!!.string
-        val tag = MobNametag.parse(raw) ?: return
-        if (tracked.containsKey(mob.id)) return
-        tracked[mob.id] = Tracked(raw, tag, ticks)
-        EventBus.post(MobSpawnEvent(mob, tag))
+    private fun onEntityData(packet: ClientboundSetEntityDataPacket) {
+        for (item in packet.packedItems()) {
+            val optional = item.value() as? Optional<*> ?: continue
+            if (!optional.isPresent) continue
+            val name = optional.get() as? Component ?: continue
+            val tag = MobNametag.parse(name.string) ?: return
+            val id = packet.id()
+            Minecraft.getInstance().execute { onNametag(id, tag) }
+            return
+        }
     }
 
-    private fun nametagStand(level: Level, mob: LivingEntity): ArmorStand? {
-        val stand = level.getEntity(mob.id + 1) as? ArmorStand ?: return null
-        if (stand.customName == null) return null
-        if (abs(stand.x - mob.x) > 2.0 || abs(stand.z - mob.z) > 2.0) return null
-        return stand
+    private fun onRemoved(packet: ClientboundRemoveEntitiesPacket) {
+        val ids = packet.entityIds.toIntArray()
+        Minecraft.getInstance().execute {
+            for (id in ids) tracked[id]?.goneAt = ticks
+        }
+    }
+
+    // Main thread
+    private fun onNametag(id: Int, tag: MobNametag) {
+        val t = tracked[id]
+        if (t == null) {
+            tracked[id] = Tracked(tag)
+            EventBus.post(MobSpawnEvent(id, tag))
+            return
+        }
+
+        t.goneAt = -1L
+        val previous = t.tag.health
+        t.tag = tag
+        if (tag.health == previous) return
+
+        EventBus.post(MobHealthEvent(id, tag, previous))
+        if (tag.health == 0L && !t.dead) {
+            t.dead = true
+            EventBus.post(MobDeathEvent(id, tag))
+        }
+    }
+
+    private fun prune() {
+        tracked.values.removeIf { it.goneAt >= 0 && ticks - it.goneAt > FORGET_AFTER_TICKS }
     }
 }
 

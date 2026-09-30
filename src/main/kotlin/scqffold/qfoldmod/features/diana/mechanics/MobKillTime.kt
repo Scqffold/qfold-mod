@@ -28,7 +28,7 @@ object MobKillTime {
         BoolSubfeature(
             name = mob,
             scope = scope.child("trackedMobs"),
-            key = mob.replace(" ", ""),
+            key = mob,
             default = true
         )
     }
