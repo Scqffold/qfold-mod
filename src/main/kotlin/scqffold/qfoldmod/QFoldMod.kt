@@ -36,6 +36,7 @@ object QFoldMod : ClientModInitializer {
 		MiriaContestUtils.init()
 		ScoreboardUtils.init()
 		SkyblockDateUtils.init()
+		SkyblockMobUtils.init()
 
 		DianaTrackerState.init()
 		HelmetListener.register()

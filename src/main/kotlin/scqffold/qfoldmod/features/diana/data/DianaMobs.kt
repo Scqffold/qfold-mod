@@ -22,4 +22,17 @@ object DianaMobs {
         "Manticore",
         "Sphinx"
     )
+
+    val mobPrefixes = setOf(
+        "Blessed",
+        "Stalwart",
+        "Venerable",
+        "Exalted",
+        "Empyrean"
+    )
+
+    fun stripPrefix(name: String): String {
+        val prefix = mobPrefixes.firstOrNull { name.startsWith("$it ") } ?: return name
+        return name.removePrefix("$prefix ")
+    }
 }
