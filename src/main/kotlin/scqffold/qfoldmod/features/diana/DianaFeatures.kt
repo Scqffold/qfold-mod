@@ -18,7 +18,7 @@ import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
 import scqffold.qfoldmod.gui.Category
 
 object DianaFeatures {
-    private val logger = LoggerFactory.getLogger("qfold-diana")
+    val logger = LoggerFactory.getLogger("qfold-diana")
     private var isEnabled = false
 
     val scope = ConfigManager.runtimeToggles.child("diana")
@@ -55,11 +55,5 @@ object DianaFeatures {
         MobTracker.init()
 
         isEnabled = true
-    }
-
-    fun disable() {
-        if (!isEnabled) return
-        logger.info("Disabling Diana features...")
-        isEnabled = false
     }
 }
