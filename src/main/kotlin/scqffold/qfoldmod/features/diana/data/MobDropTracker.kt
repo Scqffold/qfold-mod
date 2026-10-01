@@ -8,7 +8,8 @@ import scqffold.qfoldmod.core.utils.MobDeathEvent
 import scqffold.qfoldmod.features.diana.data.DianaDrops.mobDrops
 
 object MobDropTracker {
-    private var ticks: Int = 0
+    private const val TICK_WINDOW = 5
+
     private var tickWindow: Int = 0
     private var lastDrop: String? = null
     private var lastMob: String? = null
@@ -20,7 +21,7 @@ object MobDropTracker {
     }
 
     private fun onDeath(event: MobDeathEvent) {
-        val mob = DianaMobs.stripPrefix(event.name)
+        val mob = DianaMobs.parseDianaMob(event.name) ?: return
         lastMob = mob
     }
 
@@ -28,7 +29,7 @@ object MobDropTracker {
         val itemId = event.stack.skyblockId
         if (itemId !in mobDrops.values) return
         lastDrop = itemId
-        tickWindow = 2
+        tickWindow = TICK_WINDOW
     }
 
     private fun onDrop(itemId: String) {
@@ -49,7 +50,5 @@ object MobDropTracker {
         if (tickWindow > 0) tickWindow--
         if (tickWindow == 0) lastDrop = null
         lastMob = null
-
-        ticks = (ticks+1) % 20
     }
 }

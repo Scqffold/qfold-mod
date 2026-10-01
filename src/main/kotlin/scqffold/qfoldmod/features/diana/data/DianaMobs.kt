@@ -31,8 +31,7 @@ object DianaMobs {
         "Empyrean"
     )
 
-    fun stripPrefix(name: String): String {
-        val prefix = mobPrefixes.firstOrNull { name.startsWith("$it ") } ?: return name
-        return name.removePrefix("$prefix ")
+    fun parseDianaMob(name: String): String? {
+        return trackedMobs.firstOrNull { mob -> name.contains(mob, ignoreCase = true) }
     }
 }

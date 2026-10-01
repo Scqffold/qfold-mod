@@ -35,6 +35,7 @@ object QFoldMod : ClientModInitializer {
 		InventoryUtils.init()
 		LocationUtils.init()
 		MiriaContestUtils.init()
+		NametagUtils.init()
 		ScoreboardUtils.init()
 		SkyblockDateUtils.init()
 		SkyblockMobUtils.init()

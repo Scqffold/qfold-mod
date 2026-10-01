@@ -49,7 +49,7 @@ object MobKillTime {
         )
     )
 
-    private class Spawn(val name: String, val startMs: Long)
+    private class Spawn(val name: String, val startMs: Long, val runic: Boolean)
     private val spawns = HashMap<Int, Spawn>()
 
     fun init() {
@@ -63,14 +63,16 @@ object MobKillTime {
         prune(now)
         if (!feature.value) return
 
-        val name = DianaMobs.stripPrefix(event.name)
+        val name = DianaMobs.parseDianaMob(event.name) ?: return
         if (trackedMobToggles[name]?.value != true) return
 
         val health = event.health
         val maxHealth = event.maxHealth
         if (health == null || maxHealth == null || health < maxHealth) return
 
-        spawns[event.id] = Spawn(name, now)
+        val isRunic = event.name.startsWith("Runic ")
+
+        spawns[event.id] = Spawn(name, now, isRunic)
     }
 
     private fun onMobDeath(event: MobDeathEvent) {
@@ -79,8 +81,11 @@ object MobKillTime {
         val spawn = spawns.remove(event.id) ?: return
 
         val formattedKillTime = NumberFormatUtils.formatMs(now - spawn.startMs)
-        ChatUtils.sendMessage("§2${spawn.name} §7killed in §e${formattedKillTime}s§7.")
-        if (sendToParty.value) sendPartyChat("${spawn.name} killed in ${formattedKillTime}s.")
+        val runicPrefix = if (spawn.runic) "§5Runic " else ""
+
+        val killTimeMessage = "$runicPrefix§2${spawn.name} §7killed in §e${formattedKillTime}s§7."
+        ChatUtils.sendMessage(killTimeMessage)
+        if (sendToParty.value) sendPartyChat(killTimeMessage)
     }
 
     private fun prune(now: Long) {

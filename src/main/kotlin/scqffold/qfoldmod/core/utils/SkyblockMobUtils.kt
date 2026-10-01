@@ -1,16 +1,9 @@
 package scqffold.qfoldmod.core.utils
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.minecraft.client.Minecraft
-import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundLoginPacket
-import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
-import net.minecraft.network.protocol.game.ClientboundRespawnPacket
-import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
-import scqffold.qfoldmod.core.events.onPacket
-import java.util.*
+import scqffold.qfoldmod.core.events.onEvent
 import kotlin.math.roundToLong
 
 sealed class MobEvent(val id: Int, val tag: MobNametag) : Event {
@@ -32,10 +25,9 @@ object SkyblockMobUtils {
     private var ticks = 0L
 
     fun init() {
-        onPacket<ClientboundSetEntityDataPacket> { packet -> onEntityData(packet) }
-        onPacket<ClientboundRemoveEntitiesPacket> { packet -> onRemoved(packet) }
-        onPacket<ClientboundRespawnPacket> { Minecraft.getInstance().execute { tracked.clear() } }
-        onPacket<ClientboundLoginPacket> { Minecraft.getInstance().execute { tracked.clear() } }
+        onEvent<NametagEvent> { event -> onNametag(event.id, event.text) }
+        onEvent<NametagRemovedEvent> { event -> tracked[event.id]?.goneAt = ticks }
+        onEvent<NametagResetEvent> { tracked.clear() }
 
         ClientTickEvents.END_CLIENT_TICK.register {
             ticks++
@@ -43,27 +35,9 @@ object SkyblockMobUtils {
         }
     }
 
-    private fun onEntityData(packet: ClientboundSetEntityDataPacket) {
-        for (item in packet.packedItems()) {
-            val optional = item.value() as? Optional<*> ?: continue
-            if (!optional.isPresent) continue
-            val name = optional.get() as? Component ?: continue
-            val tag = MobNametag.parse(name.string) ?: return
-            val id = packet.id()
-            Minecraft.getInstance().execute { onNametag(id, tag) }
-            return
-        }
-    }
+    private fun onNametag(id: Int, text: String) {
+        val tag = MobNametag.parse(text) ?: return
 
-    private fun onRemoved(packet: ClientboundRemoveEntitiesPacket) {
-        val ids = packet.entityIds.toIntArray()
-        Minecraft.getInstance().execute {
-            for (id in ids) tracked[id]?.goneAt = ticks
-        }
-    }
-
-    // Main thread
-    private fun onNametag(id: Int, tag: MobNametag) {
         val t = tracked[id]
         if (t == null) {
             tracked[id] = Tracked(tag)
