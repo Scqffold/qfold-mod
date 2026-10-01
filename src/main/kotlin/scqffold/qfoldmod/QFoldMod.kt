@@ -32,6 +32,7 @@ object QFoldMod : ClientModInitializer {
 		ServerTickEvent.init()
 
 		HypixelPartyUtils.init()
+		InventoryUtils.init()
 		LocationUtils.init()
 		MiriaContestUtils.init()
 		ScoreboardUtils.init()

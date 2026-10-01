@@ -7,7 +7,6 @@ import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
-import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
 
 data class DianaBurrowEvent(val activeTimeMs: Long) : Event
 data class DianaMobSpawnEvent(val mob: String) : Event
@@ -42,7 +41,7 @@ object DianaChatHandler {
             if (sackDrops.isNotEmpty()) {
                 sackDrops.forEach { drop ->
                     val skyblockId = DianaDrops.sackNameToIdMap[drop.itemName] ?: return@forEach
-                    incrementItem(skyblockId, drop.amount.toLong())
+                    ProfitData.incrementItem(skyblockId, drop.amount.toLong())
                 }
                 return@onEvent
             }
@@ -51,7 +50,7 @@ object DianaChatHandler {
                 val rawItem = match.groupValues[1]
                 val item = if (rawItem == "Enchanted Book (Chimera I)") "Chimera" else rawItem
                 val skyblockId = DianaDrops.nameToId[item] ?: return@let
-                if (skyblockId in DianaDrops.rareDrops) incrementItem(skyblockId)
+                if (skyblockId in DianaDrops.rareDrops) ProfitData.incrementItem(skyblockId)
                 SinceTracker.onDropObtained(skyblockId)
             }
 
@@ -61,7 +60,7 @@ object DianaChatHandler {
                 DianaTrackerState.start()
                 if (isTreasure) {
                     val skyblockId = DianaDrops.nameToId[mob] ?: return@let
-                    if (skyblockId in DianaDrops.treasures) incrementItem(skyblockId)
+                    if (skyblockId in DianaDrops.treasures) ProfitData.incrementItem(skyblockId)
                 } else if (mob in DianaMobs.trackedMobs) {
                     MobData.incrementMob(mob)
                     SinceTracker.onMobDug(mob)
@@ -73,17 +72,12 @@ object DianaChatHandler {
                 val mobName = match.groupValues[1]
                 val count = match.groupValues[2].toIntOrNull() ?: return@let
                 val skyblockId = DianaDrops.mobToShard[mobName] ?: return@let
-                if (skyblockId in DianaDrops.shards) incrementItem(skyblockId, count.toLong())
+                if (skyblockId in DianaDrops.shards) ProfitData.incrementItem(skyblockId, count.toLong())
             }
 
-            if (mythFish.matches(text)) incrementItem("MYTH_THE_FISH")
-            if (mythDye.matches(text)) incrementItem("DYE_MYTHOLOGICAL")
+            if (mythFish.matches(text)) ProfitData.incrementItem("MYTH_THE_FISH")
+            if (mythDye.matches(text)) ProfitData.incrementItem("DYE_MYTHOLOGICAL")
         }
-    }
-
-    private fun incrementItem(skyblockId: String, amount: Long = 1L) {
-        val current = ProfitData.getCount(skyblockId)
-        ProfitTracker.updateLine(skyblockId, current + amount)
     }
 
     private fun parseSackMessageDirect(message: Component): List<SackDropResult> {

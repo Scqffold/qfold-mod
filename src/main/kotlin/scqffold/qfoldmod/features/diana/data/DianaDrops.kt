@@ -5,6 +5,7 @@ object DianaDrops {
     val idToName = mapOf(
         "ENCHANTMENT_ULTIMATE_CHIMERA_1" to "Chimera",
         "SHIMMERING_WOOL"               to "Shimmering Wool",
+        "CROWN_OF_GREED"                to "Crown of Greed",
         "MANTI_CORE"                    to "Manti-core",
         "MINOS_RELIC"                   to "Minos Relic",
         "FATEFUL_STINGER"               to "Fateful Stinger",
@@ -18,6 +19,7 @@ object DianaDrops {
         "CROCHET_TIGER_PLUSHIE"         to "Crochet Tiger Plushie",
         "DWARF_TURTLE_SHELMET"          to "Dwarf Turtle Shelmet",
         "WASHED_UP_SOUVENIR"            to "Washed-up Souvenir",
+        "HILT_OF_REVELATIONS"           to "Hilt of Revelations",
         "MYTH_THE_FISH"                 to "Myth the Fish",
         "DYE_MYTHOLOGICAL"              to "Mythological Dye"
     )
@@ -43,7 +45,8 @@ object DianaDrops {
         "CRETAN_URN" to 250_000.0,
         "CROCHET_TIGER_PLUSHIE" to 250_000.0,
         "DWARF_TURTLE_SHELMET" to 250_000.0,
-        "WASHED_UP_SOUVENIR" to 250_000.0
+        "WASHED_UP_SOUVENIR" to 250_000.0,
+        "HILT_OF_REVELATIONS" to 150_000.0
     )
 
     val bazaarItems = setOf(
@@ -68,6 +71,7 @@ object DianaDrops {
         "SHIMMERING_WOOL",
         "MANTI_CORE",
         "MINOS_RELIC",
+        "CROWN_OF_GREED",
         "MYTH_THE_FISH",
         "DYE_MYTHOLOGICAL"
     )
@@ -92,6 +96,11 @@ object DianaDrops {
         "SHARD_MINOTAUR",
         "SHARD_SPHINX",
         "SHARD_KING_MINOS"
+    )
+
+    val mobDrops = mapOf(
+        "Minos Hunter" to "HILT_OF_REVELATIONS",
+        "King Minos" to "CROWN_OF_GREED"
     )
 
     val rareDrops = setOf(

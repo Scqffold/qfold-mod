@@ -81,6 +81,7 @@ object ProfitTracker {
             ProfitTrackerLine("Minos Relic", "MINOS_RELIC", labelColor = "§5", dropSource = "Minos Champion"),
             ProfitTrackerLine("Fateful Stinger", "FATEFUL_STINGER", labelColor = "§6", dropSource = "Manticore"),
             ProfitTrackerLine("Brain Food", "BRAIN_FOOD", labelColor = "§5", dropSource = "Sphinx"),
+            ProfitTrackerLine("Crown of Greed", "CROWN_OF_GREED", labelColor = "§6", dropSource = "King Minos"),
             ProfitTrackerLine("Daedalus Stick", "DAEDALUS_STICK", labelColor = "§6", dropSource = "Minotaur"),
             ProfitTrackerLine("Braided Griffin Feather", "BRAIDED_GRIFFIN_FEATHER", labelColor = "§5"),
             ProfitTrackerLine("Griffin Feather", "GRIFFIN_FEATHER", labelColor = "§9"),
@@ -112,6 +113,7 @@ object ProfitTracker {
                     }"
                 }
             ),
+            ProfitTrackerLine("Hilt of Revelations", "HILT_OF_REVELATIONS", labelColor = "§9", dropSource = "Minos Hunter"),
             ProfitTrackerLine("Cretan Bull Shard", "SHARD_CRETAN_BULL", labelColor = "§f"),
             ProfitTrackerLine("Harpy Shard", "SHARD_HARPY", labelColor = "§f"),
             ProfitTrackerLine("Minotaur Shard", "SHARD_MINOTAUR", labelColor = "§9"),

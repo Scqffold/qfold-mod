@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.diana.data
 
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
+import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
 
 object ProfitData {
     data class CategoryTotals(val count: Long, val totalValue: Double)
@@ -31,6 +32,11 @@ object ProfitData {
         DianaTrackerState.updateSession(DianaTrackerState.getSession().copy(profit = counts.toMap()))
         DianaTrackerState.save()
         recalculateTotal()
+    }
+
+    fun incrementItem(skyblockId: String, amount: Long = 1L) {
+        val current = getCount(skyblockId)
+        ProfitTracker.updateLine(skyblockId, current + amount)
     }
 
     fun updatePrices(newPrices: Map<String, Double>) {
