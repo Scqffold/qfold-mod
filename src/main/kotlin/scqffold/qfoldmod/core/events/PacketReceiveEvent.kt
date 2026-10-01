@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.core.events
 
 import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ClientboundBundlePacket
 import java.util.concurrent.CopyOnWriteArrayList
 
 object PacketReceiveEvent {
@@ -11,7 +12,9 @@ object PacketReceiveEvent {
     }
 
     fun fire(packet: Packet<*>) {
-        listeners.forEach { it(packet) }
+        if (packet is ClientboundBundlePacket) {
+            for (inner in packet.subPackets()) fire(inner)
+        } else listeners.forEach { it(packet) }
     }
 }
 
