@@ -1,6 +1,9 @@
 package scqffold.qfoldmod.core.utils
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.minecraft.client.Minecraft
+import net.minecraft.network.chat.Component
+import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
@@ -25,7 +28,7 @@ object SkyblockMobUtils {
     private var ticks = 0L
 
     fun init() {
-        onEvent<NametagEvent> { event -> onNametag(event.id, event.text) }
+        onEvent<NametagEvent> { event -> onNametag(event.id, event.name) }
         onEvent<NametagRemovedEvent> { event -> tracked[event.id]?.goneAt = ticks }
         onEvent<NametagResetEvent> { tracked.clear() }
 
@@ -35,8 +38,8 @@ object SkyblockMobUtils {
         }
     }
 
-    private fun onNametag(id: Int, text: String) {
-        val tag = MobNametag.parse(text) ?: return
+    private fun onNametag(id: Int, component: Component) {
+        val tag = MobNametag.parse(component) ?: return
 
         val t = tracked[id]
         if (t == null) {
@@ -68,14 +71,14 @@ data class MobNametag(
     val name: String,
     val health: Long?,
     val maxHealth: Long?,
+    val runic: Boolean
 ) {
     companion object {
         private const val NUM = """[\d,]+(?:\.\d+)?[kKmMbB]?"""
 
-        private val PATTERN = Regex(
-            """^\[Lv(\d+)]\s*((?:\p{Co}\s*)+)(.+?)(?:\s+($NUM)(?:/($NUM))?\u2764)?\s*$"""
-        )
+        private val PATTERN = Regex("""^\[Lv(\d+)]\s*((?:\p{Co}\s*)+)(.+?)(?:\s+($NUM)(?:/($NUM))?\u2764)?\s*$""")
         private val ICON = Regex("""\p{Co}""")
+        private val DARK_PURPLE = net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.DARK_PURPLE)
 
         fun parse(raw: String): MobNametag? {
             val m = PATTERN.find(raw) ?: return null
@@ -85,7 +88,24 @@ data class MobNametag(
                 name = m.groupValues[3],
                 health = parseAmount(m.groupValues[4]),
                 maxHealth = parseAmount(m.groupValues[5]),
+                runic = isRunic(component),
             )
+        }
+
+        private fun isRunic(component: Component): Boolean {
+            var runic = false
+            component.visit(
+                { style, str ->
+                    if (str.isEmpty()) {
+                        java.util.Optional.empty()
+                    } else {
+                        runic = str.startsWith("[") && style.color == DARK_PURPLE
+                        java.util.Optional.of(Unit)
+                    }
+                },
+                net.minecraft.network.chat.Style.EMPTY
+            )
+            return runic
         }
 
         private fun parseAmount(s: String): Long? {
