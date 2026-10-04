@@ -97,6 +97,7 @@ object DianaTrackerState {
     }
 
     fun onBurrowDug() {
+        if (isStopped) return
         start()
         lastBurrowMs = System.currentTimeMillis()
     }

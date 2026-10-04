@@ -28,6 +28,7 @@ object ProfitData {
     fun getLineValue(skyblockId: String): Double = getCount(skyblockId) * getPrice(skyblockId)
 
     fun updateCount(skyblockId: String, count: Long) {
+        if (DianaTrackerState.isStopped) return
         counts[skyblockId] = count
         DianaTrackerState.updateSession(DianaTrackerState.getSession().copy(profit = counts.toMap()))
         DianaTrackerState.save()
@@ -55,6 +56,7 @@ object ProfitData {
     }
 
     fun incrementBurrows() {
+        if (DianaTrackerState.isStopped) return
         val session = DianaTrackerState.getSession()
         DianaTrackerState.updateSession(session.copy(burrows = session.burrows + 1))
         DianaTrackerState.save()

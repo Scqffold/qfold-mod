@@ -24,8 +24,6 @@ object DianaChatHandler {
 
     fun init() {
         onEvent<ChatMessageEvent> { event ->
-            if (DianaTrackerState.isStopped) return@onEvent
-
             val text = event.message
 
             if (text.startsWith("You dug out a Griffin Burrow!") ||

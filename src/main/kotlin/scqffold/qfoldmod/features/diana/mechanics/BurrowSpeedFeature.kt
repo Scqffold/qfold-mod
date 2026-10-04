@@ -8,6 +8,7 @@ import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaBurrowEvent
 import scqffold.qfoldmod.features.diana.data.ProfitData
+import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.gui.MainFeature
 import scqffold.qfoldmod.hud.HudAnchor
 import scqffold.qfoldmod.hud.HudRegistry
@@ -85,6 +86,7 @@ object BurrowSpeedFeature {
 
     fun onBurrowDug(currentSessionMs: Long) {
         if (!feature.value) return
+        if (DianaTrackerState.isStopped) return
         val realWorldTime = System.currentTimeMillis()
         val persistentBurrowCount = ProfitData.getBurrows()
         if (!hasDugSinceStart) {

@@ -17,6 +17,7 @@ object MobData {
     fun getTotalMobs(): Long = totalMobs
 
     fun incrementMob(mobName: String) {
+        if (DianaTrackerState.isStopped) return
         val current = mobCounts[mobName] ?: 0L
         mobCounts[mobName] = current + 1L
         totalMobs++
