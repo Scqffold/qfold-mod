@@ -18,6 +18,7 @@ sealed class MobEvent(val id: Int, val tag: MobNametag) : Event {
 class MobSpawnEvent(id: Int, tag: MobNametag) : MobEvent(id, tag)
 class MobHealthEvent(id: Int, tag: MobNametag, val previousHealth: Long?) : MobEvent(id, tag)
 class MobDeathEvent(id: Int, tag: MobNametag) : MobEvent(id, tag)
+class MobCocoonEvent(val name: String) : Event
 
 object SkyblockMobUtils {
     private const val FORGET_AFTER_TICKS = 20 * 60
@@ -27,10 +28,13 @@ object SkyblockMobUtils {
     private val tracked = HashMap<Int, Tracked>()
     private var ticks = 0L
 
+    private val cocoonRegex = Regex("""^CAUGHT! You cocooned an? (.+?)!$""")
+
     fun init() {
         onEvent<NametagEvent> { event -> onNametag(event.id, event.name) }
         onEvent<NametagRemovedEvent> { event -> tracked[event.id]?.goneAt = ticks }
         onEvent<NametagResetEvent> { tracked.clear() }
+        onEvent<ChatMessageEvent> { event -> parseCocoon(event.message) }
 
         ClientTickEvents.END_CLIENT_TICK.register {
             ticks++
@@ -63,6 +67,11 @@ object SkyblockMobUtils {
     private fun prune() {
         tracked.values.removeIf { it.goneAt >= 0 && ticks - it.goneAt > FORGET_AFTER_TICKS }
     }
+
+    private fun parseCocoon(message: String) {
+        val name = cocoonRegex.find(message)?.groupValues?.get(1) ?: return
+        Minecraft.getInstance().execute { EventBus.post(MobCocoonEvent(name)) }
+    }
 }
 
 data class MobNametag(
@@ -80,7 +89,23 @@ data class MobNametag(
         private val ICON = Regex("""\p{Co}""")
         private val DARK_PURPLE = net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.DARK_PURPLE)
 
-        fun parse(raw: String): MobNametag? {
+        //WUMPA DEBUG---
+        private var doWumpa = true
+        //WUMPA DEBUG END---
+
+        fun parse(component: Component): MobNametag? {
+            val raw = component.string
+            if (doWumpa) {
+                if (Regex("""Wumpa""").find(raw) != null) {
+                    doWumpa = false
+                    var sparkleText = "(not sparkling)"
+                    if (Regex("""SPARKLING""").find(raw) != null) sparkleText = "(SPARKLING!)"
+                    HypixelPartyUtils.notifyParty("$raw $sparkleText")
+                    DelayUtils.runAfterMs(10000L) {
+                        doWumpa = true
+                    }
+                }
+            }
             val m = PATTERN.find(raw) ?: return null
             return MobNametag(
                 level = m.groupValues[1].toInt(),

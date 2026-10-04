@@ -1,12 +1,18 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
+import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
+import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.events.onHypixelPacket
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.HypixelPartyUtils.sendPartyChat
+import scqffold.qfoldmod.core.utils.MobCocoonEvent
 import scqffold.qfoldmod.core.utils.MobDeathEvent
 import scqffold.qfoldmod.core.utils.MobSpawnEvent
 import scqffold.qfoldmod.core.utils.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
+import scqffold.qfoldmod.features.diana.data.DianaMobSpawnEvent
 import scqffold.qfoldmod.features.diana.data.DianaMobs
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
@@ -14,6 +20,10 @@ import scqffold.qfoldmod.gui.Subfeature
 
 object MobKillTime {
     private const val MAX_TRACK_MS = 60_000L
+    private const val TICK_WINDOW = 5
+    private const val COCOON_DELAY_TICKS = 128
+    private const val COCOON_WINDOW_TICKS = 40
+    private val sphinxAnswer = Regex("""^(?:Right|Wrong) answer!(?: The)? Sphinx is in(?:trigu|furiat)ed by your (?:sup|inf)erior intellect[.!]$""")
 
     private val scope = DianaFeatures.scope.child("mobKillTime")
 
@@ -49,13 +59,54 @@ object MobKillTime {
         )
     )
 
-    private class Spawn(val name: String, val startMs: Long, val runic: Boolean)
+    private class Spawn(val name: String, val startMs: Long)
     private val spawns = HashMap<Int, Spawn>()
+
+    private class Claim(val opensAt: Long, val expiresAt: Long)
+    private val claims = HashMap<String, MutableList<Claim>>()
+    private var sphinxStart: Long? = null
+    private var ticks = 0L
 
     fun init() {
         reset()
+        onEvent<DianaMobSpawnEvent> { event -> onDianaSpawn(event) }
         onEvent<MobSpawnEvent> { event -> onMobSpawn(event) }
         onEvent<MobDeathEvent> { event -> onMobDeath(event) }
+        onEvent<MobCocoonEvent> { event -> DianaMobs.parseDianaMob(event.name)?.let { cocooned(it) } }
+        onHypixelPacket<ClientboundLocationPacket> { reset() }
+        ServerTickEvent.register { tick() }
+        onEvent<ChatMessageEvent> { event ->
+            if (sphinxAnswer.containsMatchIn(event.message)) answer()
+        }
+    }
+
+    private fun onDianaSpawn(event: DianaMobSpawnEvent) {
+        if (event.mob == "Sphinx") {
+            sphinxStart = System.currentTimeMillis()
+        } else {
+            addClaim(event.mob)
+        }
+    }
+
+    @Synchronized
+    private fun addClaim(mob: String, delay: Int = 0, window: Int = TICK_WINDOW) {
+        claims.getOrPut(mob) { ArrayList() } += Claim(ticks + delay, ticks + delay + window)
+    }
+
+
+    @Synchronized
+    private fun claim(mob: String): Boolean {
+        val list = claims[mob] ?: return false
+        val hit = list.firstOrNull { ticks in it.opensAt..it.expiresAt } ?: return false
+        list.remove(hit)
+        return true
+    }
+
+    @Synchronized
+    private fun tick() {
+        ticks++
+        claims.values.forEach { list -> list.removeIf { ticks > it.expiresAt } }
+        claims.values.removeIf { it.isEmpty() }
     }
 
     private fun onMobSpawn(event: MobSpawnEvent) {
@@ -70,9 +121,17 @@ object MobKillTime {
         val maxHealth = event.maxHealth
         if (health == null || maxHealth == null || health < maxHealth) return
 
-        val isRunic = event.name.startsWith("Runic ")
+        if (!claim(name)) return
 
-        spawns[event.id] = Spawn(name, now, isRunic)
+        val startMs = if (name == "Sphinx") {
+            val start = sphinxStart ?: now
+            sphinxStart = null
+            start
+        } else {
+            now
+        }
+
+        spawns[event.id] = Spawn(name, startMs)
     }
 
     private fun onMobDeath(event: MobDeathEvent) {
@@ -81,18 +140,33 @@ object MobKillTime {
         val spawn = spawns.remove(event.id) ?: return
 
         val formattedKillTime = NumberFormatUtils.formatMs(now - spawn.startMs)
-        val runicPrefix = if (spawn.runic) "§5Runic " else ""
+        val runicPrefix = if (event.tag.runic) "§5Runic " else ""
 
         val killTimeMessage = "$runicPrefix§2${spawn.name} §7killed in §e${formattedKillTime}s§7."
         ChatUtils.sendMessage(killTimeMessage)
         if (sendToParty.value) sendPartyChat(killTimeMessage)
     }
 
-    private fun prune(now: Long) {
-        spawns.values.removeIf { now - it.startMs > MAX_TRACK_MS }
+    private fun cocooned(mob: String) {
+        if (mob == "Sphinx") return
+        addClaim(mob, COCOON_DELAY_TICKS, COCOON_WINDOW_TICKS)
     }
 
+    private fun answer() {
+        if (sphinxStart != null) addClaim("Sphinx")
+    }
+
+    private fun prune(now: Long) {
+        spawns.values.removeIf { now - it.startMs > MAX_TRACK_MS }
+        val sphinxSpawnMs = sphinxStart ?: return
+        if (now - sphinxSpawnMs > MAX_TRACK_MS) sphinxStart = null
+    }
+
+    @Synchronized
     fun reset() {
+        ticks = 0
         spawns.clear()
+        claims.clear()
+        sphinxStart = null
     }
 }
