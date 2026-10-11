@@ -1,57 +1,38 @@
 package scqffold.qfoldmod.features.misc.mechanics
 
-import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket
+import net.minecraft.network.protocol.common.ServerboundResourcePackPacket.Action
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import scqffold.qfoldmod.QFoldMod.logger
+import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.core.utils.DelayUtils
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
 import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.features.misc.MiscFeatures
+import scqffold.qfoldmod.features.misc.data.resourcepack.ItemRemaps
+import scqffold.qfoldmod.features.misc.data.resourcepack.ItemWhitelist
+import scqffold.qfoldmod.features.misc.data.resourcepack.LocalPack
+import scqffold.qfoldmod.features.misc.data.resourcepack.PACK_NS
+import scqffold.qfoldmod.features.misc.data.resourcepack.PackSelection
 import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.DropdownSubfeature
 import scqffold.qfoldmod.gui.MainFeature
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.StandardCopyOption
-import java.util.concurrent.Executors
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
+import scqffold.qfoldmod.gui.DropdownSubfeature
 
 object ResourcePack {
-    private val LOGGER = logger
-    private val httpClient = HttpClient.newHttpClient()
-    private val executor = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "qfoldmod-resourcepack-download").apply { isDaemon = true }
-    }
-
-    private const val PACK_FILE_NAME = "SkyBlock Resource Pack (QFoldMod).zip"
+    private val LOGGER = LoggerFactory.getLogger("QFoldMod/ResourcePack")
 
     private const val MODE_NEVER = "Never"
     private const val MODE_NOT_IN_SKYBLOCK = "Not in Skyblock"
     private const val MODE_ALWAYS = "Always"
     private val BLOCK_MODE_OPTIONS = listOf(MODE_NEVER, MODE_NOT_IN_SKYBLOCK, MODE_ALWAYS)
 
-    private const val PACK_NS = "hypixel_skyblock"
-    private const val PACK_PROCESSING_VERSION = 2
-    private const val TOOLTIP_DIR = "assets/minecraft/textures/gui/sprites/tooltip/"
-    private const val RELOCATED_TOOLTIP_PREFIX = "assets/$PACK_NS/textures/gui/sprites/tooltip/default_"
-
     private val scope = MiscFeatures.scope.child("resourcePack")
+    private val localPack = LocalPack()
 
     private val redownloadOnUpdate = BoolSubfeature(
         name = "Redownload when pack updates",
@@ -90,7 +71,7 @@ object ResourcePack {
 
     private val whitelistEnabled = BoolSubfeature(
         name = "Enable whitelist",
-        description = "Overrides texture blocking for whitelisted items (edit with /qf whitelist)",
+        description = "Overrides texture blocking for whitelisted items (/qf whitelist)",
         scope = scope,
         key = "whitelistEnabled",
         default = false
@@ -104,6 +85,14 @@ object ResourcePack {
         dropdown = listOf(neverBlockPaper,  whitelistEnabled)
     )
 
+    private val applyRemaps = BoolSubfeature(
+        name = "Apply item remaps",
+        description = "Change the vanilla texture of SkyBlock items (/qf remap)",
+        scope = scope,
+        key = "applyRemaps",
+        default = true
+    )
+
     val feature: MainFeature by lazy {
         MainFeature(
             name = "Resource Pack",
@@ -113,7 +102,8 @@ object ResourcePack {
             default = false,
             dropdown = listOf(
                 downloadPack,
-                blockItemTextures
+                blockItemTextures,
+                applyRemaps
             )
         )
     }
@@ -125,62 +115,38 @@ object ResourcePack {
     }
 
     fun handlePush(packet: ClientboundResourcePackPushPacket, listener: ClientCommonPacketListenerImpl) {
-        val newHash = packet.hash()
-        LOGGER.info("Skyblock resource pack push received, hash={}", newHash)
+        LOGGER.info("Skyblock resource pack push received, hash={}", packet.hash())
+        listener.send(ServerboundResourcePackPacket(packet.id(), Action.ACCEPTED))
 
-        listener.send(ServerboundResourcePackPacket(packet.id(), ServerboundResourcePackPacket.Action.ACCEPTED))
-
-        if (!downloadPack.value) {
-            listener.send(ServerboundResourcePackPacket(packet.id(), ServerboundResourcePackPacket.Action.SUCCESSFULLY_LOADED))
+        if (!downloadPack.value || localPack.isUpToDate(packet.hash(), redownloadOnUpdate.value)) {
+            listener.send(ServerboundResourcePackPacket(packet.id(), Action.SUCCESSFULLY_LOADED))
             return
         }
 
-        val versionedHash = "$newHash#$PACK_PROCESSING_VERSION"
-        val fileExists = Files.exists(getPackFile())
-        val stored = scope.getValue("lastHash", "")
-        val storedHash = stored.substringBefore("#")
-        val storedVersion = stored.substringAfter("#", "0").toIntOrNull() ?: 0
-
-        val needsReprocess = storedVersion != PACK_PROCESSING_VERSION
-        val contentChanged = redownloadOnUpdate.value && storedHash != newHash
-
-        val upToDate = fileExists && !needsReprocess && !contentChanged
-
-        if (upToDate) {
-            LOGGER.info("Pack already present locally, skipping download")
-            listener.send(ServerboundResourcePackPacket(packet.id(), ServerboundResourcePackPacket.Action.SUCCESSFULLY_LOADED))
-            return
+        val mc = Minecraft.getInstance()
+        fun reply(success: Boolean) {
+            listener.send(
+                ServerboundResourcePackPacket(packet.id(), if (success) Action.SUCCESSFULLY_LOADED else Action.FAILED_DOWNLOAD)
+            )
         }
 
-        executor.execute {
-            try {
-                fetchPack(packet.url())
-                scope.setValue("lastHash", versionedHash)
-                LOGGER.info("Pack downloaded and saved, hash={}", newHash)
-                DelayUtils.runAfterMs(100) {
-                    ChatUtils.sendMessage("§aSkyBlock resource pack downloaded due to being missing or outdated. Select the pack using the resource packs menu.")
+        mc.execute {
+            val current = PackSelection.current()
+            val target = LocalPack.targetName(packet.hash(), current)
+
+            localPack.download(packet.url(), packet.hash(), target) { success ->
+                mc.execute {
+                    if (!success) {
+                        reply(false)
+                        return@execute
+                    }
+                    ChatUtils.sendMessage("§aSkyBlock resource pack downloaded.")
+                    if (current != null) PackSelection.swap(current, target)
+                    localPack.deleteOthers(target) { reply(true) }
                 }
-                listener.send(ServerboundResourcePackPacket(packet.id(), ServerboundResourcePackPacket.Action.SUCCESSFULLY_LOADED))
-            } catch (e: Exception) {
-                LOGGER.error("Failed to download SkyBlock resource pack", e)
-                listener.send(ServerboundResourcePackPacket(packet.id(), ServerboundResourcePackPacket.Action.FAILED_DOWNLOAD))
             }
         }
     }
-
-    private fun fetchPack(url: String) {
-        val request = HttpRequest.newBuilder(URI.create(url)).GET().build()
-        val response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray())
-        if (response.statusCode() != 200) throw IOException("HTTP ${response.statusCode()}")
-
-        val target = getPackFile()
-        val tmp = target.resolveSibling(target.fileName.toString() + ".tmp")
-        Files.write(tmp, relocatePackAssets(response.body()))
-        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING)
-    }
-
-    private fun getPackFile(): Path =
-        FabricLoader.getInstance().gameDir.resolve("resourcepacks").resolve(PACK_FILE_NAME)
 
     private fun isBlocked(mode: String): Boolean = when (mode) {
         MODE_ALWAYS -> true
@@ -188,82 +154,46 @@ object ResourcePack {
         else -> false
     }
 
-    private fun isNamespaceActive(namespace: String): Boolean =
-        Minecraft.getInstance().resourceManager.namespaces.contains(namespace)
+    private fun isPackActive(): Boolean =
+        Minecraft.getInstance().resourceManager.namespaces.contains(PACK_NS)
 
-    fun shouldReplaceModel(itemStack: ItemStack, modelId: Identifier): Boolean {
-        if (!feature.value) return false
-        if (!isNamespaceActive(modelId.namespace)) return true
-        if (!blockItemTextures.value) return false
-        if (neverBlockPaper.value && itemStack.item == Items.PAPER) return false
-        if (whitelistEnabled.value && whitelistedIds.contains(itemStack.skyblockId)) return false
-        return true
+    private fun vanillaModel(stack: ItemStack): Identifier = BuiltInRegistries.ITEM.getKey(stack.item)
+
+    fun resolveItemModel(itemStack: ItemStack, modelId: Identifier): Identifier? {
+        if (!feature.value) return null
+
+        val isPackModel = modelId.namespace == PACK_NS
+        val remapsLive = applyRemaps.value && !ItemRemaps.isEmpty()
+        if (!isPackModel && !remapsLive) return null
+
+        val sbId = if (remapsLive || whitelistEnabled.value) itemStack.skyblockId else ""
+        val hasTexture = isPackModel && isPackActive()
+        val whitelisted = whitelistEnabled.value && sbId.isNotEmpty() && sbId in ItemWhitelist
+        val blocked = blockItemTextures.value && !whitelisted
+
+        if (remapsLive && sbId.isNotEmpty() && (blocked || !hasTexture)) {
+            ItemRemaps.modelFor(sbId)?.let { return it }
+        }
+
+        if (!hasTexture) return if (isPackModel) vanillaModel(itemStack) else null
+        if (!blocked) return null
+        if (itemStack.item == Items.PAPER && neverBlockPaper.value) return null
+        return vanillaModel(itemStack)
     }
 
     fun tooltipSprite(computed: Identifier?, kind: String): Identifier? {
         if (computed == null || !feature.value) return null
-        val packActive = isNamespaceActive(PACK_NS)
-        val blocked = isBlocked(blockItemTooltips.value)
+        val packActive = isPackActive()
+        val canBlock = packActive && LocalPack.relocatedTooltipExists(kind)
 
         if (computed.namespace == PACK_NS) {
-            return if (!packActive || blocked) Identifier.withDefaultNamespace("tooltip/$kind") else null
+            return if (!packActive || (canBlock && isBlocked(blockItemTooltips.value)))
+                Identifier.withDefaultNamespace("tooltip/$kind") else null
         }
         if (computed.namespace == "minecraft" && computed.path == "tooltip/$kind") {
-            return if (packActive && !blocked) Identifier.parse("$PACK_NS:tooltip/default_$kind") else null
+            return if (canBlock && !isBlocked(blockItemTooltips.value))
+                LocalPack.relocatedTooltipSprite(kind) else null
         }
         return null
-    }
-
-
-    private fun relocatePackAssets(zipBytes: ByteArray): ByteArray {
-        val out = ByteArrayOutputStream()
-        ZipOutputStream(out).use { zos ->
-            ZipInputStream(ByteArrayInputStream(zipBytes)).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                    val newName = relocatedName(entry.name) ?: entry.name
-                    zos.putNextEntry(ZipEntry(newName))
-                    zis.copyTo(zos)
-                    zos.closeEntry()
-                    entry = zis.nextEntry
-                }
-            }
-        }
-        return out.toByteArray()
-    }
-
-    private fun relocatedName(entryName: String): String? {
-        if (entryName.startsWith(TOOLTIP_DIR)) {
-            return RELOCATED_TOOLTIP_PREFIX + entryName.removePrefix(TOOLTIP_DIR)
-        }
-        return null
-    }
-
-    private val whitelistFile: Path = FabricLoader.getInstance().configDir
-        .resolve("qfoldmod").resolve("resources").resolve("item_whitelist.txt")
-
-    private val whitelistedIds: MutableSet<String> = java.util.concurrent.CopyOnWriteArraySet(loadWhitelist())
-
-    private fun loadWhitelist(): Set<String> {
-        if (!Files.exists(whitelistFile)) return emptySet()
-        return Files.readAllLines(whitelistFile).map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-    }
-
-    private fun saveWhitelist() {
-        Files.createDirectories(whitelistFile.parent)
-        Files.write(whitelistFile, whitelistedIds.sorted())
-    }
-
-    fun addToWhitelist(skyblockId: String): Boolean {
-        if (skyblockId.isBlank()) return false
-        val added = whitelistedIds.add(skyblockId)
-        if (added) saveWhitelist()
-        return added
-    }
-
-    fun removeFromWhitelist(skyblockId: String): Boolean {
-        val removed = whitelistedIds.remove(skyblockId)
-        if (removed) saveWhitelist()
-        return removed
     }
 }
