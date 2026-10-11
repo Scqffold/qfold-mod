@@ -12,10 +12,10 @@ object TitleUtils {
         fadeOutTicks: Int = 0
     ) {
         val gui = Minecraft.getInstance().gui
-        gui.setTimes(fadeInTicks, stayTicks, fadeOutTicks)
-        gui.setTitle(Component.literal(title))
+        gui.hud.setTimes(fadeInTicks, stayTicks, fadeOutTicks)
+        gui.hud.setTitle(Component.literal(title))
         if (subtitle != null) {
-            gui.setSubtitle(Component.literal(subtitle))
+            gui.hud.setSubtitle(Component.literal(subtitle))
         }
     }
 }

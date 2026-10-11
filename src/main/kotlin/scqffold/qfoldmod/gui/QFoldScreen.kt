@@ -205,7 +205,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val my = event.y.toInt()
 
         if (isHoveringEditHud) {
-            minecraft.setScreen(HudEditScreen(this))
+            minecraft.gui.setScreen(HudEditScreen(this))
             return true
         }
 

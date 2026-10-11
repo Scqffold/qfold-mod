@@ -3,7 +3,7 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
-import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import scqffold.qfoldmod.core.utils.ChatUtils
 import scqffold.qfoldmod.core.utils.DungeonUtils
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
@@ -43,7 +43,7 @@ object LastBreathTracker {
             expectingLastBreathArrow = false
             return
         }
-        if (packet.type == EntityType.ARROW) {
+        if (packet.type == EntityTypes.ARROW) {
             val mc = Minecraft.getInstance()
             val localPlayer = mc.player ?: return
             if (packet.data == localPlayer.id) {

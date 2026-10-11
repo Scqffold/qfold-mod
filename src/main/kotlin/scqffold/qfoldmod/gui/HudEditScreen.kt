@@ -128,7 +128,7 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
     override fun keyPressed(keyEvent: KeyEvent): Boolean {
         if (keyEvent.key == 256) {
             HudRegistry.isEditing = false
-            minecraft.setScreen(previous)
+            minecraft.gui.setScreen(previous)
             return true
         }
         return super.keyPressed(keyEvent)

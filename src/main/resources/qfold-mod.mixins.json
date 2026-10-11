@@ -5,7 +5,7 @@
   "client": [
     "ClientCommonPacketListenerImplMixin",
     "ClientPacketMixin",
-    "GuiMixin",
+    "HudMixin",
     "ItemModelResolverMixin",
     "MinecraftMixin",
     "TooltipRenderUtilMixin"

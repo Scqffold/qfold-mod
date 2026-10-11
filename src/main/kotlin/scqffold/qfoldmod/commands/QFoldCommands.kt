@@ -34,7 +34,7 @@ object QFoldCommands {
         val root = ResourcePackCommands.registerResourcePackCommands(qf)
             .executes {
                 val mc = net.minecraft.client.Minecraft.getInstance()
-                mc.execute { mc.setScreen(scqffold.qfoldmod.gui.QFoldScreen()) }
+                mc.execute { mc.gui.setScreen(scqffold.qfoldmod.gui.QFoldScreen()) }
                 1
             }
             .build()
