@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.core.utils.DelayUtils
 import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
 import scqffold.qfoldmod.core.utils.LocationUtils
 import scqffold.qfoldmod.features.misc.MiscFeatures
@@ -140,7 +141,9 @@ object ResourcePack {
                         reply(false)
                         return@execute
                     }
-                    ChatUtils.sendMessage("§aSkyBlock resource pack downloaded.")
+                    DelayUtils.runAfterMs(100) {
+                        ChatUtils.sendMessage("§aSkyBlock resource pack downloaded due to being missing or outdated")
+                    }
                     if (current != null) PackSelection.swap(current, target)
                     localPack.deleteOthers(target) { reply(true) }
                 }
