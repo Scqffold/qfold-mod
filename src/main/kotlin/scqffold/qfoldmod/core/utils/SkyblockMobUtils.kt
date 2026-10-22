@@ -89,23 +89,8 @@ data class MobNametag(
         private val ICON = Regex("""\p{Co}""")
         private val DARK_PURPLE = net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.DARK_PURPLE)
 
-        //WUMPA DEBUG---
-        private var doWumpa = true
-        //WUMPA DEBUG END---
-
         fun parse(component: Component): MobNametag? {
             val raw = component.string
-            if (doWumpa) {
-                if (Regex("""Wumpa""").find(raw) != null) {
-                    doWumpa = false
-                    var sparkleText = "(not sparkling)"
-                    if (Regex("""SPARKLING""").find(raw) != null) sparkleText = "(SPARKLING!)"
-                    HypixelPartyUtils.notifyParty("$raw $sparkleText")
-                    DelayUtils.runAfterMs(10000L) {
-                        doWumpa = true
-                    }
-                }
-            }
             val m = PATTERN.find(raw) ?: return null
             return MobNametag(
                 level = m.groupValues[1].toInt(),
