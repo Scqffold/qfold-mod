@@ -1,8 +1,8 @@
 package scqffold.qfoldmod.gui
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import scqffold.qfoldmod.core.utils.HudTextRendererUtils
-import scqffold.qfoldmod.core.utils.TextFormatUtils
+import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.gui.textedit.TextFocusState
 
 object QFoldRenderer {

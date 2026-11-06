@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.skyblock
 
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomData
 import kotlin.jvm.optionals.getOrNull
 
-object ItemUtils {
+object SkyblockItemUtils {
 
     val ItemStack.customData: CompoundTag get() = getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
 

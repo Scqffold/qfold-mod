@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.gui.FeatureRegistry
 

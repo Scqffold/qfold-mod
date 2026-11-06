@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.misc
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 

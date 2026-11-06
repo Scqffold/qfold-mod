@@ -8,7 +8,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
-import scqffold.qfoldmod.core.utils.TextFormatUtils
+import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.gui.textedit.TextEditActions
 import scqffold.qfoldmod.gui.textedit.TextEditState
 import scqffold.qfoldmod.gui.textedit.TextFocusState

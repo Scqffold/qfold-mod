@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.core.utils.PlayerUtils
+import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.gui.MainFeature
 

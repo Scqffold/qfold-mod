@@ -3,8 +3,8 @@ package scqffold.qfoldmod.features.diana.mechanics
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.HudTextRendererUtils
-import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaBurrowEvent
 import scqffold.qfoldmod.features.diana.data.ProfitData

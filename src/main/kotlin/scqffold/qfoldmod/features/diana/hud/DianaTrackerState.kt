@@ -4,7 +4,7 @@ import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacke
 import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
-import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.MobTracker

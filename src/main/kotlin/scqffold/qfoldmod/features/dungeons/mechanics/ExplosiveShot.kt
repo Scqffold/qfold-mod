@@ -2,8 +2,8 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.DungeonUtils
-import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
+import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature

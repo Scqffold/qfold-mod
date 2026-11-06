@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaDrops
 import scqffold.qfoldmod.features.diana.data.ProfitData

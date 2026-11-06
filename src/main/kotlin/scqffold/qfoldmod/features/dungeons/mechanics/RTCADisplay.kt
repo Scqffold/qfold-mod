@@ -3,8 +3,8 @@ package scqffold.qfoldmod.features.dungeons.mechanics
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.utils.HudTextRendererUtils
-import scqffold.qfoldmod.core.utils.MenuScraperUtils
+import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.minecraft.MenuScraperUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClass
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClassData

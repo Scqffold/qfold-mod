@@ -2,8 +2,8 @@ package scqffold.qfoldmod.features.dungeons
 
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.utils.DungeonUtils
-import scqffold.qfoldmod.core.utils.Phase3Utils
+import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
+import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
 import scqffold.qfoldmod.features.dungeons.mechanics.I4IncompleteWarning
 import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer

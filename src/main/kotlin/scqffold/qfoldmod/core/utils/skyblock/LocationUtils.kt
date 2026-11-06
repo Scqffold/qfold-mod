@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.skyblock
 
 import net.hypixel.data.type.GameType
 import net.hypixel.data.type.ServerType

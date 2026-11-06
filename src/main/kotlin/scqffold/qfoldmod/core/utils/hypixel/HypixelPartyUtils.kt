@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.hypixel
 
 import net.hypixel.modapi.HypixelModAPI
 import net.hypixel.modapi.packet.impl.clientbound.ClientboundHelloPacket
@@ -7,6 +7,11 @@ import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacke
 import net.hypixel.modapi.packet.impl.serverbound.ServerboundPartyInfoPacket
 import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.core.events.*
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
+import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
+import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
+import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
+import scqffold.qfoldmod.core.utils.minecraft.UuidUtils
 
 data class PartyMemberTransferEvent(val username: String, val location: String) : Event
 
@@ -17,7 +22,7 @@ interface PartyCommandHandler {
 object HypixelPartyUtils {
     private val handlers = mutableListOf<PartyCommandHandler>()
 
-    private val partyMemberTransferRegex = Regex("""^ §9§l» §b(\w+) §eis traveling to §a(.+?) §e§lFOLLOW$""")
+    private val partyMemberTransferRegex = Regex("""^ §9§l» §.(\w+) §eis traveling to §a(.+?) §e§lFOLLOW$""")
     private val partyCommandRegex = Regex("^§9Party §8> (?:§.\\[[A-Za-z]+(?:§.\\+{1,2})?§.] )?(\\w+)§f: !(.+)$")
 
 

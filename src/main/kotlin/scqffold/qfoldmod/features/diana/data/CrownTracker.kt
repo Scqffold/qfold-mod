@@ -1,9 +1,9 @@
 package scqffold.qfoldmod.features.diana.data
 
 import net.minecraft.world.item.ItemStack
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockData
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockUuid
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockData
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockUuid
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 

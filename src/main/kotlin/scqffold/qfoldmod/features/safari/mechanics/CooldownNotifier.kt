@@ -2,9 +2,9 @@ package scqffold.qfoldmod.features.safari.mechanics
 
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.DelayUtils
-import scqffold.qfoldmod.core.utils.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.LocationUtils
+import scqffold.qfoldmod.core.utils.misc.DelayUtils
+import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.safari.SafariFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature

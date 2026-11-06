@@ -1,10 +1,11 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.skyblock
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 
 object DungeonUtils {
     private val P1StartRegex = Regex("^\\[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!$")

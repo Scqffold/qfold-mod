@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.minecraft
 
 import com.google.gson.Gson
 import com.google.gson.JsonObject

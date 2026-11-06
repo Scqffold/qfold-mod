@@ -10,7 +10,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
-import scqffold.qfoldmod.core.utils.ChatUtils
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.gui.FeatureRegistry
 

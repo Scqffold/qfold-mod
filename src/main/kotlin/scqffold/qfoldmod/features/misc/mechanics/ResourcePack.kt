@@ -10,10 +10,10 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.slf4j.LoggerFactory
-import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.core.utils.DelayUtils
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
-import scqffold.qfoldmod.core.utils.LocationUtils
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
+import scqffold.qfoldmod.core.utils.misc.DelayUtils
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
+import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.misc.MiscFeatures
 import scqffold.qfoldmod.features.misc.data.resourcepack.ItemRemaps
 import scqffold.qfoldmod.features.misc.data.resourcepack.ItemWhitelist

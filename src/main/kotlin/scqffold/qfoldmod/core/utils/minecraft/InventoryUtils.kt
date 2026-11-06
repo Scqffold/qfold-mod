@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.minecraft
 
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket

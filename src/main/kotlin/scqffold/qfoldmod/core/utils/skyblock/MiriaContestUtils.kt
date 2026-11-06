@@ -1,8 +1,9 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.skyblock
 
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.utils.minecraft.ScoreboardChangeEvent
 
 data class MiriaBracketChangeEvent(val bracket: String) : Event
 

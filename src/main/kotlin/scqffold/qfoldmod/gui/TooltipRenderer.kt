@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.gui
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import scqffold.qfoldmod.core.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
 
 object TooltipRenderer {
 

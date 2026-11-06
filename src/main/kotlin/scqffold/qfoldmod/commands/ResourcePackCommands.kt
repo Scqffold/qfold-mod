@@ -13,8 +13,8 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.client.Minecraft
 import net.minecraft.core.registries.BuiltInRegistries
-import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
 import scqffold.qfoldmod.features.misc.data.resourcepack.ItemRemaps
 import scqffold.qfoldmod.features.misc.data.resourcepack.ItemWhitelist
 import java.util.concurrent.CompletableFuture

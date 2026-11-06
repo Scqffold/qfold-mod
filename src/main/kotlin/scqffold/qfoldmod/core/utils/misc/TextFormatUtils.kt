@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.misc
 
 object TextFormatUtils {
     private val legacyColorCodeRegex = Regex("§[0-9a-fk-or]")

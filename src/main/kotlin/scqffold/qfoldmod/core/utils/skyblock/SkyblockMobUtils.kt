@@ -1,12 +1,21 @@
-package scqffold.qfoldmod.core.utils
+package scqffold.qfoldmod.core.utils.skyblock
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
+import net.minecraft.network.chat.TextColor
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.utils.misc.DelayUtils
+import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.minecraft.NametagEvent
+import scqffold.qfoldmod.core.utils.minecraft.NametagRemovedEvent
+import scqffold.qfoldmod.core.utils.minecraft.NametagResetEvent
+import java.util.Optional
 import kotlin.math.roundToLong
 
 sealed class MobEvent(val id: Int, val tag: MobNametag) : Event {
@@ -107,13 +116,13 @@ data class MobNametag(
             component.visit(
                 { style, str ->
                     if (str.isEmpty()) {
-                        java.util.Optional.empty()
+                        Optional.empty()
                     } else {
                         runic = str.startsWith("[") && style.color == DARK_PURPLE
-                        java.util.Optional.of(Unit)
+                        Optional.of(Unit)
                     }
                 },
-                net.minecraft.network.chat.Style.EMPTY
+                Style.EMPTY
             )
             return runic
         }

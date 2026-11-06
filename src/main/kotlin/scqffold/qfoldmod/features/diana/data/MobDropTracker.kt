@@ -2,9 +2,9 @@ package scqffold.qfoldmod.features.diana.data
 
 import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.InventoryUpdateEvent
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
-import scqffold.qfoldmod.core.utils.MobDeathEvent
+import scqffold.qfoldmod.core.utils.minecraft.InventoryUpdateEvent
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
+import scqffold.qfoldmod.core.utils.skyblock.MobDeathEvent
 import scqffold.qfoldmod.features.diana.data.DianaDrops.mobDrops
 
 object MobDropTracker {

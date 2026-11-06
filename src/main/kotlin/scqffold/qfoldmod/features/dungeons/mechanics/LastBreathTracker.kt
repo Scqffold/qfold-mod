@@ -4,10 +4,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.world.entity.EntityTypes
-import scqffold.qfoldmod.core.utils.ChatUtils
-import scqffold.qfoldmod.core.utils.DungeonUtils
-import scqffold.qfoldmod.core.utils.ItemUtils.skyblockId
-import scqffold.qfoldmod.core.utils.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
+import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
+import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
+import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.gui.MainFeature
 

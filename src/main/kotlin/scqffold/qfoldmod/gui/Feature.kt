@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.gui
 
 import scqffold.qfoldmod.config.ConfigScope
-import scqffold.qfoldmod.core.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
 import scqffold.qfoldmod.hud.TrackerLine
 
 sealed class Feature {

@@ -3,7 +3,7 @@ package scqffold.qfoldmod.features.diana
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.utils.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.features.diana.data.DianaChatHandler
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData

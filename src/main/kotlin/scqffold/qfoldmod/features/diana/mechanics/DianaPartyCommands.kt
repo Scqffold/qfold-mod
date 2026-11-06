@@ -1,8 +1,8 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
-import scqffold.qfoldmod.core.utils.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.NumberFormatUtils
-import scqffold.qfoldmod.core.utils.PartyCommandHandler
+import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.hypixel.PartyCommandHandler
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.core.utils.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
 import scqffold.qfoldmod.hud.HudRegistry
 import scqffold.qfoldmod.hud.resolveTopLeft
 
