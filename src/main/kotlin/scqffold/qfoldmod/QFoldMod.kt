@@ -15,6 +15,7 @@ import scqffold.qfoldmod.core.utils.minecraft.NametagUtils
 import scqffold.qfoldmod.core.utils.minecraft.ScoreboardUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
+import scqffold.qfoldmod.core.utils.skyblock.SafariUtils
 import scqffold.qfoldmod.core.utils.skyblock.SkyblockDateUtils
 import scqffold.qfoldmod.core.utils.skyblock.SkyblockMobUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
@@ -43,6 +44,7 @@ object QFoldMod : ClientModInitializer {
 		LocationUtils.init()
 		MiriaContestUtils.init()
 		NametagUtils.init()
+		SafariUtils.init()
 		ScoreboardUtils.init()
 		SkyblockDateUtils.init()
 		SkyblockMobUtils.init()

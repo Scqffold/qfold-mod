@@ -1,11 +1,10 @@
 package scqffold.qfoldmod.features.safari.mechanics
 
-import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.misc.DelayUtils
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.hypixel.HypixelPlayerUtils
+import scqffold.qfoldmod.core.utils.misc.DelayUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
+import scqffold.qfoldmod.core.utils.skyblock.SafariEnterEvent
 import scqffold.qfoldmod.features.safari.SafariFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.MainFeature
@@ -45,14 +44,11 @@ object CooldownNotifier {
 
     @Volatile
     private var scheduleToken = 0
-    private val safariEnteredRegex = Regex("""-{29,}\n${HypixelPlayerUtils.PLAYER} entered Critter Safari!\n-{29,}""")
 
     fun init() {
-        onEvent<ChatMessageEvent> { event ->
+        onEvent<SafariEnterEvent> {
             if (!feature.value) return@onEvent
-            if (safariEnteredRegex.containsMatchIn(event.message)) {
-                onSafariEntered()
-            }
+            onSafariEntered()
         }
     }
 
