@@ -3,6 +3,7 @@ package scqffold.qfoldmod.features.safari
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.safari.mechanics.CooldownNotifier
+import scqffold.qfoldmod.features.safari.mechanics.EnterPing
 import scqffold.qfoldmod.gui.Category
 
 object SafariFeatures {
@@ -13,15 +14,17 @@ object SafariFeatures {
 
     val category = Category(
         name = "Safari", listOf(
-            CooldownNotifier.feature
+            CooldownNotifier.feature,
+            EnterPing.feature
         )
     )
 
     fun enable() {
         if (isEnabled) return
-        logger.info("Initializing Foraging features...")
+        logger.info("Initializing Safari features...")
 
         CooldownNotifier.init()
+        EnterPing.init()
 
         isEnabled = true
     }
