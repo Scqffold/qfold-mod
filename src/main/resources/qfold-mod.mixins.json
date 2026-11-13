@@ -5,13 +5,15 @@
   "client": [
     "ClientCommonPacketListenerImplMixin",
     "ClientPacketMixin",
+    "EntityRenderDispatcherMixin",
     "HudMixin",
     "ItemModelResolverMixin",
     "MinecraftMixin",
     "TooltipRenderUtilMixin"
   ],
   "mixins": [
-    "ConnectionMixin"
+    "ConnectionMixin",
+    "ConnectionTraceMixin"
   ],
   "injectors": {
     "defaultRequire": 1
