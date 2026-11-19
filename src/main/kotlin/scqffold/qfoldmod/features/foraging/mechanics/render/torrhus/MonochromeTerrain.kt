@@ -55,11 +55,19 @@ object MonochromeTerrain {
         default = true
     )
 
+    val showHoneyTrees = BoolSubfeature(
+        name = "Show Honey Trees",
+        description = "Keeps the unbreakable honey trees in their normal colors",
+        scope = scope,
+        key = "showHoneyTrees",
+        default = true
+    )
+
     val feature = BoolSubfeature(
         name = "Monochrome Terrain",
         description = "Dims non-tree blocks on the Helix island",
         scope = scope,
-        dropdown = listOf(includeOutside, colorHex, showBeacon)
+        dropdown = listOf(includeOutside, colorHex, showBeacon, showHoneyTrees)
     )
 
     private const val TERRAIN_RESOURCE = "/assets/qfold-mod/helix_terrain.txt"
@@ -85,6 +93,7 @@ object MonochromeTerrain {
     @Volatile private var active = false
     @Volatile private var grayOutside = false
     @Volatile private var keepBeacon = true
+    @Volatile private var keepHoneyTrees = true
     @Volatile private var argb = DEFAULT_ARGB
     @Volatile private var flatQuads: FlatQuads? = null
 
@@ -98,6 +107,7 @@ object MonochromeTerrain {
         val newActive = Render.feature.value && feature.value && LocationUtils.mode == Render.TORRHUS_CANYON_MODE
         val newGrayOutside = includeOutside.value
         val newKeepBeacon = showBeacon.value
+        val newKeepHoneyTrees = showHoneyTrees.value
         val newArgb = parseColor(colorHex.value)
 
         var spriteChanged = false
@@ -110,10 +120,12 @@ object MonochromeTerrain {
         }
 
         val needsRemesh = newActive != active ||
-            (newActive && (newGrayOutside != grayOutside || newKeepBeacon != keepBeacon || newArgb != argb || spriteChanged))
+            (newActive && (newGrayOutside != grayOutside || newKeepBeacon != keepBeacon ||
+                newKeepHoneyTrees != keepHoneyTrees || newArgb != argb || spriteChanged))
         active = newActive
         grayOutside = newGrayOutside
         keepBeacon = newKeepBeacon
+        keepHoneyTrees = newKeepHoneyTrees
         argb = newArgb
         if (needsRemesh) mc.levelExtractor.allChanged()
     }
@@ -149,6 +161,8 @@ object MonochromeTerrain {
         if (keepBeacon && block === Blocks.BEACON) return false
         if (!isAlwaysColored(block) && state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty) return false
         if (x !in X_MIN..X_MAX || z < Z_MIN || z > Z_MAX) return grayOutside
+        // Honey trees are decided by type + region alone; they never reach the terrain-set lookup.
+        if (HoneyTrees.isHoneyBlock(state, x, y, z)) return !keepHoneyTrees
         if (block !in TREE_BLOCKS) return true
         if (y < 0) return true
         return terrain.contains(pack(x, y, z))
