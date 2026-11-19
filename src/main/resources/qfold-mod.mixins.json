@@ -9,6 +9,7 @@
     "HudMixin",
     "ItemModelResolverMixin",
     "MinecraftMixin",
+    "SoundEngineMixin",
     "TooltipRenderUtilMixin"
   ],
   "mixins": [

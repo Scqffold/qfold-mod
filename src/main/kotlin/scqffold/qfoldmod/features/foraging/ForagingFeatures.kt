@@ -4,6 +4,7 @@ import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.foraging.mechanics.HideTreeBlocks
 import scqffold.qfoldmod.features.foraging.mechanics.MiriaContest
+import scqffold.qfoldmod.features.foraging.mechanics.MuteForagingSounds
 import scqffold.qfoldmod.gui.Category
 
 object ForagingFeatures {
@@ -15,7 +16,8 @@ object ForagingFeatures {
     val category = Category(
         name = "Foraging", listOf(
             HideTreeBlocks.feature,
-            MiriaContest.feature
+            MiriaContest.feature,
+            MuteForagingSounds.feature,
         )
     )
 
