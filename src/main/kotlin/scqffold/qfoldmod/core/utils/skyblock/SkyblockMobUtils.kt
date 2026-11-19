@@ -10,8 +10,6 @@ import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.misc.DelayUtils
-import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.minecraft.NametagEvent
 import scqffold.qfoldmod.core.utils.minecraft.NametagRemovedEvent
 import scqffold.qfoldmod.core.utils.minecraft.NametagResetEvent
@@ -96,7 +94,7 @@ data class MobNametag(
 
         private val PATTERN = Regex("""^\[Lv(\d+)]\s*((?:\p{Co}\s*)+)(.+?)(?:\s+($NUM)(?:/($NUM))?\u2764)?\s*$""")
         private val ICON = Regex("""\p{Co}""")
-        private val DARK_PURPLE = net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.DARK_PURPLE)
+        private val DARK_PURPLE = TextColor.fromLegacyFormat(ChatFormatting.DARK_PURPLE)
 
         fun parse(component: Component): MobNametag? {
             val raw = component.string
