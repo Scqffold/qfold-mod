@@ -4,6 +4,7 @@ import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.foraging.mechanics.HideTreeBlocks
 import scqffold.qfoldmod.features.foraging.mechanics.MiriaContest
+import scqffold.qfoldmod.features.foraging.mechanics.render.Render
 import scqffold.qfoldmod.features.foraging.mechanics.MuteForagingSounds
 import scqffold.qfoldmod.gui.Category
 
@@ -17,6 +18,7 @@ object ForagingFeatures {
         name = "Foraging", listOf(
             HideTreeBlocks.feature,
             MiriaContest.feature,
+            Render.feature,
             MuteForagingSounds.feature,
         )
     )
@@ -26,6 +28,7 @@ object ForagingFeatures {
         logger.info("Initializing Foraging features...")
 
         MiriaContest.init()
+        Render.init()
 
         isEnabled = true
     }

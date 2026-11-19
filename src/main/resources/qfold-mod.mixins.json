@@ -4,11 +4,15 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "ClientCommonPacketListenerImplMixin",
+    "ChestRendererMixin",
     "ClientPacketMixin",
     "EntityRenderDispatcherMixin",
     "HudMixin",
     "ItemModelResolverMixin",
     "MinecraftMixin",
+    "SectionCompilerMixin",
+    "SkullBlockRendererMixin",
+    "SodiumChunkMeshingMixin",
     "SoundEngineMixin",
     "TooltipRenderUtilMixin"
   ],
