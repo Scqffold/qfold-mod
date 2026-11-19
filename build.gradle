@@ -22,6 +22,11 @@ loom {
 	}
 }
 
+// Optional dev-only source set (gitignored); absent in clean checkouts.
+if (file('src/dev/dev.gradle').exists()) {
+	apply from: 'src/dev/dev.gradle'
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
