@@ -12,8 +12,7 @@
     "TooltipRenderUtilMixin"
   ],
   "mixins": [
-    "ConnectionMixin",
-    "ConnectionTraceMixin"
+    "ConnectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
