@@ -47,11 +47,19 @@ object MonochromeTerrain {
         default = DEFAULT_HEX
     )
 
+    val showBeacon = BoolSubfeature(
+        name = "Show Beacon",
+        description = "Keeps beacon blocks in their normal colors",
+        scope = scope,
+        key = "showBeacon",
+        default = true
+    )
+
     val feature = BoolSubfeature(
         name = "Monochrome Terrain",
         description = "Dims non-tree blocks on the Helix island",
         scope = scope,
-        dropdown = listOf(includeOutside, colorHex)
+        dropdown = listOf(includeOutside, colorHex, showBeacon)
     )
 
     private const val TERRAIN_RESOURCE = "/assets/qfold-mod/helix_terrain.txt"
@@ -76,6 +84,7 @@ object MonochromeTerrain {
 
     @Volatile private var active = false
     @Volatile private var grayOutside = false
+    @Volatile private var keepBeacon = true
     @Volatile private var argb = DEFAULT_ARGB
     @Volatile private var flatQuads: FlatQuads? = null
 
@@ -88,6 +97,7 @@ object MonochromeTerrain {
     private fun sync(mc: Minecraft) {
         val newActive = Render.feature.value && feature.value && LocationUtils.mode == Render.TORRHUS_CANYON_MODE
         val newGrayOutside = includeOutside.value
+        val newKeepBeacon = showBeacon.value
         val newArgb = parseColor(colorHex.value)
 
         var spriteChanged = false
@@ -100,9 +110,10 @@ object MonochromeTerrain {
         }
 
         val needsRemesh = newActive != active ||
-            (newActive && (newGrayOutside != grayOutside || newArgb != argb || spriteChanged))
+            (newActive && (newGrayOutside != grayOutside || newKeepBeacon != keepBeacon || newArgb != argb || spriteChanged))
         active = newActive
         grayOutside = newGrayOutside
+        keepBeacon = newKeepBeacon
         argb = newArgb
         if (needsRemesh) mc.levelExtractor.allChanged()
     }
@@ -135,6 +146,7 @@ object MonochromeTerrain {
         if (!active) return false
         val block = state.block
         if (block is LiquidBlock) return false
+        if (keepBeacon && block === Blocks.BEACON) return false
         if (!isAlwaysColored(block) && state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty) return false
         if (x !in X_MIN..X_MAX || z < Z_MIN || z > Z_MAX) return grayOutside
         if (block !in TREE_BLOCKS) return true
