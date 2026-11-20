@@ -36,11 +36,17 @@ object ContestPace {
     @Volatile
     private var startTimeMs: Long? = null
 
+    @Volatile
+    private var startChecked = false
+
     private var lastLines: List<String>? = null
     private var edit: SidebarEdit? = null
 
     fun init() {
-        onEvent<MiriaContestStartEvent> { startTimeMs = it.timeMs }
+        onEvent<MiriaContestStartEvent> {
+            startTimeMs = it.timeMs
+            startChecked = false
+        }
     }
 
     @JvmStatic
@@ -86,8 +92,16 @@ object ContestPace {
     }
 
     private const val CONTEST_LENGTH_SECONDS = 19 * 60 + 30
+    private const val MIN_SEEN_LENGTH_SECONDS = 18 * 60 + 30
 
     private fun pace(points: Double, timeLeftSeconds: Int): Double? {
+        if (!startChecked) {
+            startChecked = true
+            val start = startTimeMs
+            if (start != null && (System.currentTimeMillis() - start) / 1000.0 + timeLeftSeconds < MIN_SEEN_LENGTH_SECONDS) {
+                startTimeMs = null
+            }
+        }
         val start = startTimeMs
         val elapsed = if (start != null) (System.currentTimeMillis() - start) / 1000.0
         else (CONTEST_LENGTH_SECONDS - timeLeftSeconds).toDouble()

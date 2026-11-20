@@ -17,7 +17,6 @@ object MiriaContestUtils {
     private val formattingRegex = Regex("§.")
     private val bracketLineRegex = Regex("""^([A-Z]{3,})\s+with\s+([\d,.]+[kKmM]?)""")
     private val collectedLineRegex = Regex("""^Collected:\s+([\d,.]+[kKmM]?)""")
-    // "{Bracket} requires +N" below the top bracket, "+N over {Bracket}" once in it.
     private val requirementLineRegex = Regex("""requires\s+\+[\d,.]+[kKmM]?|^\+[\d,.]+[kKmM]?\s+over\s""")
     private val timeLeftRegex = Regex("""^Miria's Contest (\d{1,2})m(\d{1,2})s$""")
 
@@ -34,9 +33,6 @@ object MiriaContestUtils {
     private var currentBracket: String = NO_BRACKET
 
     @Volatile
-    private var lastBracketDate: String? = null
-
-    @Volatile
     private var hasSeenFirstBracket = false
 
     fun init() {
@@ -44,32 +40,26 @@ object MiriaContestUtils {
             if (LocationUtils.mode != TORRHUS_CANYON_MODE) return@onEvent
 
             val parsed = parseBracket(event.lines)
-            if (parsed != NO_BRACKET) {
-                updateBracket(parsed, SkyblockDateUtils.parseDate(event.lines))
-            }
+            if (parsed != NO_BRACKET) updateBracket(parsed)
         }
 
-        onEvent<DateChangeEvent> { event ->
-            if (event.date != lastBracketDate) {
-                updateBracket(NO_BRACKET, event.date)
-            }
+        onEvent<DateChangeEvent> {
+            currentBracket = NO_BRACKET
+            hasSeenFirstBracket = true
+            EventBus.post(MiriaContestStartEvent(System.currentTimeMillis()))
         }
     }
 
     fun getContestBracket(): String = currentBracket
 
-    private fun updateBracket(newBracket: String, date: String?) {
+    private fun updateBracket(newBracket: String) {
         if (newBracket == currentBracket) return
         currentBracket = newBracket
-        if (newBracket != NO_BRACKET) {
-            lastBracketDate = date
-        }
         if (!hasSeenFirstBracket) {
             hasSeenFirstBracket = true
             return
         }
         EventBus.post(MiriaBracketChangeEvent(newBracket))
-        if (newBracket == NO_BRACKET) EventBus.post(MiriaContestStartEvent(System.currentTimeMillis()))
     }
 
     private fun parseBracket(lines: List<String>): String {
@@ -80,7 +70,6 @@ object MiriaContestUtils {
         return NO_BRACKET
     }
 
-    /** Parses raw sidebar lines (bottom to top, as in ScoreboardUtils.currentLines). */
     fun parseContestLines(lines: List<String>): ContestLines? {
         for (i in lines.indices) {
             val time = timeLeftRegex.find(strip(lines[i])) ?: continue

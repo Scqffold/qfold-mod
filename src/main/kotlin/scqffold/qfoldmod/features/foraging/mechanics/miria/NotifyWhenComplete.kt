@@ -4,7 +4,6 @@ import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.skyblock.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.skyblock.MiriaContestStartEvent
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.TextSubfeature
 
@@ -34,7 +33,7 @@ object NotifyWhenComplete {
 
         onEvent<MiriaBracketChangeEvent> { event ->
             if (!MiriaContest.feature.value) return@onEvent
-            if (event.bracket == MiriaContestUtils.NO_BRACKET || event.bracket == "COMMON" || hasSentDoneMessage) return@onEvent
+            if (event.bracket == "COMMON" || hasSentDoneMessage) return@onEvent
             hasSentDoneMessage = true
             if (feature.value) HypixelPartyUtils.sendPartyChat(notifyText.value)
         }

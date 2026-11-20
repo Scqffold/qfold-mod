@@ -12,7 +12,6 @@ import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.core.utils.skyblock.MiriaBracketChangeEvent
 import scqffold.qfoldmod.core.utils.skyblock.MiriaContestStartEvent
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.TextSubfeature
 
@@ -87,7 +86,7 @@ object Reminder {
         }
 
         onEvent<MiriaBracketChangeEvent> { event ->
-            if (event.bracket != MiriaContestUtils.NO_BRACKET && event.bracket != "COMMON") pendingReminder = false
+            if (event.bracket != "COMMON") pendingReminder = false
         }
 
         onHypixelEventPacket<ClientboundLocationPacket> { _ ->
