@@ -16,10 +16,10 @@ import scqffold.qfoldmod.gui.TextSubfeature
 
 abstract class MonochromeTerrainFeature(
     val scope: ConfigScope,
-    val mode: String,
+    private val mode: String,
     private val islandName: String,
-    val xMin: Int, val xMax: Int,
-    val zMin: Int, val zMax: Int,
+    private val xMin: Int, private val xMax: Int,
+    private val zMin: Int, private val zMax: Int,
 ) {
     val includeOutside = BoolSubfeature(
         name = "Include outside island",
@@ -109,12 +109,9 @@ abstract class MonochromeTerrainFeature(
         return if (shouldGray(state, pos.x, pos.y, pos.z)) common.argb else 0
     }
 
-    fun inBounds(x: Int, z: Int): Boolean = x in xMin..xMax && z in zMin..zMax
+    private fun inBounds(x: Int, z: Int): Boolean = x in xMin..xMax && z in zMin..zMax
 
-    fun treeOf(block: Block): TreeType? = trees.firstOrNull { block in it.blocks }
-
-    fun isHoneyBlock(state: BlockState, x: Int, y: Int, z: Int): Boolean =
-        trees.any { it.isHoneyBlock(state, x, y, z) }
+    private fun treeOf(block: Block): TreeType? = trees.firstOrNull { block in it.blocks }
 
     private fun shouldGray(state: BlockState, x: Int, y: Int, z: Int): Boolean {
         if (!active) return false
@@ -127,7 +124,7 @@ abstract class MonochromeTerrainFeature(
         for (tree in trees) if (tree.isHoneyBlock(state, x, y, z)) return !tree.keepHoney
         val tree = treeOf(block) ?: return true
         if (y < 0) return true
-        val listed = tree.terrain.contains(BlockPos.asLong(x, y, z))
+        val listed = tree.isListed(x, y, z)
         special(tree, listed, x, y, z)?.let { return it }
         return listed || !tree.keepTrees
     }

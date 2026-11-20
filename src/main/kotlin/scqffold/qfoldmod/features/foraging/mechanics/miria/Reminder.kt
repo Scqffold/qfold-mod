@@ -1,24 +1,23 @@
-package scqffold.qfoldmod.features.foraging.mechanics
+package scqffold.qfoldmod.features.foraging.mechanics.miria
 
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
-import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
-import scqffold.qfoldmod.core.utils.skyblock.MiriaBracketChangeEvent
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
 import scqffold.qfoldmod.core.utils.hypixel.PartyMemberTransferEvent
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
-import scqffold.qfoldmod.features.foraging.ForagingFeatures
+import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
+import scqffold.qfoldmod.core.utils.skyblock.MiriaBracketChangeEvent
+import scqffold.qfoldmod.core.utils.skyblock.MiriaContestStartEvent
+import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
 import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
 import scqffold.qfoldmod.gui.TextSubfeature
 
-object MiriaContest {
-    private val scope = ForagingFeatures.scope.child("miriaContest")
+object Reminder {
+    private val scope = MiriaContest.scope
 
     private val reminderText = TextSubfeature(
         name = "Edit text:",
@@ -71,7 +70,7 @@ object MiriaContest {
         key = "sendToParty"
     )
 
-    private val reminder = BoolSubfeature(
+    val feature = BoolSubfeature(
         name = "Reminder",
         description = "Sends a reminder when a new contest starts",
         scope = scope,
@@ -79,59 +78,16 @@ object MiriaContest {
         dropdown = listOf(reminderText, deferReminder, playSound, sendToParty)
     )
 
-    private val notifyText = TextSubfeature(
-        name = "Edit text:",
-        scope = scope,
-        key = "notifyText",
-        default = "Contest done!"
-    )
-
-    private val notifyWhenComplete = BoolSubfeature(
-        name = "Notify party after participating",
-        description = "Tells your party once you have reached uncommon bracket",
-        scope = scope,
-        key = "notifyWhenComplete",
-        dropdown = listOf(notifyText)
-    )
-
-    val feature = MainFeature(
-        name = "Miria Contest",
-        description = "Various features for Miria's contests",
-        scope = scope,
-        dropdown = listOf(reminder, notifyWhenComplete)
-    )
-
-
-    @Volatile
-    private var hasProcessedFirstBracket = false
-
-    @Volatile
-    private var hasSentDoneMessage = false
-
     @Volatile
     private var pendingReminder = false
 
     fun init() {
+        onEvent<MiriaContestStartEvent> {
+            if (MiriaContest.feature.value && feature.value) sendOrDeferReminder()
+        }
+
         onEvent<MiriaBracketChangeEvent> { event ->
-            if (!hasProcessedFirstBracket) {
-                hasProcessedFirstBracket = true
-                return@onEvent
-            }
-
-            if (!feature.value) return@onEvent
-
-            when {
-                event.bracket == MiriaContestUtils.NO_BRACKET -> {
-                    hasSentDoneMessage = false
-                    if (reminder.value) sendOrDeferReminder()
-                }
-
-                event.bracket != "COMMON" && !hasSentDoneMessage -> {
-                    hasSentDoneMessage = true
-                    pendingReminder = false
-                    if (notifyWhenComplete.value) HypixelPartyUtils.sendPartyChat(notifyText.value)
-                }
-            }
+            if (event.bracket != MiriaContestUtils.NO_BRACKET && event.bracket != "COMMON") pendingReminder = false
         }
 
         onHypixelEventPacket<ClientboundLocationPacket> { _ ->

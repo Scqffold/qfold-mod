@@ -39,7 +39,9 @@ abstract class TreeType(
         dropdown = listOf(showTrees, showHoneyTrees)
     )
 
-    @Volatile var terrain: LongOpenHashSet = loadTerrain(terrainResource)
+    private val terrain: LongOpenHashSet = loadTerrain(terrainResource)
+
+    fun isListed(x: Int, y: Int, z: Int): Boolean = terrain.contains(BlockPos.asLong(x, y, z))
 
     @Volatile var keepTrees = true
         private set

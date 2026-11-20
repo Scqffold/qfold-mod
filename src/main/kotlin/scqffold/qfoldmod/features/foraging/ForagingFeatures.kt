@@ -3,7 +3,7 @@ package scqffold.qfoldmod.features.foraging
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.foraging.mechanics.HideTreeBlocks
-import scqffold.qfoldmod.features.foraging.mechanics.MiriaContest
+import scqffold.qfoldmod.features.foraging.mechanics.miria.MiriaContest
 import scqffold.qfoldmod.features.foraging.mechanics.render.Render
 import scqffold.qfoldmod.features.foraging.mechanics.MuteForagingSounds
 import scqffold.qfoldmod.gui.Category
