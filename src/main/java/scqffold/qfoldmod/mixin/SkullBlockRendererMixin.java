@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import scqffold.qfoldmod.features.foraging.mechanics.render.torrhus.MonochromeTerrain;
+import scqffold.qfoldmod.features.foraging.mechanics.render.Render;
 
 @Mixin(SkullBlockRenderer.class)
 public class SkullBlockRendererMixin {
@@ -29,7 +29,7 @@ public class SkullBlockRendererMixin {
     private void qfold$monochromeHead(
             SkullBlockRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
             CallbackInfo ci) {
-        int color = MonochromeTerrain.blockEntityColor(state.blockPos);
+        int color = Render.blockEntityColor(state.blockPos);
         if (color == 0) return;
 
         SkullModelBase model = modelByType.apply(state.skullType);
@@ -37,7 +37,7 @@ public class SkullBlockRendererMixin {
         modelState.animationPos = state.animationProgress;
         poseStack.pushPose();
         poseStack.mulPose(state.transformation);
-        collector.submitModel(model, modelState, poseStack, MonochromeTerrain.flatEntityRenderType(),
+        collector.submitModel(model, modelState, poseStack, Render.flatEntityRenderType(),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, 0, state.breakProgress);
         poseStack.popPose();
         ci.cancel();

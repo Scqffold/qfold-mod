@@ -4,23 +4,14 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel
-import net.minecraft.client.renderer.rendertype.RenderType
-import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.core.BlockPos
-import net.minecraft.data.AtlasIds
-import net.minecraft.resources.Identifier
-import net.minecraft.world.level.EmptyBlockGetter
-import net.minecraft.world.level.block.AbstractChestBlock
-import net.minecraft.world.level.block.AbstractSkullBlock
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.ButtonBlock
-import net.minecraft.world.level.block.FenceGateBlock
 import net.minecraft.world.level.block.LiquidBlock
-import net.minecraft.world.level.block.SignBlock
 import net.minecraft.world.level.block.state.BlockState
 import scqffold.qfoldmod.QFoldMod
 import scqffold.qfoldmod.features.foraging.mechanics.render.FlatQuads
+import scqffold.qfoldmod.features.foraging.mechanics.render.Monochrome
 import scqffold.qfoldmod.features.foraging.mechanics.render.MonochromeModel
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.foraging.mechanics.render.Render
@@ -73,10 +64,6 @@ object MonochromeTerrain {
     private const val TERRAIN_RESOURCE = "/assets/qfold-mod/helix_terrain.txt"
     private const val DEFAULT_ARGB = 0xFF3A3A3A.toInt()
 
-    private val FLAT_SPRITE = Identifier.fromNamespaceAndPath("qfold-mod", "block/monochrome")
-    private val FLAT_TEXTURE = Identifier.fromNamespaceAndPath("qfold-mod", "textures/block/monochrome.png")
-    private val flatEntityRenderType: RenderType by lazy { RenderTypes.entitySolid(FLAT_TEXTURE) }
-
     private const val X_MIN = -770
     private const val X_MAX = -499
     private const val Z_MIN = 127
@@ -108,15 +95,13 @@ object MonochromeTerrain {
         val newGrayOutside = includeOutside.value
         val newKeepBeacon = showBeacon.value
         val newKeepHoneyTrees = showHoneyTrees.value
-        val newArgb = parseColor(colorHex.value)
+        val newArgb = Monochrome.parseColor(colorHex.value, DEFAULT_ARGB)
 
         var spriteChanged = false
         if (newActive) {
-            val sprite = mc.atlasManager.getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(FLAT_SPRITE)
-            if (flatQuads?.sprite !== sprite) {
-                flatQuads = FlatQuads(sprite)
-                spriteChanged = true
-            }
+            val quads = Monochrome.flatQuads(mc, flatQuads)
+            spriteChanged = quads !== flatQuads
+            flatQuads = quads
         }
 
         val needsRemesh = newActive != active ||
@@ -130,11 +115,6 @@ object MonochromeTerrain {
         if (needsRemesh) mc.levelExtractor.allChanged()
     }
 
-    private fun parseColor(hex: String): Int {
-        val rgb = hex.trim().removePrefix("#").toLongOrNull(16) ?: return DEFAULT_ARGB
-        return (0xFF000000 or (rgb and 0xFFFFFF)).toInt()
-    }
-
     @JvmStatic
     fun wrapModel(state: BlockState, x: Int, y: Int, z: Int, model: BlockStateModel): BlockStateModel {
         if (!shouldGray(state, x, y, z)) return model
@@ -142,35 +122,25 @@ object MonochromeTerrain {
         return MonochromeModel(model, quads, argb)
     }
 
-    @JvmStatic
     fun blockEntityColor(pos: BlockPos): Int {
         if (!active) return 0
         val state = Minecraft.getInstance().level?.getBlockState(pos) ?: return 0
-        val block = state.block
-        if (block !is AbstractSkullBlock && block !is AbstractChestBlock<*>) return 0
+        if (!Monochrome.isBlockEntityTarget(state.block)) return 0
         return if (shouldGray(state, pos.x, pos.y, pos.z)) argb else 0
     }
-
-    @JvmStatic
-    fun flatEntityRenderType(): RenderType = flatEntityRenderType
 
     private fun shouldGray(state: BlockState, x: Int, y: Int, z: Int): Boolean {
         if (!active) return false
         val block = state.block
         if (block is LiquidBlock) return false
         if (keepBeacon && block === Blocks.BEACON) return false
-        if (!isAlwaysColored(block) && state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty) return false
+        if (!Monochrome.isAlwaysColored(block) && Monochrome.isCollisionless(state)) return false
         if (x !in X_MIN..X_MAX || z < Z_MIN || z > Z_MAX) return grayOutside
-        // Honey trees are decided by type + region alone; they never reach the terrain-set lookup.
         if (HoneyTrees.isHoneyBlock(state, x, y, z)) return !keepHoneyTrees
         if (block !in TREE_BLOCKS) return true
         if (y < 0) return true
         return terrain.contains(pack(x, y, z))
     }
-
-    fun isAlwaysColored(block: Block): Boolean =
-        block is SignBlock || block is ButtonBlock || block is FenceGateBlock ||
-            block is AbstractSkullBlock || block is AbstractChestBlock<*>
 
     private fun pack(x: Int, y: Int, z: Int): Int = (y * X_SIZE + (x - X_MIN)) * Z_SIZE + (z - Z_MIN)
 

@@ -3,25 +3,9 @@ package scqffold.qfoldmod.features.foraging.mechanics.render.torrhus
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
+import scqffold.qfoldmod.features.foraging.mechanics.render.Region
 
 object HoneyTrees {
-    private class Region(
-        val minX: Int, val maxX: Int,
-        val minY: Int, val maxY: Int,
-        val minZ: Int, val maxZ: Int,
-    ) {
-        fun contains(x: Int, y: Int, z: Int): Boolean =
-            x in minX..maxX && y in minY..maxY && z in minZ..maxZ
-
-        companion object {
-            fun of(x1: Int, x2: Int, y1: Int, y2: Int, z1: Int, z2: Int) = Region(
-                minOf(x1, x2), maxOf(x1, x2),
-                minOf(y1, y2), maxOf(y1, y2),
-                minOf(z1, z2), maxOf(z1, z2),
-            )
-        }
-    }
-
     private val REGIONS: List<Region> = listOf(
         Region.of(-549, -505, 106, 133, 246, 310),
         Region.of(-558, -550, 109, 129, 294, 310),

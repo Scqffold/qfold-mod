@@ -13,7 +13,7 @@ import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import scqffold.qfoldmod.features.foraging.mechanics.render.torrhus.MonochromeTerrain;
+import scqffold.qfoldmod.features.foraging.mechanics.render.Render;
 
 @Mixin(ChestRenderer.class)
 public class ChestRendererMixin {
@@ -27,12 +27,12 @@ public class ChestRendererMixin {
             int lightCoords, int overlayCoords, int tintedColor, SpriteId sprite, SpriteGetter sprites,
             int outlineColor, ModelFeatureRenderer.CrumblingOverlay crumbling, Operation<Void> original,
             @Local(argsOnly = true, name = "state") ChestRenderState state) {
-        int color = MonochromeTerrain.blockEntityColor(state.blockPos);
+        int color = Render.blockEntityColor(state.blockPos);
         if (color == 0) {
             original.call(collector, model, modelState, poseStack, lightCoords, overlayCoords, tintedColor, sprite, sprites, outlineColor, crumbling);
             return;
         }
-        collector.submitModel(model, modelState, poseStack, MonochromeTerrain.flatEntityRenderType(),
+        collector.submitModel(model, modelState, poseStack, Render.flatEntityRenderType(),
                 lightCoords, overlayCoords, color, null, outlineColor, crumbling);
     }
 }

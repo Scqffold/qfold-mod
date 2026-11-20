@@ -2,11 +2,10 @@ package scqffold.qfoldmod.features.foraging.mechanics.render.torrhus
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
-import net.minecraft.core.BlockPos
-import net.minecraft.world.level.EmptyBlockGetter
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.state.BlockState
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
+import scqffold.qfoldmod.features.foraging.mechanics.render.Monochrome
 import scqffold.qfoldmod.features.foraging.mechanics.render.Render
 import scqffold.qfoldmod.gui.BoolSubfeature
 
@@ -32,11 +31,10 @@ object HideCollisionless {
         mc.levelExtractor.allChanged()
     }
 
-    @JvmStatic
     fun shouldHide(state: BlockState): Boolean {
         if (!active) return false
         val block = state.block
-        if (block is LiquidBlock || MonochromeTerrain.isAlwaysColored(block)) return false
-        return state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty
+        if (block is LiquidBlock || Monochrome.isAlwaysColored(block)) return false
+        return Monochrome.isCollisionless(state)
     }
 }
