@@ -22,13 +22,11 @@ object Render {
 
     val moongladeMarsh = Subfeature(
         name = "Moonglade Marsh",
-        description = "Rendering tweaks for Moonglade Marsh",
         dropdown = listOf(MoongladeMonochromeTerrain.feature, MoongladeHideCollisionless.feature)
     )
 
     val torrhusCanyon = Subfeature(
         name = "Torrhus Canyon",
-        description = "Rendering tweaks for Torrhus Canyon",
         dropdown = listOf(TorrhusMonochromeTerrain.feature, TorrhusHideCollisionless.feature)
     )
 
@@ -39,27 +37,31 @@ object Render {
         dropdown = listOf(moongladeMarsh, torrhusCanyon)
     )
 
+    private val monochromeTerrains = listOf(MoongladeMonochromeTerrain, TorrhusMonochromeTerrain)
+    private val hideCollisionless = listOf(MoongladeHideCollisionless, TorrhusHideCollisionless)
+
     fun init() {
-        MoongladeMonochromeTerrain.init()
-        MoongladeHideCollisionless.init()
-        TorrhusMonochromeTerrain.init()
-        TorrhusHideCollisionless.init()
+        monochromeTerrains.forEach { it.init() }
+        hideCollisionless.forEach { it.init() }
     }
 
     @JvmStatic
     fun wrapModel(state: BlockState, x: Int, y: Int, z: Int, model: BlockStateModel): BlockStateModel {
-        if (MoongladeHideCollisionless.shouldHide(state) || TorrhusHideCollisionless.shouldHide(state)) {
-            return HiddenModel(model)
+        if (hideCollisionless.any { it.shouldHide(state) }) return HiddenModel(model)
+        for (terrain in monochromeTerrains) {
+            val wrapped = terrain.wrapModel(state, x, y, z, model)
+            if (wrapped !== model) return wrapped
         }
-        val wrapped = MoongladeMonochromeTerrain.wrapModel(state, x, y, z, model)
-        if (wrapped !== model) return wrapped
-        return TorrhusMonochromeTerrain.wrapModel(state, x, y, z, model)
+        return model
     }
 
     @JvmStatic
     fun blockEntityColor(pos: BlockPos): Int {
-        val color = MoongladeMonochromeTerrain.blockEntityColor(pos)
-        return if (color != 0) color else TorrhusMonochromeTerrain.blockEntityColor(pos)
+        for (terrain in monochromeTerrains) {
+            val color = terrain.blockEntityColor(pos)
+            if (color != 0) return color
+        }
+        return 0
     }
 
     @JvmStatic

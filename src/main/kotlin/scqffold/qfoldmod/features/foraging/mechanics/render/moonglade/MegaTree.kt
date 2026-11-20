@@ -16,6 +16,15 @@ object MegaTree {
         Region.of(-670, -627, 88, 124, -15, 29),
     )
 
-    @JvmStatic
+    @Volatile var keep = true
+        private set
+
+    fun sync(): Boolean {
+        val newKeep = showMegaTree.value
+        val changed = newKeep != keep
+        keep = newKeep
+        return changed
+    }
+
     fun inRegion(x: Int, y: Int, z: Int): Boolean = REGIONS.any { it.contains(x, y, z) }
 }
