@@ -50,6 +50,10 @@ object HypixelPartyUtils {
         }
 
         onEvent<ChatMessageEvent> { event ->
+            if (PartyMessages.isPartyChange(event.message)) {
+                HypixelModAPI.getInstance().sendPacket(ServerboundPartyInfoPacket())
+            }
+
             partyMemberTransferRegex.find(event.message)?.let { match ->
                 val (username, location) = match.destructured
                 EventBus.post(PartyMemberTransferEvent(username, location))

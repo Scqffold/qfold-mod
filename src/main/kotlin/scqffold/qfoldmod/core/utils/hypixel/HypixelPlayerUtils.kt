@@ -6,7 +6,9 @@ data class HypixelPlayer(
 )
 
 object HypixelPlayerUtils {
-    const val PLAYER = """(?:\[[^]]+]\s+)?\w+"""
+    const val RANK = """\[[^\]]+]\s+"""
+    const val NAME = """\w{1,16}"""
+    const val PLAYER = """(?:$RANK)?$NAME"""
 
     private val PARSER_REGEX = Regex("""^(?:\[(?<rank>[^]]+)]\s+)?(?<name>\w+)$""")
 
