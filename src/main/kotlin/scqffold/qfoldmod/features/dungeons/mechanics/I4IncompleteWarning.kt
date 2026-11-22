@@ -15,28 +15,20 @@ import scqffold.qfoldmod.gui.MainFeature
 object I4IncompleteWarning {
     private val scope = DungeonsFeatures.scope.child("i4Warning")
 
-    @Volatile
-    var config: Config = Config()
-
-    data class Config(
-        val sendToParty: Boolean = false
+    private val sendToParty = BoolSubfeature(
+        name = "Send to party chat",
+        scope = scope,
+        key = "sendToParty"
     )
 
     val feature = MainFeature(
         name = "I4 Incomplete Warning",
-        description = "Sends a warning if i4 is not complete in the last section",
+        description = "Sends a warning if I4 is not complete in the last section",
         scope = scope,
-        dropdown = listOf(
-            BoolSubfeature(
-                name = "Send to party chat",
-                scope = scope,
-                key = "sendToParty"
-            )
-        )
+        dropdown = listOf(sendToParty)
     )
 
     fun init() {
-        config = scope.load(Config(), Config::class.java)
         onEvent<Phase3ActionEvent> { event ->
             if (!event.sectionCleared) return@onEvent
             if (event.section != 4) return@onEvent
@@ -50,7 +42,7 @@ object I4IncompleteWarning {
             DelayUtils.runAfterMs(500) {
                 TitleUtils.showTitle(title = "§cI4 Incomplete")
                 SoundUtils.playSound(SoundEvents.NOTE_BLOCK_PLING)
-                if (config.sendToParty) {
+                if (sendToParty.value) {
                     HypixelPartyUtils.sendPartyChat("I4 Incomplete!")
                 }
             }

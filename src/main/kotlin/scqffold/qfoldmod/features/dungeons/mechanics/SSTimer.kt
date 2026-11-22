@@ -15,28 +15,20 @@ import scqffold.qfoldmod.gui.MainFeature
 object SSTimer {
     private val scope = DungeonsFeatures.scope.child("ssTimer")
 
-    @Volatile
-    var config: Config = Config()
-
-    data class Config(
-        val sendToParty: Boolean = false
+    private val sendToParty = BoolSubfeature(
+        name = "Send to party chat",
+        scope = scope,
+        key = "sendToParty"
     )
 
     val feature = MainFeature(
         name = "Simon Says Time",
         description = "Displays simon says completion time in chat",
         scope = scope,
-        dropdown = listOf(
-            BoolSubfeature(
-                name = "Send to party chat",
-                scope = scope,
-                key = "sendToParty"
-            )
-        )
+        dropdown = listOf(sendToParty)
     )
 
     fun init() {
-        config = scope.load(Config(), Config::class.java)
         onEvent<Phase3ActionEvent> { event ->
             if (!event.isDevice) return@onEvent
             if (event.section != 1 || event.outOfSection) return@onEvent
@@ -59,7 +51,7 @@ object SSTimer {
         } else {
             ChatUtils.sendMessage("§aSimon Says completed in §e${NumberFormatUtils.formatMs(ssTime)}s§a.")
         }
-        if (config.sendToParty) {
+        if (sendToParty.value) {
             HypixelPartyUtils.sendPartyChat("Simon Says completed in ${NumberFormatUtils.formatMs(ssTime)}s.")
         }
     }

@@ -16,28 +16,20 @@ import kotlin.math.abs
 object I4Timer {
     private val scope = DungeonsFeatures.scope.child("i4Timer")
 
-    @Volatile
-    var config: Config = Config()
-
-    data class Config(
-        val sendToParty: Boolean = false
+    private val sendToParty = BoolSubfeature(
+        name = "Send to party chat",
+        scope = scope,
+        key = "sendToParty"
     )
 
     val feature = MainFeature(
         name = "I4 Time",
         description = "Displays I4 completion time in chat",
         scope = scope,
-        dropdown = listOf(
-            BoolSubfeature(
-                name = "Send to party chat",
-                scope = scope,
-                key = "sendToParty"
-            )
-        )
+        dropdown = listOf(sendToParty)
     )
 
     fun init() {
-        config = scope.load(Config(), Config::class.java)
         onEvent<Phase3ActionEvent> { event ->
             if (!event.isDevice) return@onEvent
             if (!event.outOfSection) return@onEvent
@@ -59,7 +51,7 @@ object I4Timer {
         }
         val pbSuffix = if (isNewPb) " §7(§d§lPB§r§7)" else ""
         ChatUtils.sendMessage("§aI4 completed in §e${NumberFormatUtils.formatMs(i4Time)}s$pbSuffix§a.")
-        if (config.sendToParty) {
+        if (sendToParty.value) {
             HypixelPartyUtils.sendPartyChat("I4 completed in ${NumberFormatUtils.formatMs(i4Time)}s.")
         }
     }
