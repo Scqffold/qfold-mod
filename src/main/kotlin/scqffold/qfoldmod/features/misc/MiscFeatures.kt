@@ -2,9 +2,7 @@ package scqffold.qfoldmod.features.misc
 
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.features.misc.mechanics.ResourcePack
-import scqffold.qfoldmod.features.misc.mechanics.TempPartyCommands
 import scqffold.qfoldmod.gui.Category
 
 object MiscFeatures {
@@ -22,8 +20,6 @@ object MiscFeatures {
     fun enable() {
         if (isEnabled) return
         logger.info("Initializing Miscellaneous features...")
-
-        HypixelPartyUtils.registerHandler(TempPartyCommands)
 
         isEnabled = true
     }
