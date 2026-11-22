@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.safari.mechanics
 
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
+import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.misc.DelayUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.core.utils.skyblock.SafariEnterEvent
@@ -35,11 +36,17 @@ object CooldownNotifier {
         key = "notInSafari"
     )
 
+    private val sendToParty = BoolSubfeature(
+        name = "Send to to party chat",
+        scope = scope,
+        key = "sendToParty"
+    )
+
     val feature = MainFeature(
         name = "Cooldown Notifier",
         description = "Notifies when Safari warp cooldown is over",
         scope = scope,
-        dropdown = listOf(notifyText, cooldownLength, notInSafari)
+        dropdown = listOf(notifyText, cooldownLength, notInSafari, sendToParty)
     )
 
     @Volatile
@@ -58,7 +65,11 @@ object CooldownNotifier {
             if (scheduleToken != myToken) return@runAfterMs
             if (!feature.value) return@runAfterMs
             if (notInSafari.value && LocationUtils.mode == "safari") return@runAfterMs
-            HypixelPartyUtils.notifyParty(notifyText.value)
+            if (sendToParty.value) {
+                HypixelPartyUtils.notifyParty(notifyText.value)
+            } else {
+                ChatUtils.sendMessage(notifyText.value)
+            }
         }
     }
 }
