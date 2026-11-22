@@ -28,8 +28,8 @@ object ExplosiveShot {
     )
 
     val feature = MainFeature(
-        name = "Announce Explosive Shot",
-        description = "Announces damage dealt per enemy in party chat",
+        name = "Explosive Shot",
+        description = "Calculates explosive shot damage per mob",
         scope = scope,
         dropdown = listOf(onlyInBoss, sendToParty)
     )
