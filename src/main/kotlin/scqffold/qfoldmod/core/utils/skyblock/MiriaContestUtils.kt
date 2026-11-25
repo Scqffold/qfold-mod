@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.core.utils.skyblock
 
+import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
@@ -19,6 +20,7 @@ object MiriaContestUtils {
     private val collectedLineRegex = Regex("""^Collected:\s+([\d,.]+[kKmM]?)""")
     private val requirementLineRegex = Regex("""requires\s+\+[\d,.]+[kKmM]?|^\+[\d,.]+[kKmM]?\s+over\s""")
     private val timeLeftRegex = Regex("""^Miria's Contest (\d{1,2})m(\d{1,2})s$""")
+    private val treeGiftRegex = Regex("""^ {33}TREE GIFT$""")
 
     data class ContestLines(
         val timeLeftSeconds: Int,
@@ -35,6 +37,15 @@ object MiriaContestUtils {
     @Volatile
     private var hasSeenFirstBracket = false
 
+    @Volatile
+    var treeGifts = 0
+        private set
+
+    var sidebarContest: ContestLines? = null
+        private set
+
+    private var lastSidebarLines: List<String>? = null
+
     fun init() {
         onEvent<ScoreboardChangeEvent> { event ->
             if (LocationUtils.mode != TORRHUS_CANYON_MODE) return@onEvent
@@ -43,8 +54,14 @@ object MiriaContestUtils {
             if (parsed != NO_BRACKET) updateBracket(parsed)
         }
 
+        onEvent<ChatMessageEvent> { event ->
+            if (LocationUtils.mode != TORRHUS_CANYON_MODE) return@onEvent
+            if (treeGiftRegex.matches(event.message.replace(formattingRegex, ""))) treeGifts++
+        }
+
         onEvent<DateChangeEvent> {
             currentBracket = NO_BRACKET
+            treeGifts = 0
             hasSeenFirstBracket = true
             EventBus.post(MiriaContestStartEvent(System.currentTimeMillis()))
         }
@@ -68,6 +85,12 @@ object MiriaContestUtils {
             return match.groupValues[1]
         }
         return NO_BRACKET
+    }
+
+    fun updateSidebarContest(rawLinesBottomToTop: List<String>) {
+        if (rawLinesBottomToTop == lastSidebarLines) return
+        lastSidebarLines = rawLinesBottomToTop
+        sidebarContest = if (LocationUtils.mode == TORRHUS_CANYON_MODE) parseContestLines(rawLinesBottomToTop) else null
     }
 
     fun parseContestLines(lines: List<String>): ContestLines? {

@@ -10,12 +10,13 @@ object MiriaContest {
         name = "Miria Contest",
         description = "Various features for Miria's contests",
         scope = scope,
-        dropdown = listOf(Reminder.feature, NotifyWhenComplete.feature, ContestPace.feature)
+        dropdown = listOf(Reminder.feature, NotifyWhenComplete.feature, ContestPace.feature, LogEstimate.feature)
     )
 
     fun init() {
         Reminder.init()
         NotifyWhenComplete.init()
         ContestPace.init()
+        LogEstimate.init()
     }
 }
