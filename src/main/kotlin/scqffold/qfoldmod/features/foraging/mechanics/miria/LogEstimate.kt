@@ -5,7 +5,10 @@ import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
+import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
+import scqffold.qfoldmod.core.utils.skyblock.MiriaContestStartEvent
 import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
+import scqffold.qfoldmod.core.utils.skyblock.TreeGiftEvent
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.NumberSubfeature
 import scqffold.qfoldmod.gui.Subfeature
@@ -58,12 +61,22 @@ object LogEstimate {
     private val formattingRegex = Regex("§.")
     private val finalPointsRegex = Regex("""^\[NPC] Miria: You earned a total of ([\d,]+) points!""")
 
+    @Volatile
+    var treeGifts = 0
+        private set
+
     fun init() {
+        onEvent<TreeGiftEvent> {
+            if (LocationUtils.mode == MiriaContestUtils.TORRHUS_CANYON_MODE) treeGifts++
+        }
+
+        onEvent<MiriaContestStartEvent> { treeGifts = 0 }
+
         onEvent<ChatMessageEvent> { event ->
             if (!isActive() || !endOfContestEstimate.value) return@onEvent
             val match = finalPointsRegex.find(event.message.replace(formattingRegex, "")) ?: return@onEvent
             val points = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return@onEvent
-            val logs = estimateLogs(points, MiriaContestUtils.treeGifts)
+            val logs = estimateLogs(points, treeGifts)
             ChatUtils.sendMessage("§aCollected approximately §6${NumberFormatUtils.formatItemCount(Math.round(logs))} Helix Logs§a.")
         }
     }

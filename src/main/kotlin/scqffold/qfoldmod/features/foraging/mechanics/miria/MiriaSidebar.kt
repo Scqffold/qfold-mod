@@ -73,7 +73,7 @@ object MiriaSidebar {
     }
 
     private fun refreshLines(contest: MiriaContestUtils.ContestLines, pace: Boolean, logs: Boolean) {
-        val treeGifts = MiriaContestUtils.treeGifts
+        val treeGifts = LogEstimate.treeGifts
         if (contest === cachedContest && treeGifts == cachedTreeGifts && pace == cachedPace && logs == cachedLogs) return
         cachedContest = contest
         cachedTreeGifts = treeGifts

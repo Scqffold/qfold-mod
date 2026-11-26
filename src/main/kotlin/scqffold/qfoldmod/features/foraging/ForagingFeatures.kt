@@ -6,6 +6,7 @@ import scqffold.qfoldmod.features.foraging.mechanics.HideTreeBlocks
 import scqffold.qfoldmod.features.foraging.mechanics.miria.MiriaContest
 import scqffold.qfoldmod.features.foraging.mechanics.render.Render
 import scqffold.qfoldmod.features.foraging.mechanics.MuteForagingSounds
+import scqffold.qfoldmod.features.foraging.mechanics.TreeGifts
 import scqffold.qfoldmod.gui.Category
 
 object ForagingFeatures {
@@ -20,6 +21,7 @@ object ForagingFeatures {
             MiriaContest.feature,
             Render.feature,
             MuteForagingSounds.feature,
+            TreeGifts.feature,
         )
     )
 
@@ -29,6 +31,7 @@ object ForagingFeatures {
 
         MiriaContest.init()
         Render.init()
+        TreeGifts.init()
 
         isEnabled = true
     }
