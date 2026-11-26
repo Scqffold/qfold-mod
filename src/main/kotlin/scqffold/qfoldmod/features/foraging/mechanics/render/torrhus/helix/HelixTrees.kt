@@ -13,6 +13,7 @@ object HelixTrees : TreeType(
         Blocks.STRIPPED_BIRCH_WOOD,
         Blocks.STRIPPED_MANGROVE_WOOD,
         Blocks.OAK_LEAVES,
+        Blocks.JUNGLE_LEAVES,
     ),
     honeyBlocks = setOf(
         Blocks.STRIPPED_BIRCH_WOOD,
