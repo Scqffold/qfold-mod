@@ -14,6 +14,7 @@ sealed class Feature {
 
 interface Toggleable {
     val value: Boolean
+    fun toggle(newValue: Boolean)
     fun ensureDefault()
 }
 
@@ -28,7 +29,7 @@ data class MainFeature(
 ) : Feature(), Toggleable {
     override val contentHeight: Int get() = FEATURE_HEIGHT
     override val value: Boolean get() = scope.getValue(key, default)
-    fun toggle(newValue: Boolean) = scope.setValue(key, newValue)
+    override fun toggle(newValue: Boolean) = scope.setValue(key, newValue)
     override fun ensureDefault() = scope.ensureValue(key, default)
 }
 
@@ -58,7 +59,7 @@ data class BoolSubfeature(
     override var expanded: Boolean = false
 ) : Subfeature(name, description, dropdown, expanded), Toggleable {
     override val value: Boolean get() = scope.getValue(key, default)
-    fun toggle(newValue: Boolean) = scope.setValue(key, newValue)
+    override fun toggle(newValue: Boolean) = scope.setValue(key, newValue)
     override fun ensureDefault() = scope.ensureValue(key, default)
 }
 

@@ -7,34 +7,30 @@ object ToggleRenderer {
 
     private const val GAP = 1
 
-    fun drawToggle(graphics: GuiGraphicsExtractor, centerX: Int, centerY: Int, radius: Int, enabled: Boolean, color: Int) {
-        if (enabled) drawRingWithFill(graphics, centerX, centerY, radius, color)
-        else drawRing(graphics, centerX, centerY, radius, color)
-    }
+    private class Span(val dy: Int, val dx1: Int, val dx2: Int)
 
-    private fun drawRing(graphics: GuiGraphicsExtractor, cx: Int, cy: Int, r: Int, color: Int) {
-        val outer = r + 0.5
-        val inner = r - 0.35
-        for (dy in -r..r) {
-            for (dx in -r..r) {
-                val dist = sqrt((dx * dx + dy * dy).toDouble())
-                if (dist <= outer && dist > inner) {
-                    graphics.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color)
-                }
-            }
+    private val spanCache = HashMap<Int, List<Span>>()
+
+    fun drawToggle(graphics: GuiGraphicsExtractor, centerX: Int, centerY: Int, radius: Int, enabled: Boolean, color: Int) {
+        spans(radius, enabled).forEach {
+            graphics.fill(centerX + it.dx1, centerY + it.dy, centerX + it.dx2, centerY + it.dy + 1, color)
         }
     }
 
-    private fun drawRingWithFill(graphics: GuiGraphicsExtractor, cx: Int, cy: Int, r: Int, color: Int) {
-        drawRing(graphics, cx, cy, r, color)
-        val innerR = r - GAP
-        if (innerR > 0) {
-            val threshold = innerR - 0.5
-            for (dy in -innerR..innerR) {
-                for (dx in -innerR..innerR) {
+    private fun spans(r: Int, filled: Boolean) = spanCache.getOrPut(r * 2 + if (filled) 1 else 0) {
+        val outer = r + 0.5
+        val inner = r - 0.35
+        val dot = r - GAP - 0.5
+        buildList {
+            for (dy in -r..r) {
+                var start: Int? = null
+                for (dx in -r..r + 1) {
                     val dist = sqrt((dx * dx + dy * dy).toDouble())
-                    if (dist <= threshold) {
-                        graphics.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color)
+                    val on = dx <= r && ((dist <= outer && dist > inner) || (filled && dist <= dot))
+                    if (on && start == null) start = dx
+                    if (!on && start != null) {
+                        add(Span(dy, start, dx))
+                        start = null
                     }
                 }
             }

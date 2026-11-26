@@ -28,23 +28,12 @@ object FeatureRegistry {
         }
     }
 
-    val masterSnapshot = mapOf(
-        "Diana" to MasterFeatures.category.features
-            .filterIsInstance<MainFeature>()
-            .first { it.name == "Diana" }.value,
-        "Dungeons" to MasterFeatures.category.features
-            .filterIsInstance<MainFeature>()
-            .first { it.name == "Dungeons" }.value,
-        "Foraging" to MasterFeatures.category.features
-            .filterIsInstance<MainFeature>()
-            .first { it.name == "Foraging" }.value,
-        "Safari" to MasterFeatures.category.features
-            .filterIsInstance<MainFeature>()
-            .first { it.name == "Safari" }.value
-    )
+    val masterSnapshot = MasterFeatures.category.features
+        .filterIsInstance<MainFeature>()
+        .associate { it.name to it.value }
 
     fun isCategoryEnabled(category: Category): Boolean {
-        if (category.name == "Master") return true
+        if (category === MasterFeatures.category) return true
         return masterSnapshot[category.name] ?: true
     }
 }
