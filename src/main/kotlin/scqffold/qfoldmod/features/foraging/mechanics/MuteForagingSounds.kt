@@ -21,7 +21,7 @@ object MuteForagingSounds {
 
     val drybark = BoolSubfeature(
         name = "Drybark",
-        description = "Mutes all creaking related sounds",
+        description = "Mutes the drybark attack, idle and door break sounds",
         scope = torrhusScope,
         key = "drybark"
     )
@@ -41,16 +41,18 @@ object MuteForagingSounds {
     private val FORAGING_ISLANDS = setOf("foraging_2", "foraging_3")
 
     private val ITEM_PLOP = SoundEvents.ITEM_PICKUP.location()
-    private val DOOR_BREAK = SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR.location()
+    private val DRYBARK_SOUNDS = setOf(
+        SoundEvents.CREAKING_ATTACK.location(),
+        SoundEvents.CREAKING_AMBIENT.location(),
+        SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR.location(),
+    )
 
     @JvmStatic
     fun shouldMute(soundId: Identifier): Boolean {
         if (!feature.value) return false
         val mode = LocationUtils.mode
         if (soundId == ITEM_PLOP) return itemPlop.value && mode in FORAGING_ISLANDS
-        if (soundId == DOOR_BREAK || (soundId.namespace == "minecraft" && "creaking" in soundId.path)) {
-            return drybark.value && mode == "foraging_3"
-        }
+        if (soundId in DRYBARK_SOUNDS) return drybark.value && mode == "foraging_3"
         return false
     }
 }
