@@ -10,6 +10,7 @@ import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
 import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
+import scqffold.qfoldmod.features.dungeons.mechanics.ShowExtraStats
 import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter
 import scqffold.qfoldmod.gui.Category
 
@@ -28,7 +29,8 @@ object DungeonsFeatures {
                 SSTimer.feature,
                 I4Timer.feature,
                 I4IncompleteWarning.feature,
-                ExplosiveShot.feature
+                ExplosiveShot.feature,
+                ShowExtraStats.feature
             )
         )
     }
@@ -46,6 +48,7 @@ object DungeonsFeatures {
         RTCADisplay.init()
         RTCADisplay.register()
         SSTimer.init()
+        ShowExtraStats.init()
 
         isEnabled = true
     }
