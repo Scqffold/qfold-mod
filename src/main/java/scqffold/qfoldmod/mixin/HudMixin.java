@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter; // Verified name match
-import scqffold.qfoldmod.features.foraging.mechanics.miria.MiriaSidebar;
+import scqffold.qfoldmod.features.foraging.mechanics.contest.ContestSidebar;
 
 @Mixin(Hud.class)
 public class HudMixin {
@@ -37,6 +37,6 @@ public class HudMixin {
 	)
 	private Collection<PlayerScoreEntry> qfold$filterSidebar(Collection<PlayerScoreEntry> entries,
 															  @Local(argsOnly = true, name = "objective") Objective objective) {
-		return MiriaSidebar.filterSidebar(entries, objective);
+		return ContestSidebar.filterSidebar(entries, objective);
 	}
 }

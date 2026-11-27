@@ -13,9 +13,9 @@ import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.minecraft.InventoryUtils
 import scqffold.qfoldmod.core.utils.minecraft.NametagUtils
 import scqffold.qfoldmod.core.utils.minecraft.ScoreboardUtils
+import scqffold.qfoldmod.core.utils.skyblock.ForagingContestUtils
 import scqffold.qfoldmod.core.utils.skyblock.ForagingUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
 import scqffold.qfoldmod.core.utils.skyblock.SafariUtils
 import scqffold.qfoldmod.core.utils.skyblock.SkyblockDateUtils
 import scqffold.qfoldmod.core.utils.skyblock.SkyblockMobUtils
@@ -40,11 +40,11 @@ object QFoldMod : ClientModInitializer {
 		initServerChat()
 		ServerTickEvent.init()
 
+		ForagingContestUtils.init()
 		ForagingUtils.init()
 		HypixelPartyUtils.init()
 		InventoryUtils.init()
 		LocationUtils.init()
-		MiriaContestUtils.init()
 		NametagUtils.init()
 		SafariUtils.init()
 		ScoreboardUtils.init()

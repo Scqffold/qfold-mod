@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
+import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.core.utils.skyblock.ForagingUtils
 import scqffold.qfoldmod.core.utils.skyblock.TreeGiftEvent
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
@@ -85,10 +86,10 @@ object TreeGifts {
             resetPending()
             return true
         }
-        val line = ForagingUtils.strip(message.string)
+        val line = TextFormatUtils.strip(message.string)
 
         if (ForagingUtils.treeGiftTitleRegex.matches(line)) {
-            ChatUtils.removeLastMessageIf { ForagingUtils.treeGiftSeparatorRegex.matches(ForagingUtils.strip(it.string)) }
+            ChatUtils.removeLastMessageIf { ForagingUtils.treeGiftSeparatorRegex.matches(TextFormatUtils.strip(it.string)) }
             inGiftMessage = true
             resetPending()
             return false
@@ -100,7 +101,7 @@ object TreeGifts {
             return false
         }
         if (ForagingUtils.treeGiftRewardsRegex.matches(line)) {
-            pendingHover = ForagingUtils.hoverEventOf(message)
+            pendingHover = ChatUtils.hoverEventOf(message)
             return false
         }
         ForagingUtils.treeGiftSpawnRegex.matchEntire(line)?.let {

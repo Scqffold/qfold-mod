@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.features.foraging.mechanics.miria
+package scqffold.qfoldmod.features.foraging.mechanics.contest
 
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.numbers.BlankFormat
@@ -7,9 +7,9 @@ import net.minecraft.network.chat.numbers.StyledFormat
 import net.minecraft.world.scores.Objective
 import net.minecraft.world.scores.PlayerScoreEntry
 import net.minecraft.world.scores.Scoreboard
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
+import scqffold.qfoldmod.core.utils.skyblock.ForagingContestUtils
 
-object MiriaSidebar {
+object ContestSidebar {
     private const val POINTS_OWNER = "qfold\$points"
     private const val LOG_ESTIMATE_OWNER = "qfold\$logEstimate"
     private const val BOTTOM_SPACER_OWNER = "qfold\$bottomSpacer"
@@ -21,7 +21,7 @@ object MiriaSidebar {
 
     private class Row(val entry: PlayerScoreEntry, val blank: Boolean)
 
-    private var cachedContest: MiriaContestUtils.ContestLines? = null
+    private var cachedContest: ForagingContestUtils.ContestLines? = null
     private var cachedTreeGifts = -1
     private var cachedPace = false
     private var cachedLogs = false
@@ -37,8 +37,8 @@ object MiriaSidebar {
         val scoreboard = objective.scoreboard
         val sorted = entries.filterNot { it.isHidden }.sortedWith(displayOrder)
         val raw = sorted.map { rawLine(it, scoreboard) }
-        MiriaContestUtils.updateSidebarContest(raw.take(15).reversed())
-        val contest = MiriaContestUtils.sidebarContest ?: return entries
+        ForagingContestUtils.updateSidebarContest(raw.take(15).reversed())
+        val contest = ForagingContestUtils.sidebarContest ?: return entries
         refreshLines(contest, pace, logs)
 
         val format = objective.numberFormatOrDefault(StyledFormat.SIDEBAR_DEFAULT)
@@ -72,15 +72,15 @@ object MiriaSidebar {
         }
     }
 
-    private fun refreshLines(contest: MiriaContestUtils.ContestLines, pace: Boolean, logs: Boolean) {
-        val treeGifts = LogEstimate.treeGifts
+    private fun refreshLines(contest: ForagingContestUtils.ContestLines, pace: Boolean, logs: Boolean) {
+        val treeGifts = LogEstimate.treeGifts(contest.contest)
         if (contest === cachedContest && treeGifts == cachedTreeGifts && pace == cachedPace && logs == cachedLogs) return
         cachedContest = contest
         cachedTreeGifts = treeGifts
         cachedPace = pace
         cachedLogs = logs
         if (pace) pointsLine = ContestPace.pointsLine(contest)
-        if (logs) logLine = LogEstimate.estimateLine(contest, treeGifts)
+        if (logs) logLine = LogEstimate.estimateLine(contest)
     }
 
     private fun fake(owner: String, display: Component, score: Component?): PlayerScoreEntry =

@@ -1,7 +1,8 @@
-package scqffold.qfoldmod.features.foraging.mechanics.miria
+package scqffold.qfoldmod.features.foraging.mechanics.contest
 
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import net.minecraft.sounds.SoundEvents
+import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
@@ -9,20 +10,20 @@ import scqffold.qfoldmod.core.utils.hypixel.PartyMemberTransferEvent
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
+import scqffold.qfoldmod.core.utils.skyblock.ContestBracketChangeEvent
+import scqffold.qfoldmod.core.utils.skyblock.ContestStartEvent
+import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
-import scqffold.qfoldmod.core.utils.skyblock.MiriaBracketChangeEvent
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestStartEvent
 import scqffold.qfoldmod.gui.BoolSubfeature
 import scqffold.qfoldmod.gui.TextSubfeature
 
-object Reminder {
-    private val scope = MiriaContest.scope
+class ContestReminder(private val contest: ForagingContest, scope: ConfigScope, defaultText: String) {
 
     private val reminderText = TextSubfeature(
         name = "Edit text:",
         scope = scope,
         key = "reminderText",
-        default = "§cREMINDER: §eMiria's contest!"
+        default = defaultText
     )
 
     private val onlyInSafari = BoolSubfeature(
@@ -81,12 +82,12 @@ object Reminder {
     private var pendingReminder = false
 
     fun init() {
-        onEvent<MiriaContestStartEvent> {
-            if (MiriaContest.feature.value && feature.value) sendOrDeferReminder()
+        onEvent<ContestStartEvent> { event ->
+            if (event.contest == contest && Contests.feature.value && feature.value) sendOrDeferReminder()
         }
 
-        onEvent<MiriaBracketChangeEvent> { event ->
-            if (event.bracket != "COMMON") pendingReminder = false
+        onEvent<ContestBracketChangeEvent> { event ->
+            if (event.contest == contest && event.bracket != "COMMON") pendingReminder = false
         }
 
         onHypixelEventPacket<ClientboundLocationPacket> { _ ->

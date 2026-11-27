@@ -3,7 +3,7 @@ package scqffold.qfoldmod.features.foraging
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.features.foraging.mechanics.HideTreeBlocks
-import scqffold.qfoldmod.features.foraging.mechanics.miria.MiriaContest
+import scqffold.qfoldmod.features.foraging.mechanics.contest.Contests
 import scqffold.qfoldmod.features.foraging.mechanics.render.Render
 import scqffold.qfoldmod.features.foraging.mechanics.MuteForagingSounds
 import scqffold.qfoldmod.features.foraging.mechanics.TreeGifts
@@ -18,7 +18,7 @@ object ForagingFeatures {
     val category = Category(
         name = "Foraging", listOf(
             HideTreeBlocks.feature,
-            MiriaContest.feature,
+            Contests.feature,
             Render.feature,
             MuteForagingSounds.feature,
             TreeGifts.feature,
@@ -29,7 +29,7 @@ object ForagingFeatures {
         if (isEnabled) return
         logger.info("Initializing Foraging features...")
 
-        MiriaContest.init()
+        Contests.init()
         Render.init()
         TreeGifts.init()
 

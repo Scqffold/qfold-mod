@@ -4,23 +4,31 @@ import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.minecraft.ScoreboardChangeEvent
+import java.util.concurrent.ConcurrentHashMap
 
-data class MiriaBracketChangeEvent(val bracket: String) : Event
+enum class ForagingContest(npcName: String, val mode: String) {
+    MIRIA("Miria", "foraging_3"),
+    AGATHA("Agatha", "foraging_2");
 
-data class MiriaContestStartEvent(val timeMs: Long) : Event
+    val timeLeftRegex = Regex("""^$npcName's Contest (\d{1,2})m(\d{1,2})s$""")
+    val finalPointsRegex = Regex("""^\[NPC] $npcName: You earned a total of ([\d,]+) points!""")
+}
 
-object MiriaContestUtils {
+data class ContestBracketChangeEvent(val contest: ForagingContest, val bracket: String) : Event
+
+data class ContestStartEvent(val contest: ForagingContest, val timeMs: Long) : Event
+
+object ForagingContestUtils {
 
     const val NO_BRACKET = "NONE"
-    const val TORRHUS_CANYON_MODE = "foraging_3"
 
     private val formattingRegex = Regex("§.")
     private val bracketLineRegex = Regex("""^([A-Z]{3,})\s+with\s+([\d,.]+[kKmM]?)""")
     private val collectedLineRegex = Regex("""^Collected:\s+([\d,.]+[kKmM]?)""")
     private val requirementLineRegex = Regex("""requires\s+\+[\d,.]+[kKmM]?|^\+[\d,.]+[kKmM]?\s+over\s""")
-    private val timeLeftRegex = Regex("""^Miria's Contest (\d{1,2})m(\d{1,2})s$""")
 
     data class ContestLines(
+        val contest: ForagingContest,
         val timeLeftSeconds: Int,
         val pointsText: String,
         val points: Double,
@@ -29,40 +37,34 @@ object MiriaContestUtils {
         val requirementLine: String?,
     )
 
-    @Volatile
-    private var currentBracket: String = NO_BRACKET
-
-    @Volatile
-    private var hasSeenFirstBracket = false
+    private val currentBrackets = ConcurrentHashMap<ForagingContest, String>()
 
     var sidebarContest: ContestLines? = null
         private set
 
     private var lastSidebarLines: List<String>? = null
 
+    fun contestAt(mode: String?): ForagingContest? = ForagingContest.entries.firstOrNull { it.mode == mode }
+
     fun init() {
         onEvent<ScoreboardChangeEvent> { event ->
-            if (LocationUtils.mode != TORRHUS_CANYON_MODE) return@onEvent
-
+            val contest = contestAt(LocationUtils.mode) ?: return@onEvent
             val parsed = parseBracket(event.lines)
-            if (parsed != NO_BRACKET) updateBracket(parsed)
+            if (parsed != NO_BRACKET) updateBracket(contest, parsed)
         }
 
         onEvent<DateChangeEvent> {
-            currentBracket = NO_BRACKET
-            hasSeenFirstBracket = true
-            EventBus.post(MiriaContestStartEvent(System.currentTimeMillis()))
+            val now = System.currentTimeMillis()
+            for (contest in ForagingContest.entries) {
+                currentBrackets.remove(contest)
+                EventBus.post(ContestStartEvent(contest, now))
+            }
         }
     }
 
-    private fun updateBracket(newBracket: String) {
-        if (newBracket == currentBracket) return
-        currentBracket = newBracket
-        if (!hasSeenFirstBracket) {
-            hasSeenFirstBracket = true
-            return
-        }
-        EventBus.post(MiriaBracketChangeEvent(newBracket))
+    private fun updateBracket(contest: ForagingContest, newBracket: String) {
+        if (currentBrackets.put(contest, newBracket) == newBracket) return
+        EventBus.post(ContestBracketChangeEvent(contest, newBracket))
     }
 
     private fun parseBracket(lines: List<String>): String {
@@ -76,12 +78,12 @@ object MiriaContestUtils {
     fun updateSidebarContest(rawLinesBottomToTop: List<String>) {
         if (rawLinesBottomToTop == lastSidebarLines) return
         lastSidebarLines = rawLinesBottomToTop
-        sidebarContest = if (LocationUtils.mode == TORRHUS_CANYON_MODE) parseContestLines(rawLinesBottomToTop) else null
+        sidebarContest = contestAt(LocationUtils.mode)?.let { parseContestLines(it, rawLinesBottomToTop) }
     }
 
-    fun parseContestLines(lines: List<String>): ContestLines? {
+    fun parseContestLines(contest: ForagingContest, lines: List<String>): ContestLines? {
         for (i in lines.indices) {
-            val time = timeLeftRegex.find(strip(lines[i])) ?: continue
+            val time = contest.timeLeftRegex.find(strip(lines[i])) ?: continue
             val pointsLine = lines.getOrNull(i - 1) ?: return null
             val stripped = strip(pointsLine)
             val bracketMatch = bracketLineRegex.find(stripped)
@@ -91,6 +93,7 @@ object MiriaContestUtils {
             val points = parsePoints(pointsText) ?: return null
             val requirementLine = lines.getOrNull(i - 2)?.takeIf { requirementLineRegex.containsMatchIn(strip(it)) }
             return ContestLines(
+                contest = contest,
                 timeLeftSeconds = time.groupValues[1].toInt() * 60 + time.groupValues[2].toInt(),
                 pointsText = pointsText,
                 points = points,

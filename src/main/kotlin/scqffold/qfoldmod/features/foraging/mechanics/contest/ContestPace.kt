@@ -1,17 +1,18 @@
-package scqffold.qfoldmod.features.foraging.mechanics.miria
+package scqffold.qfoldmod.features.foraging.mechanics.contest
 
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.core.events.onEvent
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestStartEvent
-import scqffold.qfoldmod.core.utils.skyblock.MiriaContestUtils
+import scqffold.qfoldmod.core.utils.skyblock.ContestStartEvent
+import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
+import scqffold.qfoldmod.core.utils.skyblock.ForagingContestUtils
 import scqffold.qfoldmod.gui.BoolSubfeature
 
 object ContestPace {
-    private val scope = MiriaContest.scope.child("contestPace")
+    private val scope = Contests.scope.child("contestPace")
 
     val feature = BoolSubfeature(
         name = "Contest Pace",
-        description = "Estimates your point pace during a Miria contest",
+        description = "Estimates your point pace during a contest",
         scope = scope
     )
 
@@ -30,36 +31,42 @@ object ContestPace {
     private const val CONTEST_LENGTH_SECONDS = 19 * 60 + 30
     private const val MIN_SEEN_LENGTH_SECONDS = 18 * 60 + 30
 
-    @Volatile
-    private var startTimeMs: Long? = null
+    private class StartState {
+        @Volatile
+        var startTimeMs: Long? = null
 
-    @Volatile
-    private var startChecked = false
+        @Volatile
+        var checked = false
+    }
+
+    private val starts = ForagingContest.entries.associateWith { StartState() }
 
     fun init() {
-        onEvent<MiriaContestStartEvent> {
-            startTimeMs = it.timeMs
-            startChecked = false
+        onEvent<ContestStartEvent> {
+            val state = starts.getValue(it.contest)
+            state.startTimeMs = it.timeMs
+            state.checked = false
         }
     }
 
-    fun isActive(): Boolean = MiriaContest.feature.value && feature.value
+    fun isActive(): Boolean = Contests.feature.value && feature.value
 
-    fun pointsLine(lines: MiriaContestUtils.ContestLines): Component {
+    fun pointsLine(lines: ForagingContestUtils.ContestLines): Component {
         val color = lines.bracket?.let { BRACKET_COLORS[it] } ?: NO_BRACKET_COLOR
-        val pace = paceFactor(lines.timeLeftSeconds)?.let { formatPoints(lines.points * it) } ?: "?"
+        val pace = paceFactor(lines.contest, lines.timeLeftSeconds)?.let { formatPoints(lines.points * it) } ?: "?"
         return Component.literal(" $color§l${lines.pointsText} §e($pace)")
     }
 
-    fun paceFactor(timeLeftSeconds: Int): Double? {
-        if (!startChecked) {
-            startChecked = true
-            val start = startTimeMs
+    fun paceFactor(contest: ForagingContest, timeLeftSeconds: Int): Double? {
+        val state = starts.getValue(contest)
+        if (!state.checked) {
+            state.checked = true
+            val start = state.startTimeMs
             if (start != null && (System.currentTimeMillis() - start) / 1000.0 + timeLeftSeconds < MIN_SEEN_LENGTH_SECONDS) {
-                startTimeMs = null
+                state.startTimeMs = null
             }
         }
-        val start = startTimeMs
+        val start = state.startTimeMs
         val elapsed = if (start != null) (System.currentTimeMillis() - start) / 1000.0
         else (CONTEST_LENGTH_SECONDS - timeLeftSeconds).toDouble()
         if (elapsed <= 0) return null
