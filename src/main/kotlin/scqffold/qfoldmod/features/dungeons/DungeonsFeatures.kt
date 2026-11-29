@@ -4,6 +4,7 @@ import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
+import scqffold.qfoldmod.features.dungeons.mechanics.CrystalSpawnTimer
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
 import scqffold.qfoldmod.features.dungeons.mechanics.I4IncompleteWarning
 import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
@@ -23,6 +24,7 @@ object DungeonsFeatures {
     val category: Category by lazy {
         Category(
             "Dungeons", listOf(
+                CrystalSpawnTimer.feature,
                 LastBreathTracker.feature,
                 RTCADisplay.feature,
                 TerminalTitleFilter.feature,
@@ -41,6 +43,7 @@ object DungeonsFeatures {
 
         DungeonUtils.init()
         Phase3Utils.init()
+        CrystalSpawnTimer.init()
         ExplosiveShot.init()
         I4IncompleteWarning.init()
         I4Timer.init()
