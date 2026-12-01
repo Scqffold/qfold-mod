@@ -11,7 +11,6 @@ import scqffold.qfoldmod.features.diana.mechanics.MobTracker
 import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.data.CrownTracker
-import scqffold.qfoldmod.features.diana.data.MobDropTracker
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.mechanics.DianaPartyCommands
 import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
@@ -45,7 +44,6 @@ object DianaFeatures {
         MobData.load()
         DianaPartyCommands.init()
         CrownTracker.init()
-        MobDropTracker.init()
         MobKillTime.init()
         PriceSyncManager.startSyncLoop()
 

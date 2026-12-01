@@ -10,7 +10,6 @@ import scqffold.qfoldmod.core.events.HelmetListener
 import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.initServerChat
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
-import scqffold.qfoldmod.core.utils.minecraft.InventoryUtils
 import scqffold.qfoldmod.core.utils.minecraft.NametagUtils
 import scqffold.qfoldmod.core.utils.minecraft.ScoreboardUtils
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContestUtils
@@ -43,7 +42,6 @@ object QFoldMod : ClientModInitializer {
 		ForagingContestUtils.init()
 		ForagingUtils.init()
 		HypixelPartyUtils.init()
-		InventoryUtils.init()
 		LocationUtils.init()
 		NametagUtils.init()
 		SafariUtils.init()

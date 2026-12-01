@@ -80,6 +80,7 @@ object ProfitTracker {
             ProfitTrackerLine("Manti-core", "MANTI_CORE", labelColor = "§6", dropSource = "Manticore"),
             ProfitTrackerLine("Minos Relic", "MINOS_RELIC", labelColor = "§5", dropSource = "Minos Champion"),
             ProfitTrackerLine("Fateful Stinger", "FATEFUL_STINGER", labelColor = "§6", dropSource = "Manticore"),
+            ProfitTrackerLine("Looting 7", "ENCHANTMENT_LOOTING_NEW_7", labelColor = "§5", dropSource = "Sphinx"),
             ProfitTrackerLine("Brain Food", "BRAIN_FOOD", labelColor = "§5", dropSource = "Sphinx"),
             ProfitTrackerLine("Crown of Greed", "CROWN_OF_GREED", labelColor = "§6", dropSource = "King Minos"),
             ProfitTrackerLine("Daedalus Stick", "DAEDALUS_STICK", labelColor = "§6", dropSource = "Minotaur"),

@@ -46,8 +46,7 @@ object DianaChatHandler {
 
             rareDrop.matchEntire(text)?.let { match ->
                 val rawItem = match.groupValues[1]
-                val item = if (rawItem == "Enchanted Book (Chimera I)") "Chimera" else rawItem
-                val skyblockId = DianaDrops.nameToId[item] ?: return@let
+                val skyblockId = DianaDrops.bookNameToId[rawItem] ?: DianaDrops.nameToId[rawItem] ?: return@let
                 if (skyblockId in DianaDrops.rareDrops) ProfitData.incrementItem(skyblockId)
                 SinceTracker.onDropObtained(skyblockId)
             }

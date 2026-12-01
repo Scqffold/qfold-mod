@@ -9,6 +9,7 @@ object DianaDrops {
         "MANTI_CORE"                    to "Manti-core",
         "MINOS_RELIC"                   to "Minos Relic",
         "FATEFUL_STINGER"               to "Fateful Stinger",
+        "ENCHANTMENT_LOOTING_NEW_7"     to "Looting 7",
         "BRAIN_FOOD"                    to "Brain Food",
         "DAEDALUS_STICK"                to "Daedalus Stick",
         "BRAIDED_GRIFFIN_FEATHER"       to "Braided Griffin Feather",
@@ -25,6 +26,11 @@ object DianaDrops {
     )
 
     val nameToId = idToName.entries.associate { (k, v) -> v to k }
+
+    val bookNameToId = mapOf(
+        "Enchanted Book (Chimera I)" to "ENCHANTMENT_ULTIMATE_CHIMERA_1",
+        "Enchanted Book (Looting VII)" to "ENCHANTMENT_LOOTING_NEW_7"
+    )
 
     val sackNameToIdMap = mapOf(
         "Enchanted Gold Ingot" to "ENCHANTED_GOLD",
@@ -52,6 +58,7 @@ object DianaDrops {
     val bazaarItems = setOf(
         "ENCHANTMENT_ULTIMATE_CHIMERA_1",
         "FATEFUL_STINGER",
+        "ENCHANTMENT_LOOTING_NEW_7",
         "BRAIN_FOOD",
         "DAEDALUS_STICK",
         "BRAIDED_GRIFFIN_FEATHER",
@@ -98,16 +105,12 @@ object DianaDrops {
         "SHARD_KING_MINOS"
     )
 
-    val mobDrops = mapOf(
-        "Minos Hunter" to "HILT_OF_REVELATIONS",
-        "King Minos" to "CROWN_OF_GREED"
-    )
-
     val rareDrops = setOf(
         "SHIMMERING_WOOL",
         "MANTI_CORE",
         "MINOS_RELIC",
         "FATEFUL_STINGER",
+        "ENCHANTMENT_LOOTING_NEW_7",
         "BRAIN_FOOD",
         "DAEDALUS_STICK",
         "ANTIQUE_REMEDIES",
@@ -115,7 +118,9 @@ object DianaDrops {
         "CROCHET_TIGER_PLUSHIE",
         "DWARF_TURTLE_SHELMET",
         "WASHED_UP_SOUVENIR",
-        "ENCHANTMENT_ULTIMATE_CHIMERA_1"
+        "ENCHANTMENT_ULTIMATE_CHIMERA_1",
+        "HILT_OF_REVELATIONS",
+        "CROWN_OF_GREED"
     )
 
     val treasures = setOf(
