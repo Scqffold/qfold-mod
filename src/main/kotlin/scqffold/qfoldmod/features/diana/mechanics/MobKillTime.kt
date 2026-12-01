@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
+import scqffold.qfoldmod.config.diana.DianaPbs
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.onEvent
@@ -34,6 +35,14 @@ object MobKillTime {
         key = "sendToParty"
     )
 
+    val showPbs = BoolSubfeature(
+        name = "Show PBs",
+        description = "Shows your personal best",
+        scope = scope,
+        key = "showPbs",
+        default = true
+    )
+
     private val trackedMobToggles: Map<String, BoolSubfeature> = DianaMobs.rareMobs.associateWith { mob ->
         BoolSubfeature(
             name = mob,
@@ -55,6 +64,7 @@ object MobKillTime {
         scope = scope,
         dropdown = listOf(
             trackedMobs,
+            showPbs,
             sendToParty
         )
     )
@@ -139,12 +149,27 @@ object MobKillTime {
         prune(now)
         val spawn = spawns.remove(event.id) ?: return
 
-        val formattedKillTime = NumberFormatUtils.formatMs(now - spawn.startMs)
+        val killTime = now - spawn.startMs
+        val formattedKillTime = NumberFormatUtils.formatMs(killTime)
         val runicPrefix = if (event.tag.runic) "§5Runic " else ""
 
-        val killTimeMessage = "$runicPrefix§2${spawn.name} §7killed in §e${formattedKillTime}s§7."
-        ChatUtils.sendMessage(killTimeMessage)
-        if (sendToParty.value) sendPartyChat(killTimeMessage)
+        val pbs = DianaPbs.pbData
+        val killTimes = if (event.tag.runic) pbs.runicKillTimes else pbs.killTimes
+        val currentPb = killTimes[spawn.name] ?: -1L
+        val isNewPb = currentPb == -1L || killTime < currentPb
+        if (isNewPb) {
+            val updated = killTimes + (spawn.name to killTime)
+            DianaPbs.savePbs(if (event.tag.runic) pbs.copy(runicKillTimes = updated) else pbs.copy(killTimes = updated))
+        }
+
+        val baseMessage = "$runicPrefix§2${spawn.name} §7killed in §e${formattedKillTime}s"
+        val pbSuffix = when {
+            !showPbs.value -> ""
+            isNewPb -> " §7(§d§lPB!§7)"
+            else -> " §7(${NumberFormatUtils.formatMs(currentPb)}s)"
+        }
+        ChatUtils.sendMessage("$baseMessage$pbSuffix")
+        if (sendToParty.value) sendPartyChat("$baseMessage§7.")
     }
 
     private fun cocooned(mob: String) {

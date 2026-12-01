@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import net.fabricmc.loader.api.FabricLoader
 import scqffold.qfoldmod.config.diana.DianaData
+import scqffold.qfoldmod.config.diana.DianaPbs
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
@@ -40,6 +41,7 @@ object ConfigManager {
         DianaSession.init()
         DianaPrices.init()
         DianaData.init()
+        DianaPbs.init()
         DungeonsPbs.init()
     }
 
