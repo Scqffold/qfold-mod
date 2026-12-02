@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.foraging.mechanics
 
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
+import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.gui.BoolSubfeature
@@ -47,8 +48,11 @@ object MuteForagingSounds {
         SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR.location(),
     )
 
-    @JvmStatic
-    fun shouldMute(soundId: Identifier): Boolean {
+    fun init() {
+        SoundUtils.registerMute { shouldMute(it.identifier) }
+    }
+
+    private fun shouldMute(soundId: Identifier): Boolean {
         if (!feature.value) return false
         val mode = LocationUtils.mode
         if (soundId == ITEM_PLOP) return itemPlop.value && mode in FORAGING_ISLANDS

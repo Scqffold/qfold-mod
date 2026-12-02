@@ -31,6 +31,7 @@ object ForagingFeatures {
 
         Contests.init()
         Render.init()
+        MuteForagingSounds.init()
         TreeGifts.init()
 
         isEnabled = true

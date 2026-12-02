@@ -70,6 +70,7 @@ object TreeGifts {
     private var inBonusGift = false
 
     fun init() {
+        SoundUtils.registerMute { shouldMute(it.identifier) }
         onEvent<TreeGiftEvent> {
             if (!feature.value || !playSound.value) return@onEvent
             SoundUtils.playSound(giftSound, GIFT_VOLUME, GIFT_PITCH)
@@ -160,8 +161,7 @@ object TreeGifts {
         return HoverEvent.ShowText(text)
     }
 
-    @JvmStatic
-    fun shouldMute(soundId: Identifier): Boolean {
+    private fun shouldMute(soundId: Identifier): Boolean {
         if (!feature.value || !muteSounds.value) return false
         return soundId == CREAKING_DEATH && ForagingUtils.isOnForagingIsland()
     }
