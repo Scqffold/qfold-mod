@@ -19,7 +19,6 @@ object SwordBlocking : Feature() {
 
     private val onlyInSkyblock = BoolSetting(
         name = "Only in SkyBlock",
-        description = "Only shows sword blocking while in SkyBlock",
         scope = scope,
         key = "onlyInSkyblock",
         default = false
@@ -27,7 +26,6 @@ object SwordBlocking : Feature() {
 
     private val noBlockRemappedAway = BoolSetting(
         name = "No block when texture remapped away from a sword",
-        description = "Swords remapped to a non-sword texture (Resource Pack remaps) don't block",
         scope = scope,
         key = "noBlockRemappedAway",
         default = true
@@ -35,7 +33,6 @@ object SwordBlocking : Feature() {
 
     private val blockRemappedToSword = BoolSetting(
         name = "Block when texture remapped to sword",
-        description = "Non-sword items remapped to a sword texture (Resource Pack remaps) block",
         scope = scope,
         key = "blockRemappedToSword",
         default = true
@@ -48,7 +45,6 @@ object SwordBlocking : Feature() {
         dropdown = listOf(onlyInSkyblock, noBlockRemappedAway, blockRemappedToSword)
     )
 
-    // Render-only: a real item use would slow the player client-side and desync from the server
     override fun onStart() {
         track(ArmPoseHooks.forceBlock.add { player, stack, hand ->
             val mc = Minecraft.getInstance()
