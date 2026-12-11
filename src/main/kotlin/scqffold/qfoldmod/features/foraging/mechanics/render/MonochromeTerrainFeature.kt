@@ -11,7 +11,7 @@ import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.Setting
-import scqffold.qfoldmod.gui.TextSetting
+import scqffold.qfoldmod.gui.ColorSetting
 
 abstract class MonochromeTerrainFeature(
     val scope: ConfigScope,
@@ -27,7 +27,7 @@ abstract class MonochromeTerrainFeature(
         key = "includeOutside"
     )
 
-    val colorHex = TextSetting(
+    val colorHex = ColorSetting(
         name = "Color",
         description = "RGB hex color for monochrome blocks",
         scope = scope,

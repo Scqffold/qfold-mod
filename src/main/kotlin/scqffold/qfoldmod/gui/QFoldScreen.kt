@@ -8,7 +8,6 @@ import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.gui.textedit.TextEditActions
 import scqffold.qfoldmod.gui.textedit.TextEditState
 import scqffold.qfoldmod.gui.textedit.TextFocusState
@@ -36,10 +35,12 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     private var focusedFeature: TextSetting? = null
     private var focusedEditState: TextEditState = TextEditState()
     private var focusedScrollPx: Int = 0
-    private val MAX_TEXT_INPUT_LENGTH = 24
     private var dropdownOptionHitboxes = listOf<QFoldRenderer.DropdownOptionHitbox>()
     private var openDropdownFeature: DropdownSetting? = null
-    private val optionsAnimProgress = java.util.IdentityHashMap<DropdownSetting, Float>()
+    private val optionsAnimProgress = java.util.IdentityHashMap<Setting, Float>()
+    private var colorPickerHitbox: QFoldRenderer.ColorPickerHitbox? = null
+    private var openColorFeature: ColorSetting? = null
+    private var pickingFeature: ColorSetting? = null
 
     private val modVersion: String = FabricLoader.getInstance()
         .getModContainer("qfold-mod")
@@ -72,6 +73,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     private fun collapseFeature(feature: Setting) {
         feature.expanded = false
         if (feature is DropdownSetting) feature.optionsOpen = false
+        if (feature is ColorSetting) feature.pickerOpen = false
         feature.dropdown.forEach { collapseFeature(it) }
     }
 
@@ -85,6 +87,9 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         }
         if (feature is DropdownSetting) {
             optionsAnimProgress[feature] = approach(optionsAnimProgress.getOrDefault(feature, 0f), feature.optionsOpen)
+        }
+        if (feature is ColorSetting) {
+            optionsAnimProgress[feature] = approach(optionsAnimProgress.getOrDefault(feature, 0f), feature.pickerOpen)
         }
         feature.dropdown.forEach { updateFeatureAnim(it) }
     }
@@ -149,6 +154,17 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         dropdownOptionHitboxes = newDropdownHitboxes
         openDropdownFeature = newOpenFeature
 
+        var newPickerHitbox: QFoldRenderer.ColorPickerHitbox? = null
+        var newColorFeature: ColorSetting? = null
+        featureHitboxes.firstOrNull { it.feature is ColorSetting && it.feature.pickerOpen }?.let { hit ->
+            val feature = hit.feature as ColorSetting
+            val box = hit.textBox ?: return@let
+            newColorFeature = feature
+            newPickerHitbox = QFoldRenderer.drawColorPicker(graphics, box, feature, optionsAnimProgress.getOrDefault(feature, 0f))
+        }
+        colorPickerHitbox = newPickerHitbox
+        openColorFeature = newColorFeature
+
         updateHoverState(mouseX, mouseY)
         hoveredFeature?.let { feature ->
             if (feature.description.isNotBlank()) {
@@ -175,7 +191,8 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val overDropdownBox = hovered != null && hovered.feature is DropdownSetting &&
                 hovered.textBoxContains(mouseX, mouseY)
         val overOpenList = dropdownOptionHitboxes.any { it.rect.contains(mouseX, mouseY) }
-        hoveredFeature = if (overDropdownBox || overOpenList) null else hovered?.feature
+        val overPicker = colorPickerHitbox?.panel?.contains(mouseX, mouseY) == true
+        hoveredFeature = if (overDropdownBox || overOpenList || overPicker) null else hovered?.feature
     }
 
     private fun hitAt(x: Int, y: Int) = featureHitboxes.firstOrNull { it.row.contains(x, y) }
@@ -190,7 +207,8 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         }
 
         val hit = hitAt(mx, my)
-        val clickedOwnBox = hit != null && hit.feature === focusedFeature && hit.textBoxContains(mx, my)
+        val clickedOwnBox = hit != null && hit.feature === focusedFeature && hit.textBoxContains(mx, my) &&
+                hit.swatch?.contains(mx, my) != true
         if (focusedFeature != null && !clickedOwnBox) {
             commitFocusedText()
         }
@@ -206,6 +224,20 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             }
             val insideOwnBox = hit != null && hit.feature === openFeature && hit.textBoxContains(mx, my)
             if (!insideOwnBox) openFeature.optionsOpen = false
+        }
+
+        openColorFeature?.let { openFeature ->
+            val picker = colorPickerHitbox
+            if (picker != null && picker.panel.contains(mx, my)) {
+                val gradient = picker.gradient
+                if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && gradient != null && gradient.contains(mx, my)) {
+                    pickingFeature = openFeature
+                    updatePick(openFeature, gradient, event.x, event.y)
+                }
+                return true
+            }
+            val insideOwnBox = hit != null && hit.feature === openFeature && hit.textBoxContains(mx, my)
+            if (!insideOwnBox) openFeature.pickerOpen = false
         }
 
         QFoldRenderer.categoryAt(layout, categories, mx, my, categoryScrollOffset)?.let { category ->
@@ -226,13 +258,17 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                         val box = hit.textBox
                         if (hit.resetIcon?.contains(mx, my) == true) {
                             f.resetToDefault()
+                        } else if (f is ColorSetting && hit.swatch?.contains(mx, my) == true) {
+                            f.pickerOpen = !f.pickerOpen
                         } else if (box != null && box.contains(mx, my)) {
-                            val displayText = TextFormatUtils.sectionToAmpersand(f.value)
+                            val displayText = f.editText()
                             focusedFeature = f
                             focusedEditState = TextEditState(text = displayText, cursor = displayText.length)
                             focusedScrollPx = 0
                             updateTextScroll()
-                            dragTargetContentX1 = box.x1 + TEXTBOX_TEXT_PADDING
+                            dragTargetContentX1 = box.x1 + QFoldRenderer.textInset(f) + TEXTBOX_TEXT_PADDING
+                            minecraft.textInputManager().setTextInputArea(box.x1, box.y1, box.x2, box.y2)
+                            minecraft.textInputManager().startTextInput(this)
                             val clickedIndex = QFoldRenderer.charIndexAtPixel(displayText, mx - dragTargetContentX1 + focusedScrollPx)
                             focusedEditState = focusedEditState.withCursor(clickedIndex, extendSelection = false)
                         }
@@ -261,7 +297,39 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
     }
 
+    private fun updatePick(feature: ColorSetting, gradient: Rect, x: Double, y: Double) {
+        val u = ((x - gradient.x1) / (gradient.x2 - gradient.x1)).coerceIn(0.0, 1.0)
+        val v = ((y - gradient.y1) / (gradient.y2 - gradient.y1)).coerceIn(0.0, 1.0)
+        val hex = ColorPickerMath.toHex(ColorPickerMath.colorAt(u, v))
+        feature.pickU = u
+        feature.pickV = v
+        feature.pickHex = hex
+        feature.preview = hex
+    }
+
+    // Committed on release only: a config write can be expensive (monochrome colors re-mesh every chunk).
+    private fun commitPick() = endPick(commit = true)
+
+    private fun endPick(commit: Boolean) {
+        val feature = pickingFeature ?: return
+        if (commit) feature.preview?.let { feature.value = it }
+        feature.preview = null
+        pickingFeature = null
+    }
+
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (pickingFeature != null) {
+            commitPick()
+            return true
+        }
+        return super.mouseReleased(event)
+    }
+
     override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        pickingFeature?.let { feature ->
+            colorPickerHitbox?.gradient?.let { updatePick(feature, it, event.x, event.y) }
+            return true
+        }
         if (focusedFeature != null && dragTargetContentX1 >= 0) {
             val mx = event.x.toInt()
             val targetPx = mx - dragTargetContentX1 + focusedScrollPx
@@ -277,17 +345,21 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         val feature = focusedFeature ?: return super.charTyped(event)
         val chars = event.codepointAsString()
         if (feature.isCharAllowed(chars)) {
-            focusedEditState = TextEditActions.insertChars(focusedEditState, chars, MAX_TEXT_INPUT_LENGTH)
+            focusedEditState = TextEditActions.insertChars(focusedEditState, feature.normalizeTyped(chars), feature.maxLength)
             updateTextScroll()
         }
         return true
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
+        if (pickingFeature != null && event.isEscape) {
+            endPick(commit = false)
+            return true
+        }
         if (focusedFeature != null) {
             val keyCode = event.keycode
             if (event.isEscape) {
-                commitFocusedText()
+                endTextEdit(commit = false)
                 return true
             }
             when (keyCode) {
@@ -310,13 +382,21 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         return super.keyPressed(event)
     }
 
-    override fun onClose() {
+    override fun removed() {
+        commitPick()
         commitFocusedText()
-        super.onClose()
+        super.removed()
     }
 
-    private fun commitFocusedText() {
-        focusedFeature?.value = TextFormatUtils.ampersandToSection(focusedEditState.text)
+    private fun commitFocusedText() = endTextEdit(commit = true)
+
+    private fun endTextEdit(commit: Boolean) {
+        val feature = focusedFeature ?: return
+        minecraft.textInputManager().stopTextInput(this)
+        if (commit) {
+            val text = focusedEditState.text
+            if (text.isEmpty()) feature.resetToDefault() else feature.commitEdit(text)
+        }
         focusedFeature = null
         focusedEditState = TextEditState()
         focusedScrollPx = 0

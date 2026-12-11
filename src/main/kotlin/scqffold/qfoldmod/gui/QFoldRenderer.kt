@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.gui
 
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
 import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
@@ -40,10 +41,20 @@ object QFoldRenderer {
     private const val COLOR_DROPDOWN_OPTION_BG = 0xFF191919.toInt()
     private const val COLOR_DROPDOWN_OPTION_BG_SELECTED = 0xFF101010.toInt()
     private const val COLOR_DROPDOWN_OPTION_BG_HOVER = COLOR_DROPDOWN_BG
+    private const val COLOR_PICKER_BORDER = COLOR_TEXTBOX_BORDER
+    private const val COLOR_PICKER_CURSOR = 0xFFFF0000.toInt()
+    private const val PICKER_CURSOR_ARM = 3
 
     private val font get() = HudTextRendererUtils.textRenderer
 
     data class DropdownOptionHitbox(val option: String, val rect: Rect)
+
+    /** [gradient] is null until the opening animation finishes. */
+    data class ColorPickerHitbox(val panel: Rect, val gradient: Rect?)
+
+    fun textInset(feature: TextSetting) = if (feature is ColorSetting) COLOR_TEXT_INSET else 0
+
+    private fun swatchRect(box: Rect) = Rect(box.x1 + 1, box.y1 + 1, box.x1 + 1 + COLOR_SWATCH_SIZE, box.y2 - 1)
 
     private fun drawCentered(graphics: GuiGraphicsExtractor, text: String, x1: Int, x2: Int, y1: Int, height: Int, color: Int) {
         val x = x1 + (x2 - x1 - font.width(text)) / 2
@@ -139,7 +150,7 @@ object QFoldRenderer {
     private fun drawTextBox(
         graphics: GuiGraphicsExtractor, box: Rect,
         value: String, cursorIndex: Int, selection: IntRange?, scrollPx: Int, isFocused: Boolean,
-        showResetIcon: Boolean
+        showResetIcon: Boolean, textInset: Int = 0
     ): Rect? {
         val (boxX1, boxY1, boxX2, boxY2) = box
 
@@ -155,8 +166,8 @@ object QFoldRenderer {
         graphics.fill(boxX1 - 1, boxY1 - 1, boxX2 + 1, boxY2 + 1, COLOR_TEXTBOX_BORDER)
         graphics.fill(boxX1, boxY1, boxX2, boxY2, if (isFocused) COLOR_TEXTBOX_BG_SELECTED else COLOR_TEXTBOX_BG)
 
-        val textX = boxX1 + TEXTBOX_TEXT_PADDING - scrollPx
-        graphics.enableScissor(boxX1 + TEXTBOX_TEXT_PADDING, boxY1, boxX2 - TEXTBOX_TEXT_PADDING, boxY2)
+        val textX = boxX1 + textInset + TEXTBOX_TEXT_PADDING - scrollPx
+        graphics.enableScissor(boxX1 + textInset + TEXTBOX_TEXT_PADDING, boxY1, boxX2 - TEXTBOX_TEXT_PADDING, boxY2)
 
         if (isFocused && selection != null) {
             val startPx = cursorPixelOffset(value, selection.first) + 1
@@ -223,6 +234,56 @@ object QFoldRenderer {
         graphics.disableScissor()
         return hitboxes
     }
+
+    fun drawColorPicker(graphics: GuiGraphicsExtractor, box: Rect, feature: ColorSetting, progress: Float): ColorPickerHitbox? {
+        if (progress <= 0f) return null
+        val (boxX1, _, boxX2, boxY2) = box
+        val panelBottom = boxY2 + (COLOR_PICKER_PANEL_SIZE * progress).toInt()
+
+        graphics.fill(boxX1 - 1, boxY2, boxX2 + 1, panelBottom + 1, COLOR_PICKER_BORDER)
+
+        val gradient = Rect(boxX1, boxY2, boxX2, boxY2 + COLOR_PICKER_PANEL_SIZE)
+
+        graphics.enableScissor(boxX1, boxY2, boxX2, panelBottom)
+        drawPickerGradient(graphics, gradient, feature)
+        graphics.disableScissor()
+
+        val panel = Rect(boxX1 - 1, boxY2, boxX2 + 1, panelBottom + 1)
+        return ColorPickerHitbox(panel, if (progress >= 1f) gradient else null)
+    }
+
+    // Drawn in real screen pixels (pose scaled by 1/guiScale) so the gradient is smooth and the cursor is 1px thin.
+    private fun drawPickerGradient(graphics: GuiGraphicsExtractor, gradient: Rect, feature: ColorSetting) {
+        val scale = Minecraft.getInstance().window.guiScale
+        val x0 = gradient.x1 * scale
+        val y0 = gradient.y1 * scale
+        val w = (gradient.x2 - gradient.x1) * scale
+        val h = (gradient.y2 - gradient.y1) * scale
+        val yMid = y0 + h / 2
+
+        val pose = graphics.pose()
+        pose.pushMatrix()
+        pose.scale(1f / scale, 1f / scale)
+
+        for (i in 0 until w) {
+            val pure = ColorPickerMath.hueColor((i + 0.5) / w) or OPAQUE
+            graphics.fillGradient(x0 + i, y0, x0 + i + 1, yMid, 0xFFFFFFFF.toInt(), pure)
+            graphics.fillGradient(x0 + i, yMid, x0 + i + 1, y0 + h, pure, 0xFF000000.toInt())
+        }
+
+        val hex = feature.displayHex
+        val (u, v) = if (feature.pickHex == hex) feature.pickU to feature.pickV
+        else ColorPickerMath.positionOf(hex.toInt(16))
+        val cx = x0 + (u * w).toInt().coerceIn(0, w - 1)
+        val cy = y0 + (v * h).toInt().coerceIn(0, h - 1)
+        val arm = PICKER_CURSOR_ARM * scale
+        graphics.fill(cx - arm, cy, cx + arm + 1, cy + 1, COLOR_PICKER_CURSOR)
+        graphics.fill(cx, cy - arm, cx + 1, cy + arm + 1, COLOR_PICKER_CURSOR)
+
+        pose.popMatrix()
+    }
+
+    private const val OPAQUE = 0xFF000000.toInt()
 
     private val RESET_ICON_PIXELS = listOf(
         "000000000000",
@@ -408,8 +469,23 @@ object QFoldRenderer {
 
             var textBox: Rect? = null
             var resetIcon: Rect? = null
+            var swatch: Rect? = null
             when (feature) {
                 is Toggleable -> ToggleRenderer.drawToggle(graphics, toggleX, toggleY, radius, feature.value, toggleColor)
+                is ColorSetting -> {
+                    val isFocused = feature === textFocus.feature
+                    val displayValue = if (isFocused) textFocus.buffer else feature.displayHex
+                    val cursor = if (isFocused) textFocus.cursorIndex else displayValue.length
+                    val selection = if (isFocused) textFocus.selection else null
+                    textBox = boxRect(rowX2, rowY1, rowHeight, TEXTBOX_WIDTH)
+                    resetIcon = drawTextBox(
+                        graphics, textBox, displayValue, cursor, selection, 0, isFocused,
+                        showResetIcon = feature.value != feature.default, textInset = COLOR_TEXT_INSET
+                    )
+                    val swatchHex = (if (isFocused) ColorSetting.normalize(textFocus.buffer) else null) ?: feature.displayHex
+                    swatch = swatchRect(textBox)
+                    graphics.fill(swatch.x1, swatch.y1, swatch.x2, swatch.y2, swatchHex.toInt(16) or OPAQUE)
+                }
                 is TextSetting -> {
                     val isFocused = feature === textFocus.feature
                     val displayValue = if (isFocused) textFocus.buffer else TextFormatUtils.sectionToAmpersand(feature.value)
@@ -461,7 +537,7 @@ object QFoldRenderer {
                 }
             }
 
-            hitboxes.add(FeatureHitbox(feature, Rect(rowX1, rowY1, rowX2, rowY2), textBox, resetIcon))
+            hitboxes.add(FeatureHitbox(feature, Rect(rowX1, rowY1, rowX2, rowY2), textBox, resetIcon, swatch))
 
             y = rowY2 + visibleDropH + padding
         }

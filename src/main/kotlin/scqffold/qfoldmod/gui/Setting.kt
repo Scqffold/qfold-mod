@@ -3,6 +3,7 @@ package scqffold.qfoldmod.gui
 import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
+import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.hud.TrackerLine
 
 sealed class Setting {
@@ -78,6 +79,55 @@ open class TextSetting(
 
     open val charFilter: Regex = TEXT_CHAR_REGEX
     open fun isCharAllowed(s: String): Boolean = charFilter.matches(s)
+
+    internal open val maxLength: Int get() = 24
+    internal open fun normalizeTyped(s: String): String = s
+    internal open fun editText(): String = TextFormatUtils.sectionToAmpersand(value)
+    internal open fun commitEdit(text: String) { value = TextFormatUtils.ampersandToSection(text) }
+}
+
+/** RGB color stored as an uppercase "RRGGBB" string. Invalid stored values read as [default]. */
+class ColorSetting(
+    name: String,
+    description: String = "",
+    scope: ConfigScope,
+    key: String = "color",
+    default: String,
+    dropdown: List<Setting> = emptyList(),
+    expanded: Boolean = false
+) : TextSetting(name, description, scope, key, default, dropdown, expanded) {
+    init {
+        require(HEX_COLOR_REGEX.matches(default)) { "ColorSetting default must be uppercase RRGGBB: $default" }
+    }
+
+    var pickerOpen: Boolean = false
+
+    /** Color shown while dragging in the picker; committed on mouse release. */
+    internal var preview: String? = null
+    /** Last picker position and the color it produced, so the cursor stays where it was clicked. */
+    internal var pickU = 0.0
+    internal var pickV = 0.0
+    internal var pickHex: String? = null
+
+    override val charFilter: Regex = HEX_CHAR_REGEX
+    override val maxLength: Int get() = 6
+
+    override var value: String
+        get() = normalize(super.value) ?: default
+        set(v) { normalize(v)?.let { super.value = it } }
+
+    val rgb: Int get() = value.toInt(16)
+
+    internal val displayHex: String get() = preview ?: value
+
+    override fun normalizeTyped(s: String): String = s.uppercase()
+    override fun editText(): String = value
+    override fun commitEdit(text: String) { value = text }
+
+    companion object {
+        fun normalize(raw: String): String? =
+            raw.trim().removePrefix("#").uppercase().takeIf { HEX_COLOR_REGEX.matches(it) }
+    }
 }
 
 class NumberSetting(
@@ -104,6 +154,8 @@ private fun stripLeadingZeros(raw: String): String {
 
 private val TEXT_CHAR_REGEX = Regex("[A-Za-z0-9_ .,!?'-]")
 private val NUMBER_CHAR_REGEX = Regex("[0-9]")
+private val HEX_CHAR_REGEX = Regex("[0-9A-Fa-f]")
+private val HEX_COLOR_REGEX = Regex("[0-9A-F]{6}")
 
 open class DropdownSetting(
     override val name: String,
