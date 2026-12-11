@@ -1,9 +1,8 @@
-package scqffold.qfoldmod.api
+package scqffold.qfoldmod.features.diana.data
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
-import scqffold.qfoldmod.features.diana.data.DianaDrops
-import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.core.lifecycle.Util
+import scqffold.qfoldmod.core.utils.hypixel.HypixelApi
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit

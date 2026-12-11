@@ -1,4 +1,4 @@
-package scqffold.qfoldmod.api
+package scqffold.qfoldmod.core.utils.hypixel
 
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CoroutineScope

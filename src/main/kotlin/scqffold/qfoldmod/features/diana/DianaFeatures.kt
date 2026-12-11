@@ -1,11 +1,11 @@
 package scqffold.qfoldmod.features.diana
 
 import org.slf4j.LoggerFactory
-import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.lifecycle.FeatureCategory
 import scqffold.qfoldmod.features.diana.data.CrownTracker
 import scqffold.qfoldmod.features.diana.data.DianaChatHandler
+import scqffold.qfoldmod.features.diana.data.PriceSyncManager
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.DianaPartyCommands
