@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.commands.QFoldCommands
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.core.addons.AddonRegistry
 import scqffold.qfoldmod.core.events.ClientEvents
 import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.initServerChat
@@ -43,5 +44,7 @@ object QFoldMod : ClientModInitializer {
 		FeatureRegistry.ensureAllDefaults()
 
 		FeatureRegistry.featureCategories.forEach { (_, category) -> if (category.masterOn) category.enable() }
+		FeatureRegistry.watchToggles()
+		AddonRegistry.close()
 	}
 }

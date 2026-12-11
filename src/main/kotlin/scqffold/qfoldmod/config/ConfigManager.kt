@@ -3,6 +3,7 @@ package scqffold.qfoldmod.config
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.loader.api.FabricLoader
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.diana.DianaData
@@ -10,12 +11,22 @@ import scqffold.qfoldmod.config.diana.DianaPbs
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
+import scqffold.qfoldmod.core.events.ListenerList
+import scqffold.qfoldmod.core.events.Subscription
 import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class ConfigManager(private val configFile: File) {
-    var rootJson: JsonObject = JsonObject()
+    @PublishedApi
+    internal var rootJson: JsonObject = JsonObject()
 
-    fun load() {
+    private val changeListeners = ListenerList<(String) -> Unit>()
+    private val pendingJson = AtomicReference<String?>()
+
+    internal fun load() {
         rootJson = if (configFile.exists()) {
             try {
                 gson.fromJson(configFile.readText(), JsonObject::class.java) ?: JsonObject()
@@ -26,24 +37,27 @@ class ConfigManager(private val configFile: File) {
         } else {
             JsonObject()
         }
-        saveToDisk()
+        configFile.writeText(gson.toJson(rootJson))
     }
 
     fun <T> getValue(path: String, default: T): T =
         ConfigFileUtils.getValue(rootJson, path, default)
 
-    fun <T> setValue(path: String, value: T) {
+    internal fun <T> setValue(path: String, value: T) {
         ConfigFileUtils.setValue(rootJson, path, value)
+        changeListeners.forEach { it(path) }
         saveToDisk()
     }
 
+    fun onChange(listener: (path: String) -> Unit): Subscription = changeListeners.add(listener)
+
     inline fun <reified T> hasValue(path: String): Boolean = ConfigFileUtils.hasValue<T>(rootJson, path)
 
-    inline fun <reified T> ensureValue(path: String, default: T) {
+    internal inline fun <reified T> ensureValue(path: String, default: T) {
         if (!hasValue<T>(path)) setValue(path, default)
     }
 
-    fun <T> loadAt(path: String, default: T, type: Class<T>): T {
+    internal fun <T> loadAt(path: String, default: T, type: Class<T>): T {
         val defaultJson = gson.toJsonTree(default).asJsonObject
         val existing = getNestedObject(path)
         deepMergeJson(defaultJson, existing)
@@ -52,7 +66,7 @@ class ConfigManager(private val configFile: File) {
         return gson.fromJson(defaultJson, type)
     }
 
-    fun <T> saveAt(path: String, value: T) {
+    internal fun <T> saveAt(path: String, value: T) {
         val newJson = gson.toJsonTree(value).asJsonObject
         val merged = (getNestedObject(path)?.deepCopy() ?: JsonObject())
         deepMergeJson(merged, newJson)
@@ -71,7 +85,23 @@ class ConfigManager(private val configFile: File) {
         return node
     }
 
-    private fun saveToDisk() = configFile.writeText(gson.toJson(rootJson))
+    private fun saveToDisk() {
+        if (pendingJson.getAndSet(gson.toJson(rootJson)) != null) return
+        try {
+            saveExecutor.execute(::writePending)
+        } catch (_: RejectedExecutionException) {
+            writePending()
+        }
+    }
+
+    private fun writePending() {
+        val json = pendingJson.getAndSet(null) ?: return
+        try {
+            configFile.writeText(json)
+        } catch (e: Exception) {
+            logger.error("Could not save ${configFile.path}", e)
+        }
+    }
 
     data class GuiItem(val x: Int = 0, val y: Int = 0, val scale: Float = 1.0f)
     data class TrackerItem(val x: Int = 0, val y: Int = 0, val scale: Float = 1.0f, val hiddenLines: List<String> = emptyList())
@@ -83,13 +113,21 @@ class ConfigManager(private val configFile: File) {
         private val configDir = FabricLoader.getInstance().configDir.toFile()
         val modSubDir: File = File(configDir, "qfoldmod").also { it.mkdirs() }
 
+        private val saveExecutor = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "qfold-config-save").apply { isDaemon = true }
+        }
+
         val main = ConfigManager(File(modSubDir, "qfoldmod.json"))
 
         val masterToggles = ConfigScope("masterToggles")
         val runtimeToggles = ConfigScope("runtimeToggles")
 
-        fun init() {
+        internal fun init() {
             main.load()
+            ClientLifecycleEvents.CLIENT_STOPPING.register {
+                saveExecutor.shutdown()
+                saveExecutor.awaitTermination(5, TimeUnit.SECONDS)
+            }
 
             DianaSession.init()
             DianaPrices.init()

@@ -115,7 +115,7 @@ object DianaTrackerState : Feature() {
     }
 
     fun tick() {
-        val trackerEnabled = scope.getValue("enabled", default = false)
+        val trackerEnabled = scope.get("enabled", default = false)
         if (!trackerEnabled) {
             if (state != State.STOPPED) stopTimer()
             return

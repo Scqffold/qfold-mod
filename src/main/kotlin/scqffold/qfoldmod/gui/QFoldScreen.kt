@@ -217,7 +217,6 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                 0 -> when (val f = hit.feature) {
                     is Toggleable -> {
                         f.toggle(!f.value)
-                        FeatureRegistry.onToggled(f)
                     }
                     is TextSetting -> {
                         val box = hit.textBox
