@@ -27,6 +27,8 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     private var lastMouseY = -1
     private var scrollOffset = 0
     private var maxScrollOffset = 0
+    private var categoryScrollOffset = 0
+    private var maxCategoryScrollOffset = 0
     private var mouseStillSince = 0L
     private var hoveredFeature: Setting? = null
     private var isHoveringEditHud = false
@@ -101,7 +103,9 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         graphics.fill(0, 0, width, height, 0xAA000000.toInt())
 
         QFoldRenderer.drawMainContainer(graphics, layout, modVersion)
-        QFoldRenderer.drawCategories(graphics, layout, categories, selectedCategory)
+        val categoriesHeight = QFoldRenderer.drawCategories(graphics, layout, categories, selectedCategory, categoryScrollOffset)
+        maxCategoryScrollOffset = maxOf(0, categoriesHeight - (QFoldRenderer.categoriesBottom(layout) - layout.splitY))
+        categoryScrollOffset = categoryScrollOffset.coerceIn(0, maxCategoryScrollOffset)
 
         isHoveringEditHud = QFoldRenderer.editHudButtonRect(layout).contains(mouseX, mouseY)
         QFoldRenderer.drawEditHudButton(graphics, layout, isHoveringEditHud)
@@ -204,7 +208,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
             if (!insideOwnBox) openFeature.optionsOpen = false
         }
 
-        QFoldRenderer.categoryAt(layout, categories, mx, my)?.let { category ->
+        QFoldRenderer.categoryAt(layout, categories, mx, my, categoryScrollOffset)?.let { category ->
             selectedCategory = category
             scrollOffset = 0
             return true
@@ -248,6 +252,10 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (mouseX >= layout.splitX && mouseY > layout.splitY) {
             scrollOffset = (scrollOffset - (scrollY * SCROLL_SPEED).toInt()).coerceIn(0, maxScrollOffset)
+            return true
+        }
+        if (mouseX < layout.splitX && mouseY > layout.splitY && mouseY < QFoldRenderer.categoriesBottom(layout)) {
+            categoryScrollOffset = (categoryScrollOffset - (scrollY * SCROLL_SPEED).toInt()).coerceIn(0, maxCategoryScrollOffset)
             return true
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)

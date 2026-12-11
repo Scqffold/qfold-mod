@@ -24,10 +24,15 @@ object FeatureRegistry {
         get() = coreCategories + AddonRegistry.categories
 
     val categories: List<Category>
-        get() = featureCategories.map { it.first } + MasterFeatures.category
+        get() = coreCategories.map { it.first } + MasterFeatures.category + AddonRegistry.categories.map { it.first }
 
     fun ensureAllDefaults() {
         categories.forEach { ensureFeatureDefaults(it.features) }
+    }
+
+    internal fun ensureDefaults(category: Category, featureCategory: FeatureCategory) {
+        featureCategory.master?.ensureDefault()
+        ensureFeatureDefaults(category.features)
     }
 
     private fun ensureFeatureDefaults(features: List<Setting>) {
@@ -49,7 +54,7 @@ object FeatureRegistry {
     }
 
     fun isCategoryEnabled(category: Category): Boolean {
-        if (category === MasterFeatures.category) return true
+        if (MasterFeatures.isMaster(category)) return true
         return featureCategories.firstOrNull { it.first === category }?.second?.masterOn ?: true
     }
 }

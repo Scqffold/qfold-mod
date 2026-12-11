@@ -84,13 +84,18 @@ object QFoldRenderer {
         drawCentered(graphics, "Edit HUD", 0, layout.splitX, y + 2, EDIT_HUD_HEIGHT, textColor)
     }
 
-    fun categoryAt(layout: QFoldLayout, categories: List<Category>, x: Int, y: Int): Category? {
-        if (x >= layout.splitX || y <= layout.splitY) return null
-        return categories.getOrNull((y - layout.splitY) / CATEGORY_HEIGHT)
+    fun categoriesBottom(layout: QFoldLayout) = editHudButtonRect(layout).y1
+
+    fun categoryAt(layout: QFoldLayout, categories: List<Category>, x: Int, y: Int, scrollOffset: Int): Category? {
+        if (x >= layout.splitX || y <= layout.splitY || y >= categoriesBottom(layout)) return null
+        return categories.getOrNull((y - layout.splitY + scrollOffset) / CATEGORY_HEIGHT)
     }
 
-    fun drawCategories(graphics: GuiGraphicsExtractor, layout: QFoldLayout, categories: List<Category>, selected: Category) {
-        var y = layout.splitY
+    fun drawCategories(
+        graphics: GuiGraphicsExtractor, layout: QFoldLayout, categories: List<Category>, selected: Category, scrollOffset: Int
+    ): Int {
+        graphics.enableScissor(0, layout.splitY + 1, layout.splitX, categoriesBottom(layout))
+        var y = layout.splitY - scrollOffset
         categories.forEach { category ->
             val isSelected = category === selected
             val isEnabled = FeatureRegistry.isCategoryEnabled(category)
@@ -104,7 +109,7 @@ object QFoldRenderer {
             val textColor = when {
                 !isEnabled -> if (isSelected) COLOR_TEXT_DISABLED_SELECTED else COLOR_TEXT_DISABLED
                 !isSelected -> COLOR_TEXT
-                category === MasterFeatures.category -> COLOR_TEXT_MASTER
+                MasterFeatures.isMaster(category) -> COLOR_TEXT_MASTER
                 else -> COLOR_TEXT_SELECTED
             }
 
@@ -112,7 +117,9 @@ object QFoldRenderer {
             drawCentered(graphics, category.name, 0, layout.splitX, y, CATEGORY_HEIGHT, textColor)
             y += CATEGORY_HEIGHT
         }
+        graphics.disableScissor()
         graphics.fill(0, layout.splitY, layout.splitX, layout.splitY + 1, COLOR_DIVIDER)
+        return categories.size * CATEGORY_HEIGHT
     }
 
     private fun drawChevron(graphics: GuiGraphicsExtractor, x: Int, centerY: Int, expanded: Boolean, color: Int) {
@@ -129,7 +136,6 @@ object QFoldRenderer {
         }
     }
 
-    // Returns the reset icon's rect when drawn.
     private fun drawTextBox(
         graphics: GuiGraphicsExtractor, box: Rect,
         value: String, cursorIndex: Int, selection: IntRange?, scrollPx: Int, isFocused: Boolean,
