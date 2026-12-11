@@ -2,6 +2,9 @@ package scqffold.qfoldmod.core.utils.minecraft
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.client.Minecraft
+import scqffold.qfoldmod.core.events.ScreenInitEvent
+import scqffold.qfoldmod.core.events.Subscription
+import scqffold.qfoldmod.core.events.onEvent
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.item.Item
@@ -19,15 +22,17 @@ object MenuScraperUtils {
         targetTitle: String,
         slots: List<Int>,
         onScrapeDone: (List<RawItemSnapshot>) -> Unit
-    ) {
-        ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+    ): Subscription {
+        var cancelled = false
+        val subscription = onEvent<ScreenInitEvent> { event ->
+            val screen = event.screen
             if (screen is AbstractContainerScreen<*>) {
                 val containerScreen = screen
                 if (containerScreen.title.string == targetTitle) {
                     val scrapedSlots = mutableSetOf<Int>()
                     val accumulatedSnapshots = mutableListOf<RawItemSnapshot>()
                     ScreenEvents.beforeExtract(containerScreen).register { _, _, _, _, _ ->
-                        if (scrapedSlots.containsAll(slots)) return@register
+                        if (cancelled || scrapedSlots.containsAll(slots)) return@register
                         val menu = containerScreen.menu
                         if (menu is ChestMenu) {
                             val minecraft = Minecraft.getInstance()
@@ -60,6 +65,10 @@ object MenuScraperUtils {
                     }
                 }
             }
+        }
+        return Subscription {
+            cancelled = true
+            subscription.cancel()
         }
     }
 }

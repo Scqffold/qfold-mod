@@ -1,6 +1,9 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
+import scqffold.qfoldmod.core.events.ScreenInitEvent
+import scqffold.qfoldmod.core.events.onEvent
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
@@ -18,7 +21,7 @@ import java.text.NumberFormat
 import java.util.*
 import kotlin.math.ceil
 
-object RTCADisplay {
+object RTCADisplay : Feature() {
     private val scope = DungeonsFeatures.scope.child("rtcaDisplay")
 
     @Volatile
@@ -51,7 +54,7 @@ object RTCADisplay {
 
     private val displayAsRuns: Boolean get() = displayAsRunsFeature.value
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "RTCA Display",
         description = "Displays optimal XP gain for class average in the Dungeoneering skill menu",
         scope = scope,
@@ -88,13 +91,13 @@ object RTCADisplay {
         config = updated
     }
 
-    fun init() {
+    override fun onStart() {
         config = scope.load(Config(), Config::class.java)
 
-        HudRegistry.registerElement(
+        track(HudRegistry.registerElement(
             id = "rtca_display",
             name = "RTCA Display",
-            feature = feature,
+            feature = setting,
             getX = { screenX() },
             getY = { screenY() },
             getScale = { scale },
@@ -108,11 +111,10 @@ object RTCADisplay {
                     draw(graphics)
                 }
             }
-        )
-    }
+        ))
 
-    fun register() {
-        MenuScraperUtils.registerMenuHook("Dungeoneering", TARGET_SLOTS) { rawSnapshots ->
+        track(MenuScraperUtils.registerMenuHook("Dungeoneering", TARGET_SLOTS) { rawSnapshots ->
+            if (!active) return@registerMenuHook
             val xpLeftMap = mutableMapOf<DungeonsClass, Long>()
             for (snapshot in rawSnapshots) {
                 val cleanName = snapshot.displayName.replace("§[0-9a-fk-orxX]".toRegex(), "").trim()
@@ -128,16 +130,22 @@ object RTCADisplay {
                 updateDisplayLinesCache(optimalPlan)
                 shouldRender = true
             }
-        }
+        })
 
-        ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+        track(onEvent<ScreenInitEvent> { event ->
+            val screen = event.screen
             if (screen.title.string == "Dungeoneering") {
                 ScreenEvents.remove(screen).register {
                     shouldRender = false
                     displayLines = emptyList()
                 }
             }
-        }
+        })
+    }
+
+    override fun onStop() {
+        shouldRender = false
+        displayLines = emptyList()
     }
 
     private fun draw(graphics: GuiGraphicsExtractor) {

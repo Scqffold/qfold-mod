@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import scqffold.qfoldmod.config.diana.DianaPbs
 import scqffold.qfoldmod.core.events.ChatMessageEvent
@@ -19,7 +20,7 @@ import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 import scqffold.qfoldmod.gui.SubSetting
 
-object MobKillTime {
+object MobKillTime : Feature() {
     private const val MAX_TRACK_MS = 60_000L
     private const val TICK_WINDOW = 5
     private const val COCOON_DELAY_TICKS = 128
@@ -58,7 +59,7 @@ object MobKillTime {
         dropdown = trackedMobToggles.values.toList()
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Rare Mob Kill Time",
         description = "Displays time to kill rare mobs in chat",
         scope = scope,
@@ -77,17 +78,21 @@ object MobKillTime {
     private var sphinxStart: Long? = null
     private var ticks = 0L
 
-    fun init() {
+    override fun onStart() {
         reset()
-        onEvent<DianaMobSpawnEvent> { event -> onDianaSpawn(event) }
-        onEvent<MobSpawnEvent> { event -> onMobSpawn(event) }
-        onEvent<MobDeathEvent> { event -> onMobDeath(event) }
-        onEvent<MobCocoonEvent> { event -> DianaMobs.parseDianaMob(event.name)?.let { cocooned(it) } }
-        onHypixelPacket<ClientboundLocationPacket> { reset() }
-        ServerTickEvent.register { tick() }
-        onEvent<ChatMessageEvent> { event ->
-            if (sphinxAnswer.containsMatchIn(event.message)) answer()
-        }
+        track(onEvent<DianaMobSpawnEvent> { event -> if (active) onDianaSpawn(event) })
+        track(onEvent<MobSpawnEvent> { event -> if (active) onMobSpawn(event) })
+        track(onEvent<MobDeathEvent> { event -> if (active) onMobDeath(event) })
+        track(onEvent<MobCocoonEvent> { event -> if (active) DianaMobs.parseDianaMob(event.name)?.let { cocooned(it) } })
+        track(onHypixelPacket<ClientboundLocationPacket> { if (active) reset() })
+        track(ServerTickEvent.register { if (active) tick() })
+        track(onEvent<ChatMessageEvent> { event ->
+            if (active && sphinxAnswer.containsMatchIn(event.message)) answer()
+        })
+    }
+
+    override fun onStop() {
+        reset()
     }
 
     private fun onDianaSpawn(event: DianaMobSpawnEvent) {
@@ -122,7 +127,7 @@ object MobKillTime {
     private fun onMobSpawn(event: MobSpawnEvent) {
         val now = System.currentTimeMillis()
         prune(now)
-        if (!feature.value) return
+        if (!active) return
 
         val name = DianaMobs.parseDianaMob(event.name) ?: return
         if (trackedMobToggles[name]?.value != true) return

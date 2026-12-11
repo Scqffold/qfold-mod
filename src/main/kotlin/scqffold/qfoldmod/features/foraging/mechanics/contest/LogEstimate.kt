@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.foraging.mechanics.contest
 
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
@@ -70,14 +71,15 @@ object LogEstimate {
     @Volatile
     private var treeGiftsByType: Map<ForagingContest, Map<String, Int>> = emptyMap()
 
-    fun init() {
+    fun subscribe(): List<Subscription> = listOf(
         onEvent<TreeGiftEvent> {
+            if (!Contests.active) return@onEvent
             val contest = ForagingContestUtils.contestAt(LocationUtils.mode) ?: return@onEvent
             val counts = treeGiftsByType[contest].orEmpty()
             treeGiftsByType = treeGiftsByType + (contest to counts + (it.treeType to (counts[it.treeType] ?: 0) + 1))
-        }
+        },
 
-        onEvent<ContestStartEvent> { treeGiftsByType = treeGiftsByType - it.contest }
+        onEvent<ContestStartEvent> { if (Contests.active) treeGiftsByType = treeGiftsByType - it.contest },
 
         onEvent<ChatMessageEvent> { event ->
             if (!isActive() || !endOfContestEstimate.value) return@onEvent
@@ -91,9 +93,13 @@ object LogEstimate {
                 return@onEvent
             }
         }
+    )
+
+    fun reset() {
+        treeGiftsByType = emptyMap()
     }
 
-    fun isActive(): Boolean = Contests.feature.value && feature.value
+    fun isActive(): Boolean = Contests.active && feature.value
 
     fun treeGifts(contest: ForagingContest): Int = treeGiftsByType[contest].orEmpty().values.sum()
 

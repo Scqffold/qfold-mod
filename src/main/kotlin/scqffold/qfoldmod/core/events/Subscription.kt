@@ -35,4 +35,15 @@ class ListenerList<L : Any> {
         for (entry in entries) if (!entry.cancelled && predicate(entry.listener)) return true
         return false
     }
+
+    inline fun <R : Any> firstNotNullOrNull(transform: (L) -> R?): R? {
+        for (entry in entries) if (!entry.cancelled) transform(entry.listener)?.let { return it }
+        return null
+    }
+
+    inline fun <R> fold(initial: R, operation: (R, L) -> R): R {
+        var acc = initial
+        for (entry in entries) if (!entry.cancelled) acc = operation(acc, entry.listener)
+        return acc
+    }
 }

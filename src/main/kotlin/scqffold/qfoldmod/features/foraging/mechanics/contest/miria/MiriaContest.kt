@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.foraging.mechanics.contest.miria
 
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
 import scqffold.qfoldmod.features.foraging.mechanics.contest.ContestReminder
 import scqffold.qfoldmod.features.foraging.mechanics.contest.Contests
@@ -15,8 +16,10 @@ object MiriaContest {
         dropdown = listOf(reminder.feature, NotifyWhenComplete.feature)
     )
 
-    fun init() {
-        reminder.init()
-        NotifyWhenComplete.init()
+    fun subscribe(): List<Subscription> = reminder.subscribe() + NotifyWhenComplete.subscribe()
+
+    fun reset() {
+        reminder.reset()
+        NotifyWhenComplete.reset()
     }
 }

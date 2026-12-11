@@ -6,12 +6,13 @@ import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.lifecycle.Util
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 
 data class DianaBurrowEvent(val activeTimeMs: Long) : Event
 data class DianaMobSpawnEvent(val mob: String) : Event
 
-object DianaChatHandler {
+object DianaChatHandler : Util() {
 
     private data class SackDropResult(val itemName: String, val amount: Int)
 
@@ -22,14 +23,22 @@ object DianaChatHandler {
     private val sackItemRegex = Regex("""\+([\d,]+) ([^(]+)""")
     private val shardDrop = Regex("""^§b§lCHARM! §7You charmed the §c§2(?:Blessed|Stalwart|Venerable|Exalted|Empyrean) (.+?) §7and received §a(\d+) """)
 
-    fun init() {
-        onEvent<ChatMessageEvent> { event ->
+    private var dataLoaded = false
+
+    override fun onStart() {
+        if (!dataLoaded) {
+            ProfitData.load()
+            MobData.load()
+            dataLoaded = true
+        }
+        track(onEvent<ChatMessageEvent> { event ->
+            if (!active) return@onEvent
             val text = event.message
 
             if (text.startsWith("You dug out a Griffin Burrow!") ||
                 text.startsWith("You finished the Griffin burrow chain!")
             ) {
-                DianaTrackerState.start()
+                DianaTrackerState.startTimer()
                 DianaTrackerState.onBurrowDug()
                 ProfitData.incrementBurrows()
                 EventBus.post(DianaBurrowEvent(DianaTrackerState.getElapsedMs()))
@@ -54,7 +63,7 @@ object DianaChatHandler {
             dugOut.matchEntire(text)?.let { match ->
                 val isTreasure = match.groupValues[1] == "RARE DROP"
                 val mob = match.groupValues[2]
-                DianaTrackerState.start()
+                DianaTrackerState.startTimer()
                 if (isTreasure) {
                     val skyblockId = DianaDrops.nameToId[mob] ?: return@let
                     if (skyblockId in DianaDrops.treasures) ProfitData.incrementItem(skyblockId)
@@ -74,7 +83,7 @@ object DianaChatHandler {
 
             if (mythFish.matches(text)) ProfitData.incrementItem("MYTH_THE_FISH")
             if (mythDye.matches(text)) ProfitData.incrementItem("DYE_MYTHOLOGICAL")
-        }
+        })
     }
 
     private fun parseSackMessageDirect(message: Component): List<SackDropResult> {

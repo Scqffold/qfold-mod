@@ -1,6 +1,5 @@
 package scqffold.qfoldmod.features.foraging.mechanics.render
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel
 import net.minecraft.core.BlockPos
@@ -69,12 +68,8 @@ abstract class MonochromeTerrainFeature(
     @Volatile private var common = Common(grayOutside = false, keepBeacon = true, argb = DEFAULT_ARGB)
     @Volatile private var flatQuads: FlatQuads? = null
 
-    fun init() {
-        ClientTickEvents.END_CLIENT_TICK.register { sync(it) }
-    }
-
-    private fun sync(mc: Minecraft) {
-        val newActive = Render.feature.value && feature.value && LocationUtils.mode == mode
+    internal fun sync(mc: Minecraft) {
+        val newActive = Render.active && feature.value && LocationUtils.mode == mode
         val newCommon = Common(
             grayOutside = includeOutside.value,
             keepBeacon = showBeacon.value,
@@ -94,6 +89,12 @@ abstract class MonochromeTerrainFeature(
         val needsRemesh = newActive != active || (newActive && changed)
         active = newActive
         if (needsRemesh) mc.levelExtractor.allChanged()
+    }
+
+    internal fun deactivate(): Boolean {
+        val wasActive = active
+        active = false
+        return wasActive
     }
 
     fun wrapModel(state: BlockState, x: Int, y: Int, z: Int, model: BlockStateModel): BlockStateModel {

@@ -3,6 +3,7 @@ package scqffold.qfoldmod.features.foraging.mechanics.contest
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.config.ConfigScope
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
@@ -81,30 +82,34 @@ class ContestReminder(private val contest: ForagingContest, scope: ConfigScope, 
     @Volatile
     private var pendingReminder = false
 
-    fun init() {
+    fun subscribe(): List<Subscription> = listOf(
         onEvent<ContestStartEvent> { event ->
-            if (event.contest == contest && Contests.feature.value && feature.value) sendOrDeferReminder()
-        }
+            if (event.contest == contest && Contests.active && feature.value) sendOrDeferReminder()
+        },
 
         onEvent<ContestBracketChangeEvent> { event ->
-            if (event.contest == contest && event.bracket != "COMMON") pendingReminder = false
-        }
+            if (Contests.active && event.contest == contest && event.bracket != "COMMON") pendingReminder = false
+        },
 
         onHypixelEventPacket<ClientboundLocationPacket> { _ ->
-            if (!pendingReminder) return@onHypixelEventPacket
+            if (!Contests.active || !pendingReminder) return@onHypixelEventPacket
             val handledByLeaderTrigger = (PlayerUtils.username == HypixelPartyUtils.getLeader()) && whenPartyLeaderSwitchesServers.value
             if (deferReminder.value && whenSwitchingServers.value && !handledByLeaderTrigger) {
                 sendReminder(clearPending = !repeatUntilUncommon.value)
             }
-        }
+        },
 
         onEvent<PartyMemberTransferEvent> { event ->
-            if (!pendingReminder) return@onEvent
+            if (!Contests.active || !pendingReminder) return@onEvent
             if (deferReminder.value && whenPartyLeaderSwitchesServers.value &&
                 event.username == HypixelPartyUtils.getLeader()) {
                 sendReminder(clearPending = !repeatUntilUncommon.value)
             }
         }
+    )
+
+    fun reset() {
+        pendingReminder = false
     }
 
     private fun sendOrDeferReminder() {

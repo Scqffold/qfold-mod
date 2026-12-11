@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.foraging.mechanics.contest.miria
 
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.skyblock.ContestBracketChangeEvent
@@ -30,14 +31,18 @@ object NotifyWhenComplete {
     @Volatile
     private var hasSentDoneMessage = false
 
-    fun init() {
-        onEvent<ContestStartEvent> { if (it.contest == ForagingContest.MIRIA) hasSentDoneMessage = false }
+    fun subscribe(): List<Subscription> = listOf(
+        onEvent<ContestStartEvent> { if (Contests.active && it.contest == ForagingContest.MIRIA) hasSentDoneMessage = false },
 
         onEvent<ContestBracketChangeEvent> { event ->
-            if (event.contest != ForagingContest.MIRIA || !Contests.feature.value) return@onEvent
+            if (event.contest != ForagingContest.MIRIA || !Contests.active) return@onEvent
             if (event.bracket == "COMMON" || hasSentDoneMessage) return@onEvent
             hasSentDoneMessage = true
             if (feature.value) HypixelPartyUtils.sendPartyChat(notifyText.value)
         }
+    )
+
+    fun reset() {
+        hasSentDoneMessage = false
     }
 }

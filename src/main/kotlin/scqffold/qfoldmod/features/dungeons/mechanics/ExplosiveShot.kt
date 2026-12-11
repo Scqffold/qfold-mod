@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
@@ -12,7 +13,7 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
 
-object ExplosiveShot {
+object ExplosiveShot : Feature() {
     private val scope = DungeonsFeatures.scope.child("exploShot")
 
     private val onlyInBoss = BoolSetting(
@@ -27,7 +28,7 @@ object ExplosiveShot {
         key = "sendToParty"
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Explosive Shot",
         description = "Calculates explosive shot damage per mob",
         scope = scope,
@@ -38,18 +39,19 @@ object ExplosiveShot {
 
     private val ExplosiveShotRegex = Regex("^Your Explosive Shot hit (\\d+) (?:enemies|enemy) for ([0-9,.]+) damage\\.$")
 
-    fun init() {
-        onEvent<ChatMessageEvent> { event ->
+    override fun onStart() {
+        track(onEvent<ChatMessageEvent> { event ->
+            if (!active) return@onEvent
             val match = ExplosiveShotRegex.find(event.message.trim()) ?: return@onEvent
             val (enemyCountText, totalDamageText) = match.destructured
             val enemyCount = enemyCountText.toIntOrNull() ?: 1
             val totalDamage = totalDamageText.replace(",", "").toDoubleOrNull() ?: 0.0
             handleExplosiveShot(enemyCount, totalDamage)
-        }
+        })
     }
 
     fun handleExplosiveShot(enemyCount: Int, totalDamage: Double) {
-        if (!feature.value) return
+        if (!active) return
         if (onlyInBoss.value && DungeonUtils.phase == 0) return
         if (enemyCount <= 0) return
         val perEnemy = formatter.format(totalDamage / enemyCount)

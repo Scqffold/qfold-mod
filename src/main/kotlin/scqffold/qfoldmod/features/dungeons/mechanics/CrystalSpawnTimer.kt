@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket
 import net.minecraft.world.item.ItemStack
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.DisconnectEvent
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.events.onPacket
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPlayerUtils.NAME
@@ -24,7 +25,7 @@ import scqffold.qfoldmod.hud.HudAnchor
 import scqffold.qfoldmod.hud.HudRegistry
 import java.util.Base64
 
-object CrystalSpawnTimer {
+object CrystalSpawnTimer : Feature() {
     private val scope = DungeonsFeatures.scope.child("crystalSpawnTimer")
 
     private const val DEFAULT_SPAWN_DELAY_MS = "2000"
@@ -53,7 +54,7 @@ object CrystalSpawnTimer {
         default = DEFAULT_SPAWN_DELAY_MS
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Crystal Spawn Timer",
         description = "Displays a timer until the next set of crystal spawns",
         scope = scope,
@@ -66,7 +67,7 @@ object CrystalSpawnTimer {
     @Volatile
     private var spawnAtMs = 0L
 
-    private val headWearers = HashSet<Int>()
+    private val headWearers = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
 
     @Volatile
     private var pickedUpCrystal = false
@@ -85,14 +86,14 @@ object CrystalSpawnTimer {
         config = updated
     }
 
-    fun init() {
+    override fun onStart() {
         config = scope.load(Config(), Config::class.java)
 
-        HudRegistry.registerElement(
+        track(HudRegistry.registerElement(
             id = "crystal_spawn_timer",
             name = "Crystal Spawn Timer",
             anchor = HudAnchor.CENTER,
-            feature = feature,
+            feature = setting,
             getX = { screenX() },
             getY = { screenY() },
             getScale = { scale },
@@ -106,35 +107,42 @@ object CrystalSpawnTimer {
             getWidth = { (HudTextRendererUtils.textRenderer.width(text(msLeft())) * scale).toInt() },
             getHeight = { (HudTextRendererUtils.textRenderer.lineHeight * scale).toInt() },
             draw = { graphics -> draw(graphics) }
-        )
+        ))
 
-        onPacket<ClientboundSetEquipmentPacket> { packet ->
-            if (DungeonUtils.phase != 1) return@onPacket
+        track(onPacket<ClientboundSetEquipmentPacket> { packet ->
+            if (!active || DungeonUtils.phase != 1) return@onPacket
             if (packet.slots.none { isLaserHead(it.second) }) {
                 headWearers.remove(packet.entity)
                 return@onPacket
             }
             if (headWearers.add(packet.entity)) spawnAtMs = System.currentTimeMillis() + spawnDelayMs
-        }
+        })
 
-        onPacket<ClientboundRemoveEntitiesPacket> { packet ->
+        track(onPacket<ClientboundRemoveEntitiesPacket> { packet ->
+            if (!active) return@onPacket
             packet.entityIds.forEach { headWearers.remove(it) }
-        }
+        })
 
-        onEvent<ChatMessageEvent> { event ->
-            if (DungeonUtils.phase != 1) return@onEvent
+        track(onEvent<ChatMessageEvent> { event ->
+            if (!active || DungeonUtils.phase != 1) return@onEvent
             val message = event.message.trim()
             val pickup = pickupRegex.matchEntire(message) ?: return@onEvent
             if (pickup.groupValues[1] == PlayerUtils.username) pickedUpCrystal = true
-        }
+        })
 
-        onEvent<Floor7PhaseEvent> { event ->
-            if (event.phase != 1) return@onEvent
+        track(onEvent<Floor7PhaseEvent> { event ->
+            if (!active || event.phase != 1) return@onEvent
             pickedUpCrystal = false
             headWearers.clear()
-        }
+        })
 
-        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> spawnAtMs = 0L }
+        track(onEvent<DisconnectEvent> { if (active) spawnAtMs = 0L })
+    }
+
+    override fun onStop() {
+        spawnAtMs = 0L
+        pickedUpCrystal = false
+        headWearers.clear()
     }
 
     fun isLaserHead(stack: ItemStack): Boolean {
@@ -155,7 +163,7 @@ object CrystalSpawnTimer {
             drawText(graphics, text(ms))
             return
         }
-        if (!feature.value || ms <= 0 || DungeonUtils.phase != 1) return
+        if (!active || ms <= 0 || DungeonUtils.phase != 1) return
         if (onlyIfPickedUp.value && !pickedUpCrystal) return
         drawText(graphics, text(ms))
     }

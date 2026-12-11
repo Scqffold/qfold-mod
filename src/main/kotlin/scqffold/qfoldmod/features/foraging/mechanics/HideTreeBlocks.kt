@@ -1,5 +1,7 @@
 package scqffold.qfoldmod.features.foraging.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
+import scqffold.qfoldmod.core.mixinhelpers.EntityRenderHooks
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.block.Block
@@ -8,10 +10,10 @@ import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.gui.MainSetting
 
-object HideTreeBlocks {
+object HideTreeBlocks : Feature() {
     private val scope = ForagingFeatures.scope.child("hideTreeBlocks")
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Hide Floating Tree Blocks",
         description = "Hide the floating tree blocks that spawn while cutting trees",
         scope = scope
@@ -36,10 +38,13 @@ object HideTreeBlocks {
         "foraging_3" to HELIX_BLOCKS,
     )
 
-    @JvmStatic
-    fun shouldHide(entity: Entity): Boolean {
+    override fun onStart() {
+        track(EntityRenderHooks.hideEntity.add(::shouldHide))
+    }
+
+    private fun shouldHide(entity: Entity): Boolean {
         if (entity !is Display.BlockDisplay) return false
-        if (!feature.value) return false
+        if (!active) return false
         val blocks = BLOCKS_BY_MODE[LocationUtils.mode] ?: return false
         return entity.blockState.block in blocks
     }

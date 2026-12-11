@@ -1,28 +1,18 @@
 package scqffold.qfoldmod.features.general
 
-import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.core.lifecycle.FeatureCategory
+import scqffold.qfoldmod.core.lifecycle.Util
 import scqffold.qfoldmod.features.general.mechanics.MuteDuplexArrow
 import scqffold.qfoldmod.gui.Category
 
-object GeneralFeatures {
-    private val logger = LoggerFactory.getLogger("qfold-general")
-    private var isEnabled = false
-
+object GeneralFeatures : FeatureCategory(null) {
     val scope = ConfigManager.runtimeToggles.child("general")
 
+    override val utils = emptyList<Util>()
+    override val features = listOf(MuteDuplexArrow)
+
     val category = Category(
-        name = "General", listOf(
-            MuteDuplexArrow.feature
-        )
+        name = "General", features.map { it.setting }
     )
-
-    fun enable() {
-        if (isEnabled) return
-        logger.info("Initializing General features...")
-
-        MuteDuplexArrow.init()
-
-        isEnabled = true
-    }
 }

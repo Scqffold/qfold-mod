@@ -4,6 +4,7 @@ import scqffold.qfoldmod.core.events.ChatMessageEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.lifecycle.Util
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 
 data class Phase3ActionEvent(
@@ -14,7 +15,7 @@ data class Phase3ActionEvent(
     val sectionCleared: Boolean
 ) : Event
 
-object Phase3Utils {
+object Phase3Utils : Util() {
     private val P3ActionRegex = Regex("^(\\w+) (?:activated|completed) a (terminal|device|lever)! \\((\\d+)/[78]\\)$")
     private val P3GateRegex = Regex("^The gate has been destroyed!$")
 
@@ -35,8 +36,9 @@ object Phase3Utils {
 
     private var lastDeviceActionTick: Long = -1L
 
-    fun init() {
-        onEvent<ChatMessageEvent> { event ->
+    override fun onStart() {
+        track(onEvent<ChatMessageEvent> { event ->
+            if (!active) return@onEvent
             val cleanText = event.message.trim()
 
             val p3ActionMatch = ChatUtils.regex(cleanText, P3ActionRegex)
@@ -51,7 +53,11 @@ object Phase3Utils {
             if (ChatUtils.regex(cleanText, P3GateRegex) != null) {
                 onGateDestroyed()?.let { EventBus.post(it) }
             }
-        }
+        })
+    }
+
+    override fun onStop() {
+        reset()
     }
 
     fun onPhase3Start() {

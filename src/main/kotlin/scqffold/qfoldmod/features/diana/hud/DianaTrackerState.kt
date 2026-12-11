@@ -2,6 +2,9 @@ package scqffold.qfoldmod.features.diana.hud
 
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket
 import net.minecraft.client.Minecraft
+import scqffold.qfoldmod.core.events.ClientTickEvent
+import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.config.diana.DianaSession
 import scqffold.qfoldmod.core.events.onHypixelEventPacket
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
@@ -11,10 +14,10 @@ import scqffold.qfoldmod.features.diana.mechanics.MobTracker
 import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
 import scqffold.qfoldmod.gui.MainSetting
 
-object DianaTrackerState {
+object DianaTrackerState : Feature() {
     private val scope = DianaFeatures.scope.child("trackers")
 
-    val feature: MainSetting by lazy {
+    override val setting: MainSetting by lazy {
         MainSetting(
             name = "Trackers",
             description = "Enables Diana session tracking",
@@ -39,17 +42,26 @@ object DianaTrackerState {
 
     private var currentSession = DianaSession.SessionConfig()
 
-    fun init() {
+    fun loadSession() {
         currentSession = DianaSession.sessionConfig
         elapsedMs = currentSession.elapsedMs
+    }
 
-        onHypixelEventPacket<ClientboundLocationPacket> {
+    override fun onStart() {
+        track(onHypixelEventPacket<ClientboundLocationPacket> {
             Minecraft.getInstance().execute {
-                if (state == State.RUNNING) {
+                if (active && state == State.RUNNING) {
                     pause()
                 }
             }
-        }
+        })
+        track(onEvent<ClientTickEvent> { if (active) tick() })
+        track(ProfitTracker.registerHud())
+        track(MobTracker.registerHud())
+    }
+
+    override fun onStop() {
+        if (state != State.STOPPED) stopTimer()
     }
 
     fun getSession() = currentSession
@@ -58,7 +70,7 @@ object DianaTrackerState {
         currentSession = session
     }
 
-    fun start() {
+    fun startTimer() {
         if (state == State.STANDBY) {
             state = State.RUNNING
             startTimeMs = System.currentTimeMillis()
@@ -77,7 +89,7 @@ object DianaTrackerState {
         save()
     }
 
-    fun stop() {
+    fun stopTimer() {
         if (state == State.RUNNING) {
             elapsedMs += System.currentTimeMillis() - startTimeMs
         }
@@ -98,14 +110,14 @@ object DianaTrackerState {
 
     fun onBurrowDug() {
         if (isStopped) return
-        start()
+        startTimer()
         lastBurrowMs = System.currentTimeMillis()
     }
 
     fun tick() {
         val trackerEnabled = scope.getValue("enabled", default = false)
         if (!trackerEnabled) {
-            if (state != State.STOPPED) stop()
+            if (state != State.STOPPED) stopTimer()
             return
         }
 

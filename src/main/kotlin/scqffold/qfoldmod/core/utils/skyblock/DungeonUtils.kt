@@ -1,17 +1,18 @@
 package scqffold.qfoldmod.core.utils.skyblock
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import scqffold.qfoldmod.core.events.ChatMessageEvent
+import scqffold.qfoldmod.core.events.DisconnectEvent
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.ServerTickEvent
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.lifecycle.Util
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 
 data class Floor7PhaseEvent(val phase: Int) : Event
 
-object DungeonUtils {
+object DungeonUtils : Util() {
     private val P1StartRegex = Regex("^\\[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!$")
     private val P2StartRegex = Regex("^\\[BOSS] Storm: Pathetic Maxor, just like expected\\.$")
     private val P3StartRegex = Regex("\\[BOSS] Goldor: Who dares trespass into my domain\\?")
@@ -32,8 +33,9 @@ object DungeonUtils {
 
     private val phaseTicks = LongArray(5) { -1L }
 
-    fun init() {
-        ServerTickEvent.register {
+    override fun onStart() {
+        track(ServerTickEvent.register {
+            if (!active) return@register
             if (phase != 0) {
                 phaseTicks[phase - 1]++
 
@@ -43,10 +45,11 @@ object DungeonUtils {
                     }
                 }
             }
-        }
-        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> reset() }
+        })
+        track(onEvent<DisconnectEvent> { if (active) reset() })
 
-        onEvent<ChatMessageEvent> { event ->
+        track(onEvent<ChatMessageEvent> { event ->
+            if (!active) return@onEvent
             val cleanText = event.message.trim()
 
             for ((regex, phase) in phaseStartTriggers) {
@@ -59,7 +62,11 @@ object DungeonUtils {
             if (ChatUtils.regex(cleanText, RunEndRegex) != null) {
                 triggerRunEnd()
             }
-        }
+        })
+    }
+
+    override fun onStop() {
+        reset()
     }
 
     fun triggerPhaseStart(newPhase: Int) {

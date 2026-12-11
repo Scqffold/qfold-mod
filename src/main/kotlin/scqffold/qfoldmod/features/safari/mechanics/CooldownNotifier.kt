@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.features.safari.mechanics
 
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.misc.DelayUtils
@@ -12,7 +13,7 @@ import scqffold.qfoldmod.gui.MainSetting
 import scqffold.qfoldmod.gui.NumberSetting
 import scqffold.qfoldmod.gui.TextSetting
 
-object CooldownNotifier {
+object CooldownNotifier : Feature() {
     val scope = SafariFeatures.scope.child("cooldownNotifier")
 
     val notifyText = TextSetting(
@@ -42,7 +43,7 @@ object CooldownNotifier {
         key = "sendToParty"
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Cooldown Notifier",
         description = "Notifies when Safari warp cooldown is over",
         scope = scope,
@@ -52,18 +53,22 @@ object CooldownNotifier {
     @Volatile
     private var scheduleToken = 0
 
-    fun init() {
-        onEvent<SafariEnterEvent> {
-            if (!feature.value) return@onEvent
+    override fun onStart() {
+        track(onEvent<SafariEnterEvent> {
+            if (!active) return@onEvent
             onSafariEntered()
-        }
+        })
+    }
+
+    override fun onStop() {
+        scheduleToken++
     }
 
     fun onSafariEntered() {
         val myToken = ++scheduleToken
         DelayUtils.runAfterMs(cooldownLength.value.toLong()) {
             if (scheduleToken != myToken) return@runAfterMs
-            if (!feature.value) return@runAfterMs
+            if (!active) return@runAfterMs
             if (notInSafari.value && LocationUtils.mode == "safari") return@runAfterMs
             if (sendToParty.value) {
                 HypixelPartyUtils.notifyParty(notifyText.value)

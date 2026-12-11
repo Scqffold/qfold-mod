@@ -3,55 +3,30 @@ package scqffold.qfoldmod.features.diana
 import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.api.PriceSyncManager
 import scqffold.qfoldmod.config.ConfigManager
-import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
-import scqffold.qfoldmod.features.diana.data.DianaChatHandler
-import scqffold.qfoldmod.features.diana.data.MobData
-import scqffold.qfoldmod.features.diana.data.ProfitData
-import scqffold.qfoldmod.features.diana.mechanics.MobTracker
-import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
-import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
+import scqffold.qfoldmod.core.lifecycle.FeatureCategory
 import scqffold.qfoldmod.features.diana.data.CrownTracker
+import scqffold.qfoldmod.features.diana.data.DianaChatHandler
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
+import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.DianaPartyCommands
 import scqffold.qfoldmod.features.diana.mechanics.MobKillTime
+import scqffold.qfoldmod.features.master.MasterFeatures
 import scqffold.qfoldmod.gui.Category
 
-object DianaFeatures {
+object DianaFeatures : FeatureCategory(MasterFeatures.dianaFeature) {
     val logger = LoggerFactory.getLogger("qfold-diana")
-    private var isEnabled = false
 
     val scope = ConfigManager.runtimeToggles.child("diana")
 
+    override val utils = listOf(DianaChatHandler, CrownTracker, PriceSyncManager)
+    override val features = listOf(
+        DianaTrackerState,
+        DianaPartyCommands,
+        BurrowSpeedFeature,
+        MobKillTime
+    )
+
     val category: Category by lazy {
-        Category(
-            "Diana", listOf(
-                DianaTrackerState.feature,
-                DianaPartyCommands.feature,
-                BurrowSpeedFeature.feature,
-                MobKillTime.feature
-            )
-        )
-    }
-
-    fun enable() {
-        if (isEnabled) return
-        logger.info("Initializing Diana features...")
-
-        HypixelPartyUtils.registerHandler(DianaPartyCommands)
-
-        DianaChatHandler.init()
-        ProfitData.load()
-        MobData.load()
-        DianaPartyCommands.init()
-        CrownTracker.init()
-        MobKillTime.init()
-        PriceSyncManager.startSyncLoop()
-
-        BurrowSpeedFeature.init()
-
-        ProfitTracker.init()
-        MobTracker.init()
-
-        isEnabled = true
+        Category("Diana", features.map { it.setting })
     }
 }

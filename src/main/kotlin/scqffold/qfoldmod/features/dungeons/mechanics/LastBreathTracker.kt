@@ -1,9 +1,13 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.world.entity.EntityTypes
+import scqffold.qfoldmod.core.events.DisconnectEvent
+import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.mixinhelpers.ClientPacketListenerHooks
+import scqffold.qfoldmod.core.mixinhelpers.MinecraftHooks
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
@@ -11,10 +15,10 @@ import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.gui.MainSetting
 
-object LastBreathTracker {
+object LastBreathTracker : Feature() {
     private val scope = DungeonsFeatures.scope.child("lastBreathTracker")
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Last Breath Timer",
         description = "Shows last breath release time in phase 2",
         scope = scope
@@ -22,12 +26,18 @@ object LastBreathTracker {
 
     private var expectingLastBreathArrow = false
 
-    fun init() {
-        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> reset() }
+    override fun onStart() {
+        track(onEvent<DisconnectEvent> { reset() })
+        track(MinecraftHooks.bowRelease.add(::onBowRelease))
+        track(ClientPacketListenerHooks.addEntity.add(::handleIncomingEntity))
     }
 
-    fun onBowRelease() {
-        if (!feature.value) return
+    override fun onStop() {
+        reset()
+    }
+
+    private fun onBowRelease() {
+        if (!active) return
         if (DungeonUtils.phase != 2) return
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return
@@ -37,8 +47,8 @@ object LastBreathTracker {
         }
     }
 
-    fun handleIncomingEntity(packet: ClientboundAddEntityPacket) {
-        if (!expectingLastBreathArrow) return
+    private fun handleIncomingEntity(packet: ClientboundAddEntityPacket) {
+        if (!active || !expectingLastBreathArrow) return
         if (DungeonUtils.phase != 2) {
             expectingLastBreathArrow = false
             return

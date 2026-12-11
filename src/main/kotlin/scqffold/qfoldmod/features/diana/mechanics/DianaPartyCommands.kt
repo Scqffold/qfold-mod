@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.diana.mechanics
 
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.core.utils.hypixel.PartyCommandHandler
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.MobData
@@ -11,7 +12,7 @@ import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 
-object DianaPartyCommands : PartyCommandHandler {
+object DianaPartyCommands : Feature(), PartyCommandHandler {
     private val scope = DianaFeatures.scope.child("partyCommands")
 
     private data class CommandSpec(
@@ -109,19 +110,20 @@ object DianaPartyCommands : PartyCommandHandler {
         )
     }
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Party Commands",
         description = "Enables party commands for Diana",
         scope = scope,
         dropdown = commandToggleFeatures
     )
 
-    fun init() {
+    override fun onStart() {
         config = scope.load(Config(), Config::class.java)
+        track(HypixelPartyUtils.registerHandler(this))
     }
 
     override fun onPartyCommand(username: String, args: String) {
-        if (!feature.value) return
+        if (!active) return
         val parts = if (args.isBlank()) emptyList() else args.trim().split(Regex("\\s+"))
         val command = parts.firstOrNull()?.lowercase() ?: return
         val rest = parts.drop(1)

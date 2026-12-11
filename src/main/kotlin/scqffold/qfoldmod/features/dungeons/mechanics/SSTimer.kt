@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
@@ -12,7 +13,7 @@ import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 
-object SSTimer {
+object SSTimer : Feature() {
     private val scope = DungeonsFeatures.scope.child("ssTimer")
 
     private val sendToParty = BoolSetting(
@@ -21,23 +22,24 @@ object SSTimer {
         key = "sendToParty"
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Simon Says Time",
         description = "Displays simon says completion time in chat",
         scope = scope,
         dropdown = listOf(sendToParty)
     )
 
-    fun init() {
-        onEvent<Phase3ActionEvent> { event ->
+    override fun onStart() {
+        track(onEvent<Phase3ActionEvent> { event ->
+            if (!active) return@onEvent
             if (!event.isDevice) return@onEvent
             if (event.section != 1 || event.outOfSection) return@onEvent
             onSSComplete(event.player)
-        }
+        })
     }
 
     private fun onSSComplete(player: String) {
-        if (!feature.value) return
+        if (!active) return
         val currentTime = System.currentTimeMillis()
         val ssTime = currentTime - Phase3Utils.phase3StartMs
         if (player == PlayerUtils.username) {

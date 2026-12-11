@@ -9,7 +9,6 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
-import scqffold.qfoldmod.features.master.MasterFeatures
 import scqffold.qfoldmod.gui.textedit.TextEditActions
 import scqffold.qfoldmod.gui.textedit.TextEditState
 import scqffold.qfoldmod.gui.textedit.TextFocusState
@@ -111,7 +110,6 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
         val isDisabled = !FeatureRegistry.isCategoryEnabled(selectedCategory)
         val bannerText = when {
-            selectedCategory === MasterFeatures.category -> "WARNING: Master toggles will only take effect on the next launch!"
             isDisabled -> "This category is disabled. To enable it, toggle this category in \"Master\"."
             else -> null
         }
@@ -217,7 +215,10 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         if (hit != null) {
             when (event.button()) {
                 0 -> when (val f = hit.feature) {
-                    is Toggleable -> f.toggle(!f.value)
+                    is Toggleable -> {
+                        f.toggle(!f.value)
+                        FeatureRegistry.onToggled(f)
+                    }
                     is TextSetting -> {
                         val box = hit.textBox
                         if (hit.resetIcon?.contains(mx, my) == true) {

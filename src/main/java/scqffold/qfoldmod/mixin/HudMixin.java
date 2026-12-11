@@ -11,22 +11,21 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter; // Verified name match
-import scqffold.qfoldmod.features.foraging.mechanics.contest.ContestSidebar;
+import scqffold.qfoldmod.core.mixinhelpers.HudHooks;
 
 @Mixin(Hud.class)
 public class HudMixin {
 
 	@Inject(method = "setTitle", at = @At("HEAD"), cancellable = true)
 	private void onSetTitle(Component title, CallbackInfo ci) {
-		if (!TerminalTitleFilter.INSTANCE.processTitle(title)) {
+		if (!HudHooks.allowTitle(title)) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "setSubtitle", at = @At("HEAD"), cancellable = true)
 	private void onSetSubtitle(Component subtitle, CallbackInfo ci) {
-		if (!TerminalTitleFilter.INSTANCE.processTitle(subtitle)) {
+		if (!HudHooks.allowTitle(subtitle)) {
 			ci.cancel();
 		}
 	}
@@ -37,6 +36,6 @@ public class HudMixin {
 	)
 	private Collection<PlayerScoreEntry> qfold$filterSidebar(Collection<PlayerScoreEntry> entries,
 															  @Local(argsOnly = true, name = "objective") Objective objective) {
-		return ContestSidebar.filterSidebar(entries, objective);
+		return HudHooks.filterSidebar(entries, objective);
 	}
 }

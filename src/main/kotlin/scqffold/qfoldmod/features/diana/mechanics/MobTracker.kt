@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
@@ -100,7 +101,7 @@ object MobTracker {
         baseWidth = 115
     )
 
-    fun init() {
+    fun registerHud(): Subscription =
         HudRegistry.registerElement(
             id = "mob_tracker",
             name = "Mob Tracker",
@@ -113,5 +114,4 @@ object MobTracker {
             getHeight = { tracker.height },
             draw = { graphics -> tracker.draw(graphics) }
         )
-    }
 }

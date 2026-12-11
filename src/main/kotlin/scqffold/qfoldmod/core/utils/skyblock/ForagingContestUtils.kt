@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.core.utils.skyblock
 
+import scqffold.qfoldmod.core.lifecycle.Util
 import scqffold.qfoldmod.core.events.Event
 import scqffold.qfoldmod.core.events.EventBus
 import scqffold.qfoldmod.core.events.onEvent
@@ -18,7 +19,7 @@ data class ContestBracketChangeEvent(val contest: ForagingContest, val bracket: 
 
 data class ContestStartEvent(val contest: ForagingContest, val timeMs: Long) : Event
 
-object ForagingContestUtils {
+object ForagingContestUtils : Util() {
 
     const val NO_BRACKET = "NONE"
 
@@ -46,20 +47,26 @@ object ForagingContestUtils {
 
     fun contestAt(mode: String?): ForagingContest? = ForagingContest.entries.firstOrNull { it.mode == mode }
 
-    fun init() {
-        onEvent<ScoreboardChangeEvent> { event ->
+    override fun onStart() {
+        track(onEvent<ScoreboardChangeEvent> { event ->
+            if (!active) return@onEvent
             val contest = contestAt(LocationUtils.mode) ?: return@onEvent
             val parsed = parseBracket(event.lines)
             if (parsed != NO_BRACKET) updateBracket(contest, parsed)
-        }
+        })
 
-        onEvent<DateChangeEvent> {
+        track(onEvent<DateChangeEvent> {
+            if (!active) return@onEvent
             val now = System.currentTimeMillis()
             for (contest in ForagingContest.entries) {
                 currentBrackets.remove(contest)
                 EventBus.post(ContestStartEvent(contest, now))
             }
-        }
+        })
+    }
+
+    override fun onStop() {
+        currentBrackets.clear()
     }
 
     private fun updateBracket(contest: ForagingContest, newBracket: String) {

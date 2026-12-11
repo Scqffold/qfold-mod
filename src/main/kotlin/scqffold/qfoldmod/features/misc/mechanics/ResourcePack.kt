@@ -17,6 +17,10 @@ import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.misc.MiscFeatures
 import scqffold.qfoldmod.features.misc.data.resourcepack.ItemRemaps
 import scqffold.qfoldmod.features.misc.data.resourcepack.ItemWhitelist
+import scqffold.qfoldmod.core.lifecycle.Feature
+import scqffold.qfoldmod.core.mixinhelpers.ClientCommonPacketListenerHooks
+import scqffold.qfoldmod.core.mixinhelpers.ItemModelResolverHooks
+import scqffold.qfoldmod.core.mixinhelpers.TooltipRenderHooks
 import scqffold.qfoldmod.features.misc.data.resourcepack.LocalPack
 import scqffold.qfoldmod.features.misc.data.resourcepack.PACK_NS
 import scqffold.qfoldmod.features.misc.data.resourcepack.PackSelection
@@ -24,7 +28,7 @@ import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 import scqffold.qfoldmod.gui.DropdownSetting
 
-object ResourcePack {
+object ResourcePack : Feature() {
     private val LOGGER = LoggerFactory.getLogger("QFoldMod/ResourcePack")
 
     private const val MODE_NEVER = "Never"
@@ -94,7 +98,7 @@ object ResourcePack {
         default = true
     )
 
-    val feature: MainSetting by lazy {
+    override val setting: MainSetting by lazy {
         MainSetting(
             name = "Resource Pack",
             description = "Various tweaks for the SkyBlock custom resource pack",
@@ -109,13 +113,23 @@ object ResourcePack {
         )
     }
 
-    fun shouldHandle(packet: ClientboundResourcePackPushPacket): Boolean {
-        if (!feature.value) return false
+    override fun onStart() {
+        track(ClientCommonPacketListenerHooks.resourcePackPush.add { packet, listener ->
+            if (!shouldHandle(packet)) return@add false
+            handlePush(packet, listener)
+            true
+        })
+        track(ItemModelResolverHooks.itemModel.add(::resolveItemModel))
+        track(TooltipRenderHooks.tooltipSprite.add(::tooltipSprite))
+    }
+
+    private fun shouldHandle(packet: ClientboundResourcePackPushPacket): Boolean {
+        if (!active) return false
         val url = packet.url()
         return url.contains("resourcepacks.hypixel.net") && url.contains("/SkyBlock/")
     }
 
-    fun handlePush(packet: ClientboundResourcePackPushPacket, listener: ClientCommonPacketListenerImpl) {
+    private fun handlePush(packet: ClientboundResourcePackPushPacket, listener: ClientCommonPacketListenerImpl) {
         LOGGER.info("Skyblock resource pack push received, hash={}", packet.hash())
         listener.send(ServerboundResourcePackPacket(packet.id(), Action.ACCEPTED))
 
@@ -162,8 +176,8 @@ object ResourcePack {
 
     private fun vanillaModel(stack: ItemStack): Identifier = BuiltInRegistries.ITEM.getKey(stack.item)
 
-    fun resolveItemModel(itemStack: ItemStack, modelId: Identifier): Identifier? {
-        if (!feature.value) return null
+    private fun resolveItemModel(itemStack: ItemStack, modelId: Identifier): Identifier? {
+        if (!active) return null
 
         val isPackModel = modelId.namespace == PACK_NS
         val remapsLive = applyRemaps.value && !ItemRemaps.isEmpty()
@@ -184,8 +198,8 @@ object ResourcePack {
         return vanillaModel(itemStack)
     }
 
-    fun tooltipSprite(computed: Identifier?, kind: String): Identifier? {
-        if (computed == null || !feature.value) return null
+    private fun tooltipSprite(computed: Identifier?, kind: String): Identifier? {
+        if (computed == null || !active) return null
         val packActive = isPackActive()
         val canBlock = packActive && LocalPack.relocatedTooltipExists(kind)
 

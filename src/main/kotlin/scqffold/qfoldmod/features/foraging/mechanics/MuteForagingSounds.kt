@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.foraging.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
@@ -9,7 +10,7 @@ import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 import scqffold.qfoldmod.gui.SubSetting
 
-object MuteForagingSounds {
+object MuteForagingSounds : Feature() {
     private val scope = ForagingFeatures.scope.child("muteForagingSounds")
     private val torrhusScope = scope.child("torrhusCanyon")
 
@@ -32,7 +33,7 @@ object MuteForagingSounds {
         dropdown = listOf(drybark)
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Mute Foraging Sounds",
         description = "Mutes selected sounds on the foraging islands",
         scope = scope,
@@ -48,12 +49,12 @@ object MuteForagingSounds {
         SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR.location(),
     )
 
-    fun init() {
-        SoundUtils.registerMute { shouldMute(it.identifier) }
+    override fun onStart() {
+        track(SoundUtils.registerMute { shouldMute(it.identifier) })
     }
 
     private fun shouldMute(soundId: Identifier): Boolean {
-        if (!feature.value) return false
+        if (!active) return false
         val mode = LocationUtils.mode
         if (soundId == ITEM_PLOP) return itemPlop.value && mode in FORAGING_ISLANDS
         if (soundId in DRYBARK_SOUNDS) return drybark.value && mode == "foraging_3"

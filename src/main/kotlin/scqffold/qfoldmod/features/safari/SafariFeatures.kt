@@ -1,31 +1,20 @@
 package scqffold.qfoldmod.features.safari
 
-import org.slf4j.LoggerFactory
 import scqffold.qfoldmod.config.ConfigManager
+import scqffold.qfoldmod.core.lifecycle.FeatureCategory
+import scqffold.qfoldmod.core.utils.skyblock.SafariUtils
+import scqffold.qfoldmod.features.master.MasterFeatures
 import scqffold.qfoldmod.features.safari.mechanics.CooldownNotifier
 import scqffold.qfoldmod.features.safari.mechanics.EnterPing
 import scqffold.qfoldmod.gui.Category
 
-object SafariFeatures {
-    private val logger = LoggerFactory.getLogger("qfold-safari")
-    private var isEnabled = false
-
+object SafariFeatures : FeatureCategory(MasterFeatures.safariFeature) {
     val scope = ConfigManager.runtimeToggles.child("safari")
 
+    override val utils = listOf(SafariUtils)
+    override val features = listOf(CooldownNotifier, EnterPing)
+
     val category = Category(
-        name = "Safari", listOf(
-            CooldownNotifier.feature,
-            EnterPing.feature
-        )
+        name = "Safari", features.map { it.setting }
     )
-
-    fun enable() {
-        if (isEnabled) return
-        logger.info("Initializing Safari features...")
-
-        CooldownNotifier.init()
-        EnterPing.init()
-
-        isEnabled = true
-    }
 }

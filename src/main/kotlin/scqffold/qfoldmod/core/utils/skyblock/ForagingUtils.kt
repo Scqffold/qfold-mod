@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.core.utils.skyblock
 
+import scqffold.qfoldmod.core.lifecycle.Util
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
 import scqffold.qfoldmod.core.events.ChatMessageEvent
@@ -17,7 +18,7 @@ data class TreeGiftEvent(
     val percentColor: TextColor?,
 ) : Event
 
-object ForagingUtils {
+object ForagingUtils : Util() {
     val FORAGING_ISLANDS = setOf("foraging_2", "foraging_3")
 
     val treeGiftSeparatorRegex = Regex("""^▬+$""")
@@ -31,9 +32,9 @@ object ForagingUtils {
 
     fun isOnForagingIsland(): Boolean = LocationUtils.mode in FORAGING_ISLANDS
 
-    fun init() {
-        onEvent<ChatMessageEvent> { event ->
-            if (!isOnForagingIsland()) return@onEvent
+    override fun onStart() {
+        track(onEvent<ChatMessageEvent> { event ->
+            if (!active || !isOnForagingIsland()) return@onEvent
             val line = TextFormatUtils.strip(event.message)
             when {
                 treeGiftTitleRegex.matches(line) -> inTreeGift = true
@@ -44,7 +45,11 @@ object ForagingUtils {
                     EventBus.post(it)
                 }
             }
-        }
+        })
+    }
+
+    override fun onStop() {
+        inTreeGift = false
     }
 
     fun parseTreeGiftCut(component: Component): TreeGiftEvent? {

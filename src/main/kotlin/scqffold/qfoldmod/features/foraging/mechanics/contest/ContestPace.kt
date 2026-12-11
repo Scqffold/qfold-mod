@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.features.foraging.mechanics.contest
 
 import net.minecraft.network.chat.Component
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.skyblock.ContestStartEvent
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
@@ -41,15 +42,23 @@ object ContestPace {
 
     private val starts = ForagingContest.entries.associateWith { StartState() }
 
-    fun init() {
+    fun subscribe(): List<Subscription> = listOf(
         onEvent<ContestStartEvent> {
+            if (!Contests.active) return@onEvent
             val state = starts.getValue(it.contest)
             state.startTimeMs = it.timeMs
             state.checked = false
         }
+    )
+
+    fun reset() {
+        starts.values.forEach {
+            it.startTimeMs = null
+            it.checked = false
+        }
     }
 
-    fun isActive(): Boolean = Contests.feature.value && feature.value
+    fun isActive(): Boolean = Contests.active && feature.value
 
     fun pointsLine(lines: ForagingContestUtils.ContestLines): Component {
         val color = lines.bracket?.let { BRACKET_COLORS[it] } ?: NO_BRACKET_COLOR

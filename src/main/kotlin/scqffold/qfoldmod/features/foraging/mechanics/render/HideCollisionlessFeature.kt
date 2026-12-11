@@ -1,6 +1,5 @@
 package scqffold.qfoldmod.features.foraging.mechanics.render
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.state.BlockState
@@ -17,15 +16,17 @@ abstract class HideCollisionlessFeature(scope: ConfigScope, private val mode: St
 
     @Volatile private var active = false
 
-    fun init() {
-        ClientTickEvents.END_CLIENT_TICK.register { sync(it) }
-    }
-
-    private fun sync(mc: Minecraft) {
-        val newActive = Render.feature.value && feature.value && LocationUtils.mode == mode
+    internal fun sync(mc: Minecraft) {
+        val newActive = Render.active && feature.value && LocationUtils.mode == mode
         if (newActive == active) return
         active = newActive
         mc.levelExtractor.allChanged()
+    }
+
+    internal fun deactivate(): Boolean {
+        val wasActive = active
+        active = false
+        return wasActive
     }
 
     fun shouldHide(state: BlockState): Boolean {

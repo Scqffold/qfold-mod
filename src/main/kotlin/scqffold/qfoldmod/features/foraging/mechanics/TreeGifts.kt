@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.features.foraging.mechanics
 
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
+import scqffold.qfoldmod.core.events.ClientEvents
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
@@ -18,7 +19,7 @@ import scqffold.qfoldmod.features.foraging.ForagingFeatures
 import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 
-object TreeGifts {
+object TreeGifts : Feature() {
     private val scope = ForagingFeatures.scope.child("treeGifts")
 
     val includeSpawnedMobs = BoolSetting(
@@ -49,7 +50,7 @@ object TreeGifts {
         key = "playSound"
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Tree Gifts",
         description = "Tree gift message and sound settings",
         scope = scope,
@@ -69,20 +70,25 @@ object TreeGifts {
     private val pendingBonusLines = mutableListOf<Component>()
     private var inBonusGift = false
 
-    fun init() {
-        SoundUtils.registerMute { shouldMute(it.identifier) }
-        onEvent<TreeGiftEvent> {
-            if (!feature.value || !playSound.value) return@onEvent
+    override fun onStart() {
+        track(SoundUtils.registerMute { shouldMute(it.identifier) })
+        track(onEvent<TreeGiftEvent> {
+            if (!active || !playSound.value) return@onEvent
             SoundUtils.playSound(giftSound, GIFT_VOLUME, GIFT_PITCH)
-        }
+        })
 
-        ClientReceiveMessageEvents.ALLOW_GAME.register { message, overlay ->
+        track(ClientEvents.allowGameMessage { message, overlay ->
             overlay || allowMessage(message)
-        }
+        })
+    }
+
+    override fun onStop() {
+        inGiftMessage = false
+        resetPending()
     }
 
     private fun allowMessage(message: Component): Boolean {
-        if (!feature.value || !condenseMessage.value || !ForagingUtils.isOnForagingIsland()) {
+        if (!active || !condenseMessage.value || !ForagingUtils.isOnForagingIsland()) {
             inGiftMessage = false
             resetPending()
             return true
@@ -162,7 +168,7 @@ object TreeGifts {
     }
 
     private fun shouldMute(soundId: Identifier): Boolean {
-        if (!feature.value || !muteSounds.value) return false
+        if (!active || !muteSounds.value) return false
         return soundId == CREAKING_DEATH && ForagingUtils.isOnForagingIsland()
     }
 }

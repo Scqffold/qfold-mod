@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
@@ -13,7 +14,7 @@ import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 import kotlin.math.abs
 
-object I4Timer {
+object I4Timer : Feature() {
     private val scope = DungeonsFeatures.scope.child("i4Timer")
 
     private val sendToParty = BoolSetting(
@@ -22,23 +23,24 @@ object I4Timer {
         key = "sendToParty"
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "I4 Time",
         description = "Displays I4 completion time in chat",
         scope = scope,
         dropdown = listOf(sendToParty)
     )
 
-    fun init() {
-        onEvent<Phase3ActionEvent> { event ->
+    override fun onStart() {
+        track(onEvent<Phase3ActionEvent> { event ->
+            if (!active) return@onEvent
             if (!event.isDevice) return@onEvent
             if (!event.outOfSection) return@onEvent
             onI4Complete(event.player)
-        }
+        })
     }
 
     private fun onI4Complete(player: String) {
-        if (!feature.value) return
+        if (!active) return
         if (player != PlayerUtils.username) return
         if (abs(PlayerUtils.x - 63.5) > 0.5 || PlayerUtils.y != 127.0 || abs(PlayerUtils.z - 35.5) > 0.5) return
         val currentTime = System.currentTimeMillis()

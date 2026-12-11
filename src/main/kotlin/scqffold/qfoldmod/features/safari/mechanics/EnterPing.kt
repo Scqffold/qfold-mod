@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.safari.mechanics
 
 import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.events.onEvent
+import scqffold.qfoldmod.core.lifecycle.Feature
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPlayer
 import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
@@ -10,7 +11,7 @@ import scqffold.qfoldmod.features.safari.SafariFeatures
 import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.MainSetting
 
-object EnterPing {
+object EnterPing : Feature() {
     val scope = SafariFeatures.scope.child("enterPing")
 
     val skipSelf = BoolSetting(
@@ -20,21 +21,22 @@ object EnterPing {
         key = "skipSelf"
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Ping on Safari enter",
         description = "Plays a sound when someone enters the Safari",
         scope = scope,
         dropdown = listOf(skipSelf)
     )
 
-    fun init() {
-        onEvent<SafariEnterEvent> { event ->
+    override fun onStart() {
+        track(onEvent<SafariEnterEvent> { event ->
+            if (!active) return@onEvent
             handleSafariEnter(event.player)
-        }
+        })
     }
 
     fun handleSafariEnter(hypixelPlayer: HypixelPlayer?) {
-        if (!feature.value) return
+        if (!active) return
         val player = hypixelPlayer ?: return
         val username = player.username
         if (username == PlayerUtils.username && skipSelf.value) return

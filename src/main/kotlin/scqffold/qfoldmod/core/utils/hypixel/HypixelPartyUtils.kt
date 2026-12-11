@@ -20,7 +20,7 @@ interface PartyCommandHandler {
 }
 
 object HypixelPartyUtils {
-    private val handlers = mutableListOf<PartyCommandHandler>()
+    private val handlers = ListenerList<PartyCommandHandler>()
 
     private val partyMemberTransferRegex = Regex("""^ §9§l» §.(\w+) §eis traveling to §a(.+?) §e§lFOLLOW$""")
     private val partyCommandRegex = Regex("^§9Party §8> (?:§.\\[[A-Za-z]+(?:§.\\+{1,2})?§.] )?(\\w+)§f: !(.+)$")
@@ -92,9 +92,7 @@ object HypixelPartyUtils {
 
     fun getRole(username: String): ClientboundPartyInfoPacket.PartyRole? = partyByUsername[username]
 
-    fun registerHandler(handler: PartyCommandHandler) {
-        handlers.add(handler)
-    }
+    fun registerHandler(handler: PartyCommandHandler): Subscription = handlers.add(handler)
 
     fun sendPartyChat(message: String): Boolean {
         if (!inParty) return false

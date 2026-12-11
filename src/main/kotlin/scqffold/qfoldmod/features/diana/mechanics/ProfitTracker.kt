@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
+import scqffold.qfoldmod.core.events.Subscription
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
@@ -198,9 +199,7 @@ object ProfitTracker {
         baseWidth = 150
     )
 
-    fun init() {
-        ProfitData.load()
-
+    fun registerHud(): Subscription =
         HudRegistry.registerElement(
             id = "profit_tracker",
             name = "Profit Tracker",
@@ -213,7 +212,6 @@ object ProfitTracker {
             getHeight = { tracker.height },
             draw = { graphics -> tracker.draw(graphics) }
         )
-    }
 
     fun updateLine(skyblockId: String, count: Long) {
         ProfitData.updateCount(skyblockId, count)

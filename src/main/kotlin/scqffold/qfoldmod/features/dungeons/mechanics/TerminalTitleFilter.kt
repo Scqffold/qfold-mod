@@ -1,14 +1,16 @@
 package scqffold.qfoldmod.features.dungeons.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
+import scqffold.qfoldmod.core.mixinhelpers.HudHooks
 import net.minecraft.network.chat.Component
 import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
 import scqffold.qfoldmod.gui.MainSetting
 
-object TerminalTitleFilter {
+object TerminalTitleFilter : Feature() {
     private val scope = DungeonsFeatures.scope.child("terminalTitleFilter")
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Terminal Title Filter",
         description = "Hides titles from other players in phase 3",
         scope = scope
@@ -16,8 +18,12 @@ object TerminalTitleFilter {
 
     private val TerminalSubtitleRegex = Regex("^(\\w+) (?:activated|completed) a (?:terminal|device|lever)! \\((\\d+)/(\\d+)\\)$")
 
-    fun processTitle(component: Component?): Boolean {
-        if (!feature.value) return true
+    override fun onStart() {
+        track(HudHooks.titleFilters.add(::processTitle))
+    }
+
+    private fun processTitle(component: Component?): Boolean {
+        if (!active) return true
         if (component == null) return true
 
         val rawText = component.string

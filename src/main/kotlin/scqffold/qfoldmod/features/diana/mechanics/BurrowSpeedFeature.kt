@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.features.diana.mechanics
 
+import scqffold.qfoldmod.core.lifecycle.Feature
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.events.onEvent
@@ -13,7 +14,7 @@ import scqffold.qfoldmod.gui.MainSetting
 import scqffold.qfoldmod.hud.HudAnchor
 import scqffold.qfoldmod.hud.HudRegistry
 
-object BurrowSpeedFeature {
+object BurrowSpeedFeature : Feature() {
     private val scope = DianaFeatures.scope.child("burrowSpeed")
 
     @Volatile
@@ -24,7 +25,7 @@ object BurrowSpeedFeature {
         val position: ConfigManager.GuiItem = ConfigManager.GuiItem()
     )
 
-    val feature = MainSetting(
+    override val setting = MainSetting(
         name = "Burrow Speed",
         description = "Shows last burrow to average time comparison",
         scope = scope
@@ -49,14 +50,14 @@ object BurrowSpeedFeature {
         config = updated
     }
 
-    fun init() {
+    override fun onStart() {
         config = scope.load(Config(), Config::class.java)
 
-        HudRegistry.registerElement(
+        track(HudRegistry.registerElement(
             id = "burrow_speed_tracker",
             name = "Burrow Speed",
             anchor = HudAnchor.CENTER,
-            feature = feature,
+            feature = setting,
             getX = { screenX() },
             getY = { screenY() },
             getScale = { scale },
@@ -73,11 +74,15 @@ object BurrowSpeedFeature {
             },
             getHeight = { (HudTextRendererUtils.textRenderer.lineHeight * scale).toInt() },
             draw = { graphics -> draw(graphics) }
-        )
+        ))
 
-        onEvent<DianaBurrowEvent> { event ->
+        track(onEvent<DianaBurrowEvent> { event ->
             onBurrowDug(event.activeTimeMs)
-        }
+        })
+    }
+
+    override fun onStop() {
+        resetSession()
     }
 
     fun onTrackerStart() {
@@ -85,7 +90,7 @@ object BurrowSpeedFeature {
     }
 
     fun onBurrowDug(currentSessionMs: Long) {
-        if (!feature.value) return
+        if (!active) return
         if (DianaTrackerState.isStopped) return
         val realWorldTime = System.currentTimeMillis()
         val persistentBurrowCount = ProfitData.getBurrows()
