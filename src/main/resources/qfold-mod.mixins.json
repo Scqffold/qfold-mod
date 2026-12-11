@@ -4,11 +4,13 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "ClientCommonPacketListenerImplMixin",
+    "AvatarRendererMixin",
     "ChatComponentAccessor",
     "ChestRendererMixin",
     "ClientPacketMixin",
     "EntityRenderDispatcherMixin",
     "HudMixin",
+    "ItemInHandRendererMixin",
     "ItemModelResolverMixin",
     "MinecraftMixin",
     "SectionCompilerMixin",
