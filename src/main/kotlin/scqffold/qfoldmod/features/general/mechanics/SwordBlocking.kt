@@ -40,7 +40,7 @@ object SwordBlocking : Feature() {
 
     override val setting = MainSetting(
         name = "Sword Blocking",
-        description = "Shows the 1.8 sword blocking animation while holding right click with a sword",
+        description = "Brings back sword blocking",
         scope = scope,
         dropdown = listOf(onlyInSkyblock, noBlockRemappedAway, blockRemappedToSword)
     )
