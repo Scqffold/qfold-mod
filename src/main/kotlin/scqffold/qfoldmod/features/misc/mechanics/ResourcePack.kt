@@ -2,6 +2,7 @@ package scqffold.qfoldmod.features.misc.mechanics
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket
@@ -176,21 +177,32 @@ object ResourcePack : Feature() {
 
     private fun vanillaModel(stack: ItemStack): Identifier = BuiltInRegistries.ITEM.getKey(stack.item)
 
+    private fun remapsLive(): Boolean = applyRemaps.value && !ItemRemaps.isEmpty()
+
+    private fun isTextureBlocked(sbId: String): Boolean =
+        blockItemTextures.value && !(whitelistEnabled.value && sbId.isNotEmpty() && sbId in ItemWhitelist)
+
+    private fun remapFor(sbId: String, hasTexture: Boolean): Identifier? =
+        if (sbId.isNotEmpty() && (!hasTexture || isTextureBlocked(sbId))) ItemRemaps.modelFor(sbId) else null
+
+    fun visibleRemap(stack: ItemStack): Identifier? {
+        if (!active || !remapsLive()) return null
+        val modelId = stack.get(DataComponents.ITEM_MODEL) ?: return null
+        return remapFor(stack.skyblockId, modelId.namespace == PACK_NS && isPackActive())
+    }
+
     private fun resolveItemModel(itemStack: ItemStack, modelId: Identifier): Identifier? {
         if (!active) return null
 
         val isPackModel = modelId.namespace == PACK_NS
-        val remapsLive = applyRemaps.value && !ItemRemaps.isEmpty()
+        val remapsLive = remapsLive()
         if (!isPackModel && !remapsLive) return null
 
         val sbId = if (remapsLive || whitelistEnabled.value) itemStack.skyblockId else ""
         val hasTexture = isPackModel && isPackActive()
-        val whitelisted = whitelistEnabled.value && sbId.isNotEmpty() && sbId in ItemWhitelist
-        val blocked = blockItemTextures.value && !whitelisted
+        val blocked = isTextureBlocked(sbId)
 
-        if (remapsLive && sbId.isNotEmpty() && (blocked || !hasTexture)) {
-            ItemRemaps.modelFor(sbId)?.let { return it }
-        }
+        if (remapsLive) remapFor(sbId, hasTexture)?.let { return it }
 
         if (!hasTexture) return if (isPackModel) vanillaModel(itemStack) else null
         if (!blocked) return null
