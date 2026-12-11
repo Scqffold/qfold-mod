@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import scqffold.qfoldmod.features.foraging.mechanics.HideTreeBlocks;
+import scqffold.qfoldmod.core.mixinhelpers.EntityRenderHooks;
 
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
@@ -15,6 +15,6 @@ public class EntityRenderDispatcherMixin {
     private <E extends Entity> void qfold$hideTreeStands(
             E entity, Frustum culler, double camX, double camY, double camZ,
             CallbackInfoReturnable<Boolean> cir) {
-        if (HideTreeBlocks.shouldHide(entity)) cir.setReturnValue(false);
+        if (EntityRenderHooks.shouldHide(entity)) cir.setReturnValue(false);
     }
 }

@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import scqffold.qfoldmod.features.misc.mechanics.ResourcePack;
+import scqffold.qfoldmod.core.mixinhelpers.ClientCommonPacketListenerHooks;
 
 @Mixin(ClientCommonPacketListenerImpl.class)
 public class ClientCommonPacketListenerImplMixin {
@@ -16,10 +16,7 @@ public class ClientCommonPacketListenerImplMixin {
             cancellable = true
     )
     private void qfm$onPackPush(ClientboundResourcePackPushPacket packet, CallbackInfo ci) {
-        if (!ResourcePack.INSTANCE.shouldHandle(packet)) return;
-
         ClientCommonPacketListenerImpl impl = (ClientCommonPacketListenerImpl) (Object) this;
-        ResourcePack.INSTANCE.handlePush(packet, impl);
-        ci.cancel();
+        if (ClientCommonPacketListenerHooks.handleResourcePackPush(packet, impl)) ci.cancel();
     }
 }

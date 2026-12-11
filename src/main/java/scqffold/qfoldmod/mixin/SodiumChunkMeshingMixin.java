@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import scqffold.qfoldmod.features.foraging.mechanics.render.Render;
+import scqffold.qfoldmod.core.mixinhelpers.ChunkMeshHooks;
 
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.tasks.ChunkBuilderMeshingTask")
@@ -24,6 +24,6 @@ public class SodiumChunkMeshingMixin {
             BlockStateModelSet instance, BlockState state, Operation<BlockStateModel> original,
             @Local(name = "blockPos") BlockPos.MutableBlockPos pos) {
         BlockStateModel model = original.call(instance, state);
-        return Render.wrapModel(state, pos.getX(), pos.getY(), pos.getZ(), model);
+        return ChunkMeshHooks.wrapModel(state, pos.getX(), pos.getY(), pos.getZ(), model);
     }
 }

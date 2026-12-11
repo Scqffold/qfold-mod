@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import scqffold.qfoldmod.features.misc.mechanics.ResourcePack;
+import scqffold.qfoldmod.core.mixinhelpers.ItemModelResolverHooks;
 
 @Mixin(ItemModelResolver.class)
 public class ItemModelResolverMixin {
@@ -19,7 +19,7 @@ public class ItemModelResolverMixin {
     private Object qfm$onGetModelId(ItemStack instance, DataComponentType<?> type, Operation<Object> original) {
         Object result = original.call(instance, type);
         if (!(result instanceof Identifier modelId)) return result;
-        Identifier replacement = ResourcePack.INSTANCE.resolveItemModel(instance, modelId);
+        Identifier replacement = ItemModelResolverHooks.resolveItemModel(instance, modelId);
         return replacement != null ? replacement : modelId;
     }
 }

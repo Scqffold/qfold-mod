@@ -6,19 +6,19 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import scqffold.qfoldmod.features.misc.mechanics.ResourcePack;
+import scqffold.qfoldmod.core.mixinhelpers.TooltipRenderHooks;
 
 @Mixin(TooltipRenderUtil.class)
 public class TooltipRenderUtilMixin {
     @Inject(method = "getBackgroundSprite", at = @At("RETURN"), cancellable = true)
     private static void qfm$getBackgroundSprite(Identifier style, CallbackInfoReturnable<Identifier> cir) {
-        Identifier replacement = ResourcePack.INSTANCE.tooltipSprite(cir.getReturnValue(), "background");
+        Identifier replacement = TooltipRenderHooks.tooltipSprite(cir.getReturnValue(), "background");
         if (replacement != null) cir.setReturnValue(replacement);
     }
 
     @Inject(method = "getFrameSprite", at = @At("RETURN"), cancellable = true)
     private static void qfm$getFrameSprite(Identifier style, CallbackInfoReturnable<Identifier> cir) {
-        Identifier replacement = ResourcePack.INSTANCE.tooltipSprite(cir.getReturnValue(), "frame");
+        Identifier replacement = TooltipRenderHooks.tooltipSprite(cir.getReturnValue(), "frame");
         if (replacement != null) cir.setReturnValue(replacement);
     }
 }

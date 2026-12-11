@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker;
+import scqffold.qfoldmod.core.mixinhelpers.MinecraftHooks;
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
@@ -24,7 +24,7 @@ public class MinecraftMixin {
     )
     private void onReleaseBowString(CallbackInfo ci) {
         if (player != null && player.getUseItem().getItem() instanceof BowItem) {
-            LastBreathTracker.INSTANCE.onBowRelease();
+            MinecraftHooks.onBowRelease();
         }
     }
 }
