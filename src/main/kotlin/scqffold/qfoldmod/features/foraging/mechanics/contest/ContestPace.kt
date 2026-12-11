@@ -5,12 +5,12 @@ import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.skyblock.ContestStartEvent
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContestUtils
-import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
 
 object ContestPace {
     private val scope = Contests.scope.child("contestPace")
 
-    val feature = BoolSubfeature(
+    val feature = BoolSetting(
         name = "Contest Pace",
         description = "Estimates your point pace during a contest",
         scope = scope

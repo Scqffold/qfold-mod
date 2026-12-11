@@ -10,46 +10,46 @@ import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContestUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.core.utils.skyblock.TreeGiftEvent
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.NumberSubfeature
-import scqffold.qfoldmod.gui.Subfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.NumberSetting
+import scqffold.qfoldmod.gui.SubSetting
 
 object LogEstimate {
     private val scope = Contests.scope.child("logEstimate")
 
-    private val trainingAttribute = NumberSubfeature(
+    private val trainingAttribute = NumberSetting(
         name = "Starlyn Training Attribute",
         scope = scope,
         key = "trainingAttribute",
         default = "10"
     )
 
-    private val supremePerk = NumberSubfeature(
+    private val supremePerk = NumberSetting(
         name = "Starlyn Supreme Perk",
         scope = scope,
         key = "supremePerk",
         default = "100"
     )
 
-    private val torrhusBelt = BoolSubfeature(
+    private val torrhusBelt = BoolSetting(
         name = "Torrhus Belt",
         scope = scope,
         key = "torrhusBelt"
     )
 
-    private val pointsBonuses = Subfeature(
+    private val pointsBonuses = SubSetting(
         name = "Configure points bonuses",
         dropdown = listOf(trainingAttribute, supremePerk, torrhusBelt)
     )
 
-    private val endOfContestEstimate = BoolSubfeature(
+    private val endOfContestEstimate = BoolSetting(
         name = "End of contest estimate",
         description = "Sends the estimated logs collected in chat when the contest ends",
         scope = scope,
         key = "endOfContestEstimate"
     )
 
-    val feature = BoolSubfeature(
+    val feature = BoolSetting(
         name = "Estimate Logs",
         description = "Shows an estimate of the logs you have collected, based on your contest points",
         scope = scope,

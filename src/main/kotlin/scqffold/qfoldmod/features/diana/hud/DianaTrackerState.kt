@@ -9,13 +9,13 @@ import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.mechanics.BurrowSpeedFeature
 import scqffold.qfoldmod.features.diana.mechanics.MobTracker
 import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.MainSetting
 
 object DianaTrackerState {
     private val scope = DianaFeatures.scope.child("trackers")
 
-    val feature: MainFeature by lazy {
-        MainFeature(
+    val feature: MainSetting by lazy {
+        MainSetting(
             name = "Trackers",
             description = "Enables Diana session tracking",
             scope = scope,

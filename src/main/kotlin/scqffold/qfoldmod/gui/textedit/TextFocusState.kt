@@ -1,9 +1,9 @@
 package scqffold.qfoldmod.gui.textedit
 
-import scqffold.qfoldmod.gui.Feature
+import scqffold.qfoldmod.gui.Setting
 
 data class TextFocusState(
-    val feature: Feature? = null,
+    val feature: Setting? = null,
     val buffer: String = "",
     val cursorIndex: Int = 0,
     val selection: IntRange? = null,

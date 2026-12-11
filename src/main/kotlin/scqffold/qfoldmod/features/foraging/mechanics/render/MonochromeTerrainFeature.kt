@@ -10,9 +10,9 @@ import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.state.BlockState
 import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.Feature
-import scqffold.qfoldmod.gui.TextSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.Setting
+import scqffold.qfoldmod.gui.TextSetting
 
 abstract class MonochromeTerrainFeature(
     val scope: ConfigScope,
@@ -21,14 +21,14 @@ abstract class MonochromeTerrainFeature(
     private val xMin: Int, private val xMax: Int,
     private val zMin: Int, private val zMax: Int,
 ) {
-    val includeOutside = BoolSubfeature(
+    val includeOutside = BoolSetting(
         name = "Include outside island",
         description = "Colors all blocks outside the island bounds regardless of type",
         scope = scope,
         key = "includeOutside"
     )
 
-    val colorHex = TextSubfeature(
+    val colorHex = TextSetting(
         name = "Color",
         description = "RGB hex color for monochrome blocks",
         scope = scope,
@@ -36,7 +36,7 @@ abstract class MonochromeTerrainFeature(
         default = DEFAULT_HEX
     )
 
-    val showBeacon = BoolSubfeature(
+    val showBeacon = BoolSetting(
         name = "Show Beacon",
         description = "Keeps beacon normal",
         scope = scope,
@@ -44,8 +44,8 @@ abstract class MonochromeTerrainFeature(
         default = true
     )
 
-    val feature: BoolSubfeature by lazy {
-        BoolSubfeature(
+    val feature: BoolSetting by lazy {
+        BoolSetting(
             name = "Monochrome Terrain",
             description = "Dims non-tree blocks on $islandName",
             scope = scope,
@@ -57,7 +57,7 @@ abstract class MonochromeTerrainFeature(
 
     protected abstract fun createTrees(): List<TreeType>
 
-    protected open fun extraSettings(): List<Feature> = emptyList()
+    protected open fun extraSettings(): List<Setting> = emptyList()
 
     protected open fun syncExtra(): Boolean = false
 

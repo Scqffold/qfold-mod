@@ -6,20 +6,20 @@ import scqffold.qfoldmod.core.utils.skyblock.ContestBracketChangeEvent
 import scqffold.qfoldmod.core.utils.skyblock.ContestStartEvent
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
 import scqffold.qfoldmod.features.foraging.mechanics.contest.Contests
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.TextSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.TextSetting
 
 object NotifyWhenComplete {
     private val scope = MiriaContest.scope
 
-    private val notifyText = TextSubfeature(
+    private val notifyText = TextSetting(
         name = "Edit text:",
         scope = scope,
         key = "notifyText",
         default = "Contest done!"
     )
 
-    val feature = BoolSubfeature(
+    val feature = BoolSetting(
         name = "Notify party after participating",
         description = "Tells your party once you have reached uncommon bracket",
         scope = scope,

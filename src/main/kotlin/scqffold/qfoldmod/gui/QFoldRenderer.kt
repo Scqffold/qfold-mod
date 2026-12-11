@@ -279,13 +279,13 @@ object QFoldRenderer {
         drawCentered(graphics, text, layout.splitX + 1, layout.width, bannerY, WARNING_BANNER_HEIGHT, COLOR_TEXT_BANNER)
     }
 
-    private fun dropProgress(feature: Feature, animProgress: Map<Feature, Float>) =
+    private fun dropProgress(feature: Setting, animProgress: Map<Setting, Float>) =
         animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
 
     // Fills dropHeights with each open dropdown's full (unanimated) height; returns the list's visible height.
     private fun measureHeight(
-        features: List<Feature>, isSub: Boolean,
-        animProgress: Map<Feature, Float>, dropHeights: MutableMap<Feature, Int>
+        features: List<Setting>, isSub: Boolean,
+        animProgress: Map<Setting, Float>, dropHeights: MutableMap<Setting, Int>
     ): Int {
         val padding = if (isSub) FEATURE_PADDING_SUB else FEATURE_PADDING
         var total = 0
@@ -304,9 +304,9 @@ object QFoldRenderer {
     fun drawFeatures(
         graphics: GuiGraphicsExtractor,
         layout: QFoldLayout,
-        features: List<Feature>,
+        features: List<Setting>,
         hitboxes: MutableList<FeatureHitbox>,
-        animProgress: Map<Feature, Float>,
+        animProgress: Map<Setting, Float>,
         isDisabled: Boolean,
         startYOffset: Int,
         scrollOffset: Int,
@@ -315,7 +315,7 @@ object QFoldRenderer {
         val viewTop = layout.featuresTop(startYOffset)
         val viewBottom = layout.height
 
-        val dropHeights = IdentityHashMap<Feature, Int>()
+        val dropHeights = IdentityHashMap<Setting, Int>()
         val contentHeight = measureHeight(features, false, animProgress, dropHeights)
 
         graphics.enableScissor(layout.splitX + 1, viewTop, layout.width, viewBottom)
@@ -335,13 +335,13 @@ object QFoldRenderer {
     private fun drawFeaturesInternal(
         graphics: GuiGraphicsExtractor,
         layout: QFoldLayout,
-        features: List<Feature>,
+        features: List<Setting>,
         hitboxes: MutableList<FeatureHitbox>,
         startY: Int,
         isSub: Boolean,
         parentToggleX: Int,
-        animProgress: Map<Feature, Float>,
-        dropHeights: Map<Feature, Int>,
+        animProgress: Map<Setting, Float>,
+        dropHeights: Map<Setting, Int>,
         isDisabled: Boolean,
         textFocus: TextFocusState
     ): Pair<Int, Int> {
@@ -385,7 +385,7 @@ object QFoldRenderer {
                 graphics.fill(parentToggleX, toggleY, stemEndX, toggleY + 1, lineColor)
             }
 
-            val label = if (feature is TrackerLineFeature && feature.isHidden()) "§7§m${TextFormatUtils.strip(feature.name)}"
+            val label = if (feature is TrackerLineSetting && feature.isHidden()) "§7§m${TextFormatUtils.strip(feature.name)}"
             else feature.name
             HudTextRendererUtils.drawText(graphics, label, labelX, textY, textColor)
 
@@ -393,7 +393,7 @@ object QFoldRenderer {
             var resetIcon: Rect? = null
             when (feature) {
                 is Toggleable -> ToggleRenderer.drawToggle(graphics, toggleX, toggleY, radius, feature.value, toggleColor)
-                is TextSubfeature -> {
+                is TextSetting -> {
                     val isFocused = feature === textFocus.feature
                     val displayValue = if (isFocused) textFocus.buffer else TextFormatUtils.sectionToAmpersand(feature.value)
                     val cursor = if (isFocused) textFocus.cursorIndex else displayValue.length
@@ -405,7 +405,7 @@ object QFoldRenderer {
                         showResetIcon = feature.value != feature.default
                     )
                 }
-                is DropdownSubfeature -> {
+                is DropdownSetting -> {
                     textBox = boxRect(rowX2, rowY1, rowHeight, feature.width)
                     drawDropdownBox(graphics, textBox, feature.value)
                 }

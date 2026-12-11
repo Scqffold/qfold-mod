@@ -10,9 +10,9 @@ import scqffold.qfoldmod.features.dungeons.data.DungeonsClass
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClassData
 import scqffold.qfoldmod.features.dungeons.data.DungeonsOptimizationSolver
 import scqffold.qfoldmod.features.dungeons.data.DungeonsXP
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.NumberSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.NumberSetting
 import scqffold.qfoldmod.hud.HudRegistry
 import java.text.NumberFormat
 import java.util.*
@@ -31,7 +31,7 @@ object RTCADisplay {
 
     private const val DEFAULT_CLASS_XP_PER_RUN = "420000"
 
-    private val classXpPerRunFeature = NumberSubfeature(
+    private val classXpPerRunFeature = NumberSetting(
         name = "XP per run:",
         scope = scope,
         key = "classXpPerRun",
@@ -41,7 +41,7 @@ object RTCADisplay {
     val classXpPerRun: Long
         get() = classXpPerRunFeature.value.toLongOrNull() ?: DEFAULT_CLASS_XP_PER_RUN.toLong()
 
-    private val displayAsRunsFeature = BoolSubfeature(
+    private val displayAsRunsFeature = BoolSetting(
         name = "Show as runs",
         description = "Display as number of runs",
         scope = scope,
@@ -51,7 +51,7 @@ object RTCADisplay {
 
     private val displayAsRuns: Boolean get() = displayAsRunsFeature.value
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "RTCA Display",
         description = "Displays optimal XP gain for class average in the Dungeoneering skill menu",
         scope = scope,

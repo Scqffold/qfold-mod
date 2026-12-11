@@ -23,7 +23,7 @@ object FeatureRegistry {
         categories.forEach { ensureFeatureDefaults(it.features) }
     }
 
-    private fun ensureFeatureDefaults(features: List<Feature>) {
+    private fun ensureFeatureDefaults(features: List<Setting>) {
         features.forEach { feature ->
             if (feature is Toggleable) feature.ensureDefault()
             if (feature.dropdown.isNotEmpty()) ensureFeatureDefaults(feature.dropdown)
@@ -31,7 +31,7 @@ object FeatureRegistry {
     }
 
     val masterSnapshot = MasterFeatures.category.features
-        .filterIsInstance<MainFeature>()
+        .filterIsInstance<MainSetting>()
         .associate { it.name to it.value }
 
     fun isCategoryEnabled(category: Category): Boolean {

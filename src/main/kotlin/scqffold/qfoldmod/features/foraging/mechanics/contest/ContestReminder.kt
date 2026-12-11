@@ -14,43 +14,43 @@ import scqffold.qfoldmod.core.utils.skyblock.ContestBracketChangeEvent
 import scqffold.qfoldmod.core.utils.skyblock.ContestStartEvent
 import scqffold.qfoldmod.core.utils.skyblock.ForagingContest
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.TextSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.TextSetting
 
 class ContestReminder(private val contest: ForagingContest, scope: ConfigScope, defaultText: String) {
 
-    private val reminderText = TextSubfeature(
+    private val reminderText = TextSetting(
         name = "Edit text:",
         scope = scope,
         key = "reminderText",
         default = defaultText
     )
 
-    private val onlyInSafari = BoolSubfeature(
+    private val onlyInSafari = BoolSetting(
         name = "Only when in Safari",
         scope = scope,
         key = "onlyInSafari"
     )
 
-    private val whenSwitchingServers = BoolSubfeature(
+    private val whenSwitchingServers = BoolSetting(
         name = "When switching servers",
         scope = scope,
         key = "switchingServer"
     )
 
-    private val whenPartyLeaderSwitchesServers = BoolSubfeature(
+    private val whenPartyLeaderSwitchesServers = BoolSetting(
         name = "When party leader switches servers",
         scope = scope,
         key = "leaderSwitchServer"
     )
 
-    private val repeatUntilUncommon = BoolSubfeature(
+    private val repeatUntilUncommon = BoolSetting(
         name = "Send reminders until uncommon bracket reached",
         scope = scope,
         key = "repeat"
     )
 
-    private val deferReminder = BoolSubfeature(
+    private val deferReminder = BoolSetting(
         name = "Defer Reminder",
         description = "Specifications for reminder deferral",
         scope = scope,
@@ -58,19 +58,19 @@ class ContestReminder(private val contest: ForagingContest, scope: ConfigScope, 
         dropdown = listOf(onlyInSafari, whenSwitchingServers, whenPartyLeaderSwitchesServers, repeatUntilUncommon)
     )
 
-    private val playSound = BoolSubfeature(
+    private val playSound = BoolSetting(
         name = "Play sound",
         scope = scope,
         key = "playSound"
     )
 
-    private val sendToParty = BoolSubfeature(
+    private val sendToParty = BoolSetting(
         name = "Send to party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val feature = BoolSubfeature(
+    val feature = BoolSetting(
         name = "Reminder",
         description = "Sends a reminder when a new contest starts",
         scope = scope,

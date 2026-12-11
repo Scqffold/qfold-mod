@@ -9,12 +9,12 @@ import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.SkyblockItemUtils.skyblockId
 import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.MainSetting
 
 object LastBreathTracker {
     private val scope = DungeonsFeatures.scope.child("lastBreathTracker")
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Last Breath Timer",
         description = "Shows last breath release time in phase 2",
         scope = scope

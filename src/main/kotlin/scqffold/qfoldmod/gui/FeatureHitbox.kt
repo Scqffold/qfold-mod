@@ -1,7 +1,7 @@
 package scqffold.qfoldmod.gui
 
 data class FeatureHitbox(
-    val feature: Feature,
+    val feature: Setting,
     val row: Rect,
     val textBox: Rect? = null,
     val resetIcon: Rect? = null

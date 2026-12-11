@@ -6,10 +6,10 @@ import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.state.BlockState
 import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
-import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
 
 abstract class HideCollisionlessFeature(scope: ConfigScope, private val mode: String) {
-    val feature = BoolSubfeature(
+    val feature = BoolSetting(
         name = "Hide Collisionless Blocks",
         description = "Hides blocks without collision boxes, like vines, torches and grass",
         scope = scope

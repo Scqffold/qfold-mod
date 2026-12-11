@@ -5,34 +5,34 @@ import net.minecraft.sounds.SoundEvents
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.Subfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.SubSetting
 
 object MuteForagingSounds {
     private val scope = ForagingFeatures.scope.child("muteForagingSounds")
     private val torrhusScope = scope.child("torrhusCanyon")
 
-    val itemPlop = BoolSubfeature(
+    val itemPlop = BoolSetting(
         name = "Item plop on block break",
         description = "Mutes the item plop sound when breaking blocks",
         scope = scope,
         key = "itemPlop"
     )
 
-    val drybark = BoolSubfeature(
+    val drybark = BoolSetting(
         name = "Drybark",
         description = "Mutes the drybark attack, idle and door break sounds",
         scope = torrhusScope,
         key = "drybark"
     )
 
-    val torrhusCanyon = Subfeature(
+    val torrhusCanyon = SubSetting(
         name = "Torrhus Canyon",
         dropdown = listOf(drybark)
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Mute Foraging Sounds",
         description = "Mutes selected sounds on the foraging islands",
         scope = scope,

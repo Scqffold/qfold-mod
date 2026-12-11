@@ -6,8 +6,8 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import scqffold.qfoldmod.QFoldMod
 import scqffold.qfoldmod.config.ConfigScope
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.Subfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.SubSetting
 
 abstract class TreeType(
     parentScope: ConfigScope,
@@ -20,21 +20,21 @@ abstract class TreeType(
 ) {
     private val scope = parentScope.child(id)
 
-    val showTrees = BoolSubfeature(
+    val showTrees = BoolSetting(
         name = "Show $name Trees",
         scope = scope,
         key = "show${name}Trees",
         default = true
     )
 
-    val showHoneyTrees = BoolSubfeature(
+    val showHoneyTrees = BoolSetting(
         name = "Show Honey Trees",
         scope = scope,
         key = "showHoneyTrees",
         default = true
     )
 
-    val feature = Subfeature(
+    val feature = SubSetting(
         name = name,
         dropdown = listOf(showTrees, showHoneyTrees)
     )

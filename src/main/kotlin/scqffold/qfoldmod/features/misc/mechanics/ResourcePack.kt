@@ -20,9 +20,9 @@ import scqffold.qfoldmod.features.misc.data.resourcepack.ItemWhitelist
 import scqffold.qfoldmod.features.misc.data.resourcepack.LocalPack
 import scqffold.qfoldmod.features.misc.data.resourcepack.PACK_NS
 import scqffold.qfoldmod.features.misc.data.resourcepack.PackSelection
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.DropdownSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.DropdownSetting
 
 object ResourcePack {
     private val LOGGER = LoggerFactory.getLogger("QFoldMod/ResourcePack")
@@ -35,7 +35,7 @@ object ResourcePack {
     private val scope = MiscFeatures.scope.child("resourcePack")
     private val localPack = LocalPack()
 
-    private val redownloadOnUpdate = BoolSubfeature(
+    private val redownloadOnUpdate = BoolSetting(
         name = "Redownload when pack updates",
         description = "Re-downloads the pack when Hypixel pushes a new version. When off, the pack is downloaded once and kept.",
         scope = scope,
@@ -43,7 +43,7 @@ object ResourcePack {
         default = false
     )
 
-    private val blockItemTooltips = DropdownSubfeature(
+    private val blockItemTooltips = DropdownSetting(
         name = "Block tooltips",
         description = "When to block SkyBlock's tooltip texture (requires pack to be downloaded locally)",
         scope = scope,
@@ -53,7 +53,7 @@ object ResourcePack {
         fitWidthToOptions = true
     )
 
-    private val downloadPack = BoolSubfeature(
+    private val downloadPack = BoolSetting(
         name = "Download pack locally",
         description = "Downloads the pack once and reuses it instead of re-downloading each join. Required for tooltip and text color blocking.",
         scope = scope,
@@ -62,7 +62,7 @@ object ResourcePack {
         dropdown = listOf(redownloadOnUpdate, blockItemTooltips)
     )
 
-    private val neverBlockPaper = BoolSubfeature(
+    private val neverBlockPaper = BoolSetting(
         name = "Never block paper textures",
         description = "Overrides texture blocking for paper items",
         scope = scope,
@@ -70,7 +70,7 @@ object ResourcePack {
         default = false
     )
 
-    private val whitelistEnabled = BoolSubfeature(
+    private val whitelistEnabled = BoolSetting(
         name = "Enable whitelist",
         description = "Overrides texture blocking for whitelisted items (/qf whitelist)",
         scope = scope,
@@ -78,7 +78,7 @@ object ResourcePack {
         default = false
     )
 
-    private val blockItemTextures = BoolSubfeature(
+    private val blockItemTextures = BoolSetting(
         name = "Block item textures",
         description = "Blocks custom SkyBlock item textures",
         scope = scope,
@@ -86,7 +86,7 @@ object ResourcePack {
         dropdown = listOf(neverBlockPaper,  whitelistEnabled)
     )
 
-    private val applyRemaps = BoolSubfeature(
+    private val applyRemaps = BoolSetting(
         name = "Apply item remaps",
         description = "Change the vanilla texture of SkyBlock items (/qf remap)",
         scope = scope,
@@ -94,8 +94,8 @@ object ResourcePack {
         default = true
     )
 
-    val feature: MainFeature by lazy {
-        MainFeature(
+    val feature: MainSetting by lazy {
+        MainSetting(
             name = "Resource Pack",
             description = "Various tweaks for the SkyBlock custom resource pack",
             scope = scope,

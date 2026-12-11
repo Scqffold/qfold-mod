@@ -17,9 +17,9 @@ import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.skyblock.Floor7PhaseEvent
 import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.NumberSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.NumberSetting
 import scqffold.qfoldmod.hud.HudAnchor
 import scqffold.qfoldmod.hud.HudRegistry
 import java.util.Base64
@@ -40,20 +40,20 @@ object CrystalSpawnTimer {
         val position: ConfigManager.GuiItem = ConfigManager.GuiItem()
     )
 
-    private val onlyIfPickedUp = BoolSubfeature(
+    private val onlyIfPickedUp = BoolSetting(
         name = "Only show when you pick up a crystal",
         scope = scope,
         key = "onlyIfPickedUp"
     )
 
-    private val spawnDelay = NumberSubfeature(
+    private val spawnDelay = NumberSetting(
         name = "Spawn delay (ms):",
         scope = scope,
         key = "spawnDelayMs",
         default = DEFAULT_SPAWN_DELAY_MS
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Crystal Spawn Timer",
         description = "Displays a timer until the next set of crystal spawns",
         scope = scope,

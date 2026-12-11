@@ -5,7 +5,7 @@ import scqffold.qfoldmod.features.foraging.mechanics.render.Render
 import scqffold.qfoldmod.features.foraging.mechanics.render.TreeType
 import scqffold.qfoldmod.features.foraging.mechanics.render.moonglade.fig.FigTrees
 import scqffold.qfoldmod.features.foraging.mechanics.render.moonglade.mangrove.MangroveTrees
-import scqffold.qfoldmod.gui.Feature
+import scqffold.qfoldmod.gui.Setting
 
 object MonochromeTerrain : MonochromeTerrainFeature(
     scope = Render.moongladeMarshScope.child("monochromeTerrain"),
@@ -16,7 +16,7 @@ object MonochromeTerrain : MonochromeTerrainFeature(
 ) {
     override fun createTrees(): List<TreeType> = listOf(FigTrees, MangroveTrees)
 
-    override fun extraSettings(): List<Feature> = listOf(MegaTree.showMegaTree)
+    override fun extraSettings(): List<Setting> = listOf(MegaTree.showMegaTree)
 
     override fun syncExtra(): Boolean = MegaTree.sync()
 

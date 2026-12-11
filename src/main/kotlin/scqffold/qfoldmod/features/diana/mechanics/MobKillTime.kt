@@ -15,9 +15,9 @@ import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.features.diana.DianaFeatures
 import scqffold.qfoldmod.features.diana.data.DianaMobSpawnEvent
 import scqffold.qfoldmod.features.diana.data.DianaMobs
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.Subfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.SubSetting
 
 object MobKillTime {
     private const val MAX_TRACK_MS = 60_000L
@@ -28,14 +28,14 @@ object MobKillTime {
 
     private val scope = DianaFeatures.scope.child("mobKillTime")
 
-    val sendToParty = BoolSubfeature(
+    val sendToParty = BoolSetting(
         name = "Send in party chat",
         description = "Sends rare mob kill times in party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val showPbs = BoolSubfeature(
+    val showPbs = BoolSetting(
         name = "Show PBs",
         description = "Shows your personal best",
         scope = scope,
@@ -43,8 +43,8 @@ object MobKillTime {
         default = true
     )
 
-    private val trackedMobToggles: Map<String, BoolSubfeature> = DianaMobs.rareMobs.associateWith { mob ->
-        BoolSubfeature(
+    private val trackedMobToggles: Map<String, BoolSetting> = DianaMobs.rareMobs.associateWith { mob ->
+        BoolSetting(
             name = mob,
             scope = scope.child("trackedMobs"),
             key = mob,
@@ -52,13 +52,13 @@ object MobKillTime {
         )
     }
 
-    val trackedMobs = Subfeature(
+    val trackedMobs = SubSetting(
         name = "Tracked mobs:",
         description = "Choose which rare mobs to time",
         dropdown = trackedMobToggles.values.toList()
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Rare Mob Kill Time",
         description = "Displays time to kill rare mobs in chat",
         scope = scope,

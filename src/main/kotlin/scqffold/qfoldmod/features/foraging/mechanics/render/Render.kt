@@ -5,8 +5,8 @@ import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.state.BlockState
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.Subfeature
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.SubSetting
 import scqffold.qfoldmod.features.foraging.mechanics.render.moonglade.HideCollisionless as MoongladeHideCollisionless
 import scqffold.qfoldmod.features.foraging.mechanics.render.moonglade.MonochromeTerrain as MoongladeMonochromeTerrain
 import scqffold.qfoldmod.features.foraging.mechanics.render.torrhus.HideCollisionless as TorrhusHideCollisionless
@@ -20,17 +20,17 @@ object Render {
     const val MOONGLADE_MARSH_MODE = "foraging_2"
     const val TORRHUS_CANYON_MODE = "foraging_3"
 
-    val moongladeMarsh = Subfeature(
+    val moongladeMarsh = SubSetting(
         name = "Moonglade Marsh",
         dropdown = listOf(MoongladeMonochromeTerrain.feature, MoongladeHideCollisionless.feature)
     )
 
-    val torrhusCanyon = Subfeature(
+    val torrhusCanyon = SubSetting(
         name = "Torrhus Canyon",
         dropdown = listOf(TorrhusMonochromeTerrain.feature, TorrhusHideCollisionless.feature)
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Render",
         description = "Rendering tweaks on the foraging islands",
         scope = scope,

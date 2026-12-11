@@ -7,42 +7,42 @@ import scqffold.qfoldmod.core.utils.misc.DelayUtils
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.core.utils.skyblock.SafariEnterEvent
 import scqffold.qfoldmod.features.safari.SafariFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.NumberSubfeature
-import scqffold.qfoldmod.gui.TextSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.NumberSetting
+import scqffold.qfoldmod.gui.TextSetting
 
 object CooldownNotifier {
     val scope = SafariFeatures.scope.child("cooldownNotifier")
 
-    val notifyText = TextSubfeature(
+    val notifyText = TextSetting(
         name = "Edit text:",
         scope = scope,
         key = "notifyText",
         default = "§2Safari §ecooldown done!"
     )
 
-    val cooldownLength = NumberSubfeature(
+    val cooldownLength = NumberSetting(
         name = "Cooldown length (ms):",
         scope = scope,
         key = "cooldownLength",
         default = "30000"
     )
 
-    val notInSafari = BoolSubfeature(
+    val notInSafari = BoolSetting(
         name = "Only when not in Safari",
         description = "Only sends a notification when not in Safari",
         scope = scope,
         key = "notInSafari"
     )
 
-    private val sendToParty = BoolSubfeature(
+    private val sendToParty = BoolSetting(
         name = "Send to to party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Cooldown Notifier",
         description = "Notifies when Safari warp cooldown is over",
         scope = scope,

@@ -6,8 +6,8 @@ import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.hypixel.HypixelPartyUtils
 import scqffold.qfoldmod.core.utils.minecraft.ChatUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
@@ -15,19 +15,19 @@ import java.util.*
 object ExplosiveShot {
     private val scope = DungeonsFeatures.scope.child("exploShot")
 
-    private val onlyInBoss = BoolSubfeature(
+    private val onlyInBoss = BoolSetting(
         name = "Only in boss",
         scope = scope,
         key = "onlyInBoss"
     )
 
-    private val sendToParty = BoolSubfeature(
+    private val sendToParty = BoolSetting(
         name = "Send to to party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Explosive Shot",
         description = "Calculates explosive shot damage per mob",
         scope = scope,

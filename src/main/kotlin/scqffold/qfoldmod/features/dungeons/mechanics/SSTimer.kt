@@ -9,19 +9,19 @@ import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3ActionEvent
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 
 object SSTimer {
     private val scope = DungeonsFeatures.scope.child("ssTimer")
 
-    private val sendToParty = BoolSubfeature(
+    private val sendToParty = BoolSetting(
         name = "Send to party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Simon Says Time",
         description = "Displays simon says completion time in chat",
         scope = scope,

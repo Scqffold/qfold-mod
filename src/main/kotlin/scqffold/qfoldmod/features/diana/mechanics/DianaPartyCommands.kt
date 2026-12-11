@@ -8,8 +8,8 @@ import scqffold.qfoldmod.features.diana.data.MobData
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.features.diana.data.SinceTracker
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 
 object DianaPartyCommands : PartyCommandHandler {
     private val scope = DianaFeatures.scope.child("partyCommands")
@@ -101,15 +101,15 @@ object DianaPartyCommands : PartyCommandHandler {
     var config: Config = Config()
         private set
 
-    val commandToggleFeatures: List<BoolSubfeature> = commandNames.map { commandName ->
-        BoolSubfeature(
+    val commandToggleFeatures: List<BoolSetting> = commandNames.map { commandName ->
+        BoolSetting(
             name = commandName,
             scope = scope,
             key = "commandToggles.$commandName"
         )
     }
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Party Commands",
         description = "Enables party commands for Diana",
         scope = scope,

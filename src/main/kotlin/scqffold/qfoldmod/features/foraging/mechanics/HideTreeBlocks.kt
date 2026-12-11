@@ -6,12 +6,12 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.MainSetting
 
 object HideTreeBlocks {
     private val scope = ForagingFeatures.scope.child("hideTreeBlocks")
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Hide Floating Tree Blocks",
         description = "Hide the floating tree blocks that spawn while cutting trees",
         scope = scope

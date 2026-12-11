@@ -7,20 +7,20 @@ import scqffold.qfoldmod.core.utils.minecraft.PlayerUtils
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
 import scqffold.qfoldmod.core.utils.skyblock.SafariEnterEvent
 import scqffold.qfoldmod.features.safari.SafariFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 
 object EnterPing {
     val scope = SafariFeatures.scope.child("enterPing")
 
-    val skipSelf = BoolSubfeature(
+    val skipSelf = BoolSetting(
         name = "Skip self enters",
         description = "Only pings when another party member enters Safari",
         scope = scope,
         key = "skipSelf"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Ping on Safari enter",
         description = "Plays a sound when someone enters the Safari",
         scope = scope,

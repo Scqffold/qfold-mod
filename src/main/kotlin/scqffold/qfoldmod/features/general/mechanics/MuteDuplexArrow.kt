@@ -4,12 +4,12 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import scqffold.qfoldmod.core.utils.minecraft.SoundUtils
 import scqffold.qfoldmod.features.general.GeneralFeatures
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.MainSetting
 
 object MuteDuplexArrow {
     private val scope = GeneralFeatures.scope.child("muteDuplexArrow")
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Mute Duplex Arrow",
         description = "Mutes the Duplex arrow shot sound",
         scope = scope

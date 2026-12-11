@@ -1,10 +1,10 @@
 package scqffold.qfoldmod.features.foraging.mechanics.render.moonglade
 
 import scqffold.qfoldmod.features.foraging.mechanics.render.Region
-import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
 
 object MegaTree {
-    val showMegaTree = BoolSubfeature(
+    val showMegaTree = BoolSetting(
         name = "Show Mega Tree",
         description = "Keeps the unbreakable mega mangrove tree in its normal colors",
         scope = MonochromeTerrain.scope,

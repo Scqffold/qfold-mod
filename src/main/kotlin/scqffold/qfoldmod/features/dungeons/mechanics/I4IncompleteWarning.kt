@@ -15,8 +15,8 @@ import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3ActionEvent
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 
 object I4IncompleteWarning {
     private val scope = DungeonsFeatures.scope.child("i4Warning")
@@ -25,13 +25,13 @@ object I4IncompleteWarning {
     private const val SEARCH_RADIUS = 5.0
     private val i4Device = Vec3(63.5, 127.0, 35.5)
 
-    private val sendToParty = BoolSubfeature(
+    private val sendToParty = BoolSetting(
         name = "Send to party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "I4 Incomplete Warning",
         description = "Sends a warning if I4 is not complete when the last section starts",
         scope = scope,

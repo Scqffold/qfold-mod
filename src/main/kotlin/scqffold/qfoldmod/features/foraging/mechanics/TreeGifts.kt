@@ -15,41 +15,41 @@ import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.core.utils.skyblock.ForagingUtils
 import scqffold.qfoldmod.core.utils.skyblock.TreeGiftEvent
 import scqffold.qfoldmod.features.foraging.ForagingFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 
 object TreeGifts {
     private val scope = ForagingFeatures.scope.child("treeGifts")
 
-    val includeSpawnedMobs = BoolSubfeature(
+    val includeSpawnedMobs = BoolSetting(
         name = "Include spawned mobs",
         description = "Adds mobs that spawn from trees to the condensed message",
         scope = scope,
         key = "includeSpawnedMobs"
     )
 
-    val condenseMessage = BoolSubfeature(
+    val condenseMessage = BoolSetting(
         name = "Condense tree gift message",
         scope = scope,
         key = "condenseMessage",
         dropdown = listOf(includeSpawnedMobs)
     )
 
-    val muteSounds = BoolSubfeature(
+    val muteSounds = BoolSetting(
         name = "Mute tree gift sounds",
         description = "Mute tree gift sounds sent by the server when you or another player breaks a tree",
         scope = scope,
         key = "muteSounds"
     )
 
-    val playSound = BoolSubfeature(
+    val playSound = BoolSetting(
         name = "Play sound on tree gift",
         description = "Plays a sound on you when you get a tree gift",
         scope = scope,
         key = "playSound"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Tree Gifts",
         description = "Tree gift message and sound settings",
         scope = scope,

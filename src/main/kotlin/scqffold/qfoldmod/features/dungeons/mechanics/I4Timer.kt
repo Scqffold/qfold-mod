@@ -9,20 +9,20 @@ import scqffold.qfoldmod.core.utils.misc.NumberFormatUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3ActionEvent
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.BoolSubfeature
-import scqffold.qfoldmod.gui.MainFeature
+import scqffold.qfoldmod.gui.BoolSetting
+import scqffold.qfoldmod.gui.MainSetting
 import kotlin.math.abs
 
 object I4Timer {
     private val scope = DungeonsFeatures.scope.child("i4Timer")
 
-    private val sendToParty = BoolSubfeature(
+    private val sendToParty = BoolSetting(
         name = "Send to party chat",
         scope = scope,
         key = "sendToParty"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "I4 Time",
         description = "Displays I4 completion time in chat",
         scope = scope,

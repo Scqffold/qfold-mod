@@ -6,20 +6,20 @@ import scqffold.qfoldmod.core.events.onEvent
 import scqffold.qfoldmod.core.utils.misc.DelayUtils
 import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
-import scqffold.qfoldmod.gui.MainFeature
-import scqffold.qfoldmod.gui.NumberSubfeature
+import scqffold.qfoldmod.gui.MainSetting
+import scqffold.qfoldmod.gui.NumberSetting
 
 object ShowExtraStats {
     private val scope = DungeonsFeatures.scope.child("showExtraStats")
 
-    private val delay = NumberSubfeature(
+    private val delay = NumberSetting(
         name = "Delay (ms):",
         scope = scope,
         key = "delay",
         default = "0"
     )
 
-    val feature = MainFeature(
+    val feature = MainSetting(
         name = "Show Extra Stats",
         description = "Automatically runs /showextrastats after a dungeon run",
         scope = scope,

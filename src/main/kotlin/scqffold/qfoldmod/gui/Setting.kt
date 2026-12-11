@@ -4,11 +4,11 @@ import scqffold.qfoldmod.config.ConfigScope
 import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
 import scqffold.qfoldmod.hud.TrackerLine
 
-sealed class Feature {
+sealed class Setting {
     abstract val name: String
     abstract val description: String
     abstract val contentHeight: Int
-    abstract val dropdown: List<Feature>
+    abstract val dropdown: List<Setting>
     abstract var expanded: Boolean
 }
 
@@ -18,60 +18,53 @@ interface Toggleable {
     fun ensureDefault()
 }
 
-data class MainFeature(
+data class MainSetting(
     override val name: String,
     override val description: String = "",
     val scope: ConfigScope,
     val key: String = "enabled",
     val default: Boolean = false,
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Feature(), Toggleable {
+) : Setting(), Toggleable {
     override val contentHeight: Int get() = FEATURE_HEIGHT
     override val value: Boolean get() = scope.getValue(key, default)
     override fun toggle(newValue: Boolean) = scope.setValue(key, newValue)
     override fun ensureDefault() = scope.ensureValue(key, default)
 }
 
-open class Subfeature(
+open class SubSetting(
     override val name: String,
     override val description: String = "",
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Feature() {
+) : Setting() {
     override val contentHeight: Int get() = FEATURE_HEIGHT_SUB
 }
 
-data class HeaderSubfeature(
-    override val name: String,
-    override val description: String = "",
-    override val dropdown: List<Feature> = emptyList(),
-    override var expanded: Boolean = false
-) : Subfeature(name, description, dropdown, expanded)
-
-data class BoolSubfeature(
+data class BoolSetting(
     override val name: String,
     override val description: String = "",
     val scope: ConfigScope,
     val key: String = "enabled",
     val default: Boolean = false,
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Subfeature(name, description, dropdown, expanded), Toggleable {
+) : SubSetting(name, description, dropdown, expanded), Toggleable {
     override val value: Boolean get() = scope.getValue(key, default)
     override fun toggle(newValue: Boolean) = scope.setValue(key, newValue)
     override fun ensureDefault() = scope.ensureValue(key, default)
 }
 
-open class TextSubfeature(
+open class TextSetting(
     override val name: String,
     override val description: String = "",
     val scope: ConfigScope,
     val key: String = "value",
     val default: String = "",
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Subfeature(name, description, dropdown, expanded) {
+) : SubSetting(name, description, dropdown, expanded) {
     open var value: String
         get() = scope.getValue(key, default)
         set(v) { scope.setValue(key, v) }
@@ -83,15 +76,15 @@ open class TextSubfeature(
     open fun isCharAllowed(s: String): Boolean = charFilter.matches(s)
 }
 
-class NumberSubfeature(
+class NumberSetting(
     name: String,
     description: String = "",
     scope: ConfigScope,
     key: String = "value",
     default: String = "",
-    dropdown: List<Feature> = emptyList(),
+    dropdown: List<Setting> = emptyList(),
     expanded: Boolean = false
-) : TextSubfeature(name, description, scope, key, default, dropdown, expanded) {
+) : TextSetting(name, description, scope, key, default, dropdown, expanded) {
     override val charFilter: Regex = NUMBER_CHAR_REGEX
 
     override var value: String
@@ -108,7 +101,7 @@ private fun stripLeadingZeros(raw: String): String {
 private val TEXT_CHAR_REGEX = Regex("[A-Za-z0-9_ .,!?'-]")
 private val NUMBER_CHAR_REGEX = Regex("[0-9]")
 
-open class DropdownSubfeature(
+open class DropdownSetting(
     override val name: String,
     override val description: String = "",
     val scope: ConfigScope,
@@ -117,9 +110,9 @@ open class DropdownSubfeature(
     val default: String = options.first(),
     val boxWidth: Int? = null,
     val fitWidthToOptions: Boolean = false,
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Subfeature(name, description, dropdown, expanded) {
+) : SubSetting(name, description, dropdown, expanded) {
     var optionsOpen: Boolean = false
 
     val width: Int
@@ -134,28 +127,28 @@ open class DropdownSubfeature(
     fun ensureDefault() = scope.ensureValue(key, default)
 }
 
-data class TrackerHeaderFeature(
+data class TrackerHeaderSetting(
     override val name: String,
     override val description: String = "",
     override val contentHeight: Int,
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Feature()
+) : Setting()
 
-data class TrackerLineFeature(
+data class TrackerLineSetting(
     val lineId: String,
     val trackerLine: TrackerLine,
     override val description: String = "",
     override val contentHeight: Int,
     val isHidden: () -> Boolean,
     val onToggle: () -> Unit,
-    override val dropdown: List<Feature> = emptyList(),
+    override val dropdown: List<Setting> = emptyList(),
     override var expanded: Boolean = false
-) : Feature() {
+) : Setting() {
     override val name: String get() = trackerLine.format()
 }
 
 data class Category(
     val name: String,
-    val features: List<Feature>
+    val features: List<Setting>
 )

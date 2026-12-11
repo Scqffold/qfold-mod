@@ -7,10 +7,10 @@ import scqffold.qfoldmod.features.diana.data.DianaDrops
 import scqffold.qfoldmod.features.diana.data.ProfitData
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.hud.ProfitTrackerLine
-import scqffold.qfoldmod.gui.BoolSubfeature
+import scqffold.qfoldmod.gui.BoolSetting
 import scqffold.qfoldmod.gui.FEATURE_HEIGHT_TRACKERLINE
-import scqffold.qfoldmod.gui.TrackerHeaderFeature
-import scqffold.qfoldmod.gui.TrackerLineFeature
+import scqffold.qfoldmod.gui.TrackerHeaderSetting
+import scqffold.qfoldmod.gui.TrackerLineSetting
 import scqffold.qfoldmod.hud.HudRegistry
 import scqffold.qfoldmod.hud.Tracker
 import scqffold.qfoldmod.hud.TrackerLine
@@ -45,13 +45,13 @@ object ProfitTracker {
         config = updated
     }
 
-    val feature: BoolSubfeature by lazy {
-        val header = TrackerHeaderFeature(
+    val feature: BoolSetting by lazy {
+        val header = TrackerHeaderSetting(
             name = tracker.header,
             contentHeight = FEATURE_HEIGHT_TRACKERLINE
         )
         val lines = tracker.trackerLines.map { line ->
-            TrackerLineFeature(
+            TrackerLineSetting(
                 lineId = line.id,
                 trackerLine = line,
                 contentHeight = FEATURE_HEIGHT_TRACKERLINE,
@@ -59,7 +59,7 @@ object ProfitTracker {
                 onToggle = { toggleLineVisibility(line.id, line.id !in config.position.hiddenLines) }
             )
         }
-        BoolSubfeature(
+        BoolSetting(
             name = "Profit Tracker",
             description = "Tracks Diana session profit",
             scope = scope,
