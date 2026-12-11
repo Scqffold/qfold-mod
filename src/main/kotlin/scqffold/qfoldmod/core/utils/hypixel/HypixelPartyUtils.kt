@@ -16,7 +16,8 @@ import scqffold.qfoldmod.core.utils.minecraft.UuidUtils
 data class PartyMemberTransferEvent(val username: String, val location: String) : Event
 
 interface PartyCommandHandler {
-    fun onPartyCommand(username: String, args: String)
+    /** Returns true if the command was handled; that starts the reply cooldown shared by all handlers. */
+    fun onPartyCommand(username: String, args: String): Boolean
 }
 
 object HypixelPartyUtils {
@@ -28,6 +29,11 @@ object HypixelPartyUtils {
 
     @Volatile
     private var inParty: Boolean = false
+
+    private const val COMMAND_COOLDOWN_MS = 1000L
+
+    @Volatile
+    private var lastCommandMs = 0L
 
     private val partyByUsername = mutableMapOf<String, ClientboundPartyInfoPacket.PartyRole>()
 
@@ -61,7 +67,9 @@ object HypixelPartyUtils {
 
             val match = partyCommandRegex.find(event.message) ?: return@onEvent
             val (username, args) = match.destructured
-            handlers.forEach { it.onPartyCommand(username, args) }
+            val now = System.currentTimeMillis()
+            if (now - lastCommandMs < COMMAND_COOLDOWN_MS) return@onEvent
+            if (handlers.any { it.onPartyCommand(username, args) }) lastCommandMs = now
         }
     }
 
@@ -97,8 +105,9 @@ object HypixelPartyUtils {
     fun sendPartyChat(message: String): Boolean {
         if (!inParty) return false
         val mc = Minecraft.getInstance()
-        val connection = mc.player?.connection ?: return false
-        connection.sendCommand("pc ${TextFormatUtils.strip(message)}")
+        if (mc.player == null) return false
+        val command = "pc ${TextFormatUtils.strip(message)}"
+        mc.execute { mc.player?.connection?.sendCommand(command) }
         return true
     }
 

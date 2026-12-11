@@ -3,16 +3,19 @@ package scqffold.qfoldmod.features.diana.data
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.features.diana.hud.DianaTrackerState
 import scqffold.qfoldmod.features.diana.mechanics.ProfitTracker
+import java.util.concurrent.ConcurrentHashMap
 
 object ProfitData {
     data class CategoryTotals(val count: Long, val totalValue: Double)
 
-    private val counts = mutableMapOf<String, Long>()
-    private val prices = mutableMapOf<String, Double>()
+    private val counts = ConcurrentHashMap<String, Long>()
+    private val prices = ConcurrentHashMap<String, Double>()
 
+    @Volatile
     var totalProfit: Double = 0.0
         private set
 
+    @Synchronized
     fun load() {
         prices.clear()
         prices.putAll(DianaPrices.loadPrices())
@@ -27,6 +30,7 @@ object ProfitData {
     fun getBurrows(): Long = DianaTrackerState.getSession().burrows
     fun getLineValue(skyblockId: String): Double = getCount(skyblockId) * getPrice(skyblockId)
 
+    @Synchronized
     fun updateCount(skyblockId: String, count: Long) {
         if (DianaTrackerState.isStopped) return
         counts[skyblockId] = count
@@ -35,11 +39,13 @@ object ProfitData {
         recalculateTotal()
     }
 
+    @Synchronized
     fun incrementItem(skyblockId: String, amount: Long = 1L) {
         val current = getCount(skyblockId)
         ProfitTracker.updateLine(skyblockId, current + amount)
     }
 
+    @Synchronized
     fun updatePrices(newPrices: Map<String, Double>) {
         prices.putAll(newPrices)
         DianaPrices.savePrices(prices)
@@ -50,11 +56,13 @@ object ProfitData {
     fun updateBazaarPrices(bazaarPrices: Map<String, Double>) = updatePrices(bazaarPrices)
     fun updateAuctionPrices(auctionPrices: Map<String, Double>) = updatePrices(auctionPrices)
 
+    @Synchronized
     fun updateCrownCoins(delta: Long) {
         val current = getCount("CROWN_COINS")
         updateCount("CROWN_COINS", current + delta)
     }
 
+    @Synchronized
     fun incrementBurrows() {
         if (DianaTrackerState.isStopped) return
         val session = DianaTrackerState.getSession()
@@ -62,6 +70,7 @@ object ProfitData {
         DianaTrackerState.save()
     }
 
+    @Synchronized
     fun reset() {
         counts.clear()
         counts.putAll(DianaDefaults.profitCounts)

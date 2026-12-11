@@ -122,17 +122,18 @@ object DianaPartyCommands : Feature(), PartyCommandHandler {
         track(HypixelPartyUtils.registerHandler(this))
     }
 
-    override fun onPartyCommand(username: String, args: String) {
-        if (!active) return
+    override fun onPartyCommand(username: String, args: String): Boolean {
+        if (!active) return false
         val parts = if (args.isBlank()) emptyList() else args.trim().split(Regex("\\s+"))
-        val command = parts.firstOrNull()?.lowercase() ?: return
+        val command = parts.firstOrNull()?.lowercase() ?: return false
         val rest = parts.drop(1)
 
-        val spec = commands[command] ?: return
-        if (config.commandToggles[spec.name] == false) return
-        if (rest.size < spec.minArgs || rest.size > spec.maxArgs) return
+        val spec = commands[command] ?: return false
+        if (config.commandToggles[spec.name] == false) return false
+        if (rest.size < spec.minArgs || rest.size > spec.maxArgs) return false
 
         spec.handler(username, rest)
+        return true
     }
 
     private fun crown() {
