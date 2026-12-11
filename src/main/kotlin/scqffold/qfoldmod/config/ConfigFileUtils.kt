@@ -17,7 +17,7 @@ object ConfigFileUtils {
             file.writeText(ConfigManager.gson.toJson(merged))
             merged
         } catch (e: Exception) {
-            e.printStackTrace()
+            ConfigManager.backupUnreadable(file, e)
             file.writeText(ConfigManager.gson.toJson(default))
             default
         }
