@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.commands
 
 import com.mojang.brigadier.CommandDispatcher
+import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
@@ -17,7 +18,12 @@ object QFoldCommands {
     }
 
     private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
-        val qf = literal("qf")
+        // Built twice rather than redirected: a redirect node doesn't run the root's executes, so a bare /qfold failed.
+        for (name in listOf("qf", "qfold")) dispatcher.register(buildRoot(name))
+    }
+
+    private fun buildRoot(name: String): LiteralArgumentBuilder<FabricClientCommandSource> {
+        val root = literal(name)
             .then(
                 DianaCommands.registerDianaBranch(
                     literal("diana").executes {
@@ -31,18 +37,11 @@ object QFoldCommands {
                 )
             )
 
-        val root = ResourcePackCommands.registerResourcePackCommands(qf)
+        return ResourcePackCommands.registerResourcePackCommands(root)
             .executes {
                 val mc = net.minecraft.client.Minecraft.getInstance()
                 mc.execute { mc.gui.setScreen(scqffold.qfoldmod.gui.QFoldScreen()) }
                 1
             }
-            .build()
-
-        val alias = literal("qfold")
-            .redirect(root)
-            .build()
-        dispatcher.root.addChild(root)
-        dispatcher.root.addChild(alias)
     }
 }
