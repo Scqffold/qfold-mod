@@ -7,7 +7,8 @@ import net.minecraft.core.Holder
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
-import java.util.concurrent.CopyOnWriteArrayList
+import scqffold.qfoldmod.core.events.ListenerList
+import scqffold.qfoldmod.core.events.Subscription
 
 object SoundUtils {
     private class ModSoundInstance(
@@ -26,11 +27,9 @@ object SoundUtils {
     @JvmStatic
     fun isModSound(instance: SoundInstance): Boolean = instance is ModSoundInstance
 
-    private val muteConditions = CopyOnWriteArrayList<(SoundInstance) -> Boolean>()
+    private val muteConditions = ListenerList<(SoundInstance) -> Boolean>()
 
-    fun registerMute(condition: (SoundInstance) -> Boolean) {
-        muteConditions += condition
-    }
+    fun registerMute(condition: (SoundInstance) -> Boolean): Subscription = muteConditions.add(condition)
 
     @JvmStatic
     fun shouldMute(instance: SoundInstance): Boolean =

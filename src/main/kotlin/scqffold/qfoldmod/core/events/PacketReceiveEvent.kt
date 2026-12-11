@@ -2,14 +2,11 @@ package scqffold.qfoldmod.core.events
 
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientboundBundlePacket
-import java.util.concurrent.CopyOnWriteArrayList
 
 object PacketReceiveEvent {
-    private val listeners = CopyOnWriteArrayList<(Packet<*>) -> Unit>()
+    private val listeners = ListenerList<(Packet<*>) -> Unit>()
 
-    fun register(listener: (Packet<*>) -> Unit) {
-        listeners.add(listener)
-    }
+    fun register(listener: (Packet<*>) -> Unit): Subscription = listeners.add(listener)
 
     fun fire(packet: Packet<*>) {
         if (packet is ClientboundBundlePacket) {
@@ -18,8 +15,7 @@ object PacketReceiveEvent {
     }
 }
 
-inline fun <reified T : Packet<*>> onPacket(crossinline handler: (T) -> Unit) {
+inline fun <reified T : Packet<*>> onPacket(crossinline handler: (T) -> Unit): Subscription =
     PacketReceiveEvent.register { packet ->
         if (packet is T) handler(packet)
     }
-}

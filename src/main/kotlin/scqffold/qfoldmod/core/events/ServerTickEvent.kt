@@ -1,10 +1,9 @@
 package scqffold.qfoldmod.core.events
 
 import net.minecraft.network.protocol.common.ClientboundPingPacket
-import java.util.concurrent.CopyOnWriteArrayList
 
 object ServerTickEvent {
-    private val listeners = CopyOnWriteArrayList<() -> Unit>()
+    private val listeners = ListenerList<() -> Unit>()
 
     fun init() {
         onPacket<ClientboundPingPacket> { packet ->
@@ -12,9 +11,7 @@ object ServerTickEvent {
         }
     }
 
-    fun register(listener: () -> Unit) {
-        listeners.add(listener)
-    }
+    fun register(listener: () -> Unit): Subscription = listeners.add(listener)
 
     fun fire() {
         listeners.forEach { it() }
