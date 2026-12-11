@@ -38,7 +38,11 @@ public class SkullBlockRendererMixin {
         poseStack.pushPose();
         poseStack.mulPose(state.transformation);
         collector.submitModel(model, modelState, poseStack, flat.getRenderType(),
-                state.lightCoords, OverlayTexture.NO_OVERLAY, flat.getArgb(), null, 0, state.breakProgress);
+                state.lightCoords, OverlayTexture.NO_OVERLAY, flat.getArgb(), null, 0);
+        if (state.breakProgress != null) {
+            collector.order(1).submitCrumblingOverlay(model, modelState, poseStack, flat.getRenderType(),
+                    state.lightCoords, OverlayTexture.NO_OVERLAY, -1, state.breakProgress);
+        }
         poseStack.popPose();
         ci.cancel();
     }

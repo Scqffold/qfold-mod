@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.gui
 
+import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
@@ -7,7 +8,6 @@ import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import org.lwjgl.glfw.GLFW
 import scqffold.qfoldmod.core.utils.misc.TextFormatUtils
 import scqffold.qfoldmod.gui.textedit.TextEditActions
 import scqffold.qfoldmod.gui.textedit.TextEditState
@@ -198,7 +198,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
         openDropdownFeature?.let { openFeature ->
             val clickedOption = dropdownOptionHitboxes.firstOrNull { it.rect.contains(mx, my) }
             if (clickedOption != null) {
-                if (event.button() == 0) {
+                if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                     openFeature.value = clickedOption.option
                     openFeature.optionsOpen = false
                 }
@@ -218,7 +218,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
         if (hit != null) {
             when (event.button()) {
-                0 -> when (val f = hit.feature) {
+                InputConstants.MOUSE_BUTTON_LEFT -> when (val f = hit.feature) {
                     is Toggleable -> {
                         f.toggle(!f.value)
                     }
@@ -241,7 +241,7 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
                     is TrackerLineSetting -> f.onToggle()
                     else -> {}
                 }
-                1 -> if (hit.feature.dropdown.isNotEmpty()) hit.feature.expanded = !hit.feature.expanded
+                InputConstants.MOUSE_BUTTON_RIGHT -> if (hit.feature.dropdown.isNotEmpty()) hit.feature.expanded = !hit.feature.expanded
             }
             return true
         }
@@ -285,9 +285,13 @@ class QFoldScreen : Screen(Component.literal("QFoldMod")) {
 
     override fun keyPressed(event: KeyEvent): Boolean {
         if (focusedFeature != null) {
-            val keyCode = event.key
+            val keyCode = event.keycode
+            if (event.isEscape) {
+                commitFocusedText()
+                return true
+            }
             when (keyCode) {
-                GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_ESCAPE -> {
+                InputConstants.KEYCODE_RETURN, InputConstants.KEYCODE_NUMPADENTER -> {
                     commitFocusedText()
                     return true
                 }

@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.gui
 
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
@@ -73,7 +74,7 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
     }
 
     override fun mouseClicked(event: MouseButtonEvent, bl: Boolean): Boolean {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             val hb = hitboxes.firstOrNull {
                 event.x.toInt() in it.x..(it.x + it.w) &&
                         event.y.toInt() in it.y..(it.y + it.h)
@@ -103,7 +104,7 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
     }
 
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             draggedEntry = null
             return true
         }

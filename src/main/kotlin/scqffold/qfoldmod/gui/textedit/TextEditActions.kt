@@ -1,6 +1,6 @@
 package scqffold.qfoldmod.gui.textedit
 
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 
 object TextEditActions {
 
@@ -59,17 +59,17 @@ object TextEditActions {
 
     /** Non-character key shortcuts. Returns null if [keyCode] isn't handled, so the caller can fall through. */
     fun handleKeyPress(state: TextEditState, keyCode: Int, ctrl: Boolean, shift: Boolean): TextEditState? = when (keyCode) {
-        GLFW.GLFW_KEY_LEFT -> state.withCursor(
+        InputConstants.KEYCODE_LEFT -> state.withCursor(
             if (ctrl) wordBoundaryLeft(state.text, state.cursor) else state.cursor - 1, extendSelection = shift
         )
-        GLFW.GLFW_KEY_RIGHT -> state.withCursor(
+        InputConstants.KEYCODE_RIGHT -> state.withCursor(
             if (ctrl) wordBoundaryRight(state.text, state.cursor) else state.cursor + 1, extendSelection = shift
         )
-        GLFW.GLFW_KEY_HOME -> state.withCursor(0, extendSelection = shift)
-        GLFW.GLFW_KEY_END -> state.withCursor(state.text.length, extendSelection = shift)
-        GLFW.GLFW_KEY_BACKSPACE -> if (ctrl) deleteWordLeft(state) else deleteSelectionOrBackspace(state)
-        GLFW.GLFW_KEY_DELETE -> if (ctrl) deleteWordRight(state) else deleteSelectionOrForwardDelete(state)
-        GLFW.GLFW_KEY_A -> if (ctrl) selectAll(state) else null
+        InputConstants.KEYCODE_HOME -> state.withCursor(0, extendSelection = shift)
+        InputConstants.KEYCODE_END -> state.withCursor(state.text.length, extendSelection = shift)
+        InputConstants.KEYCODE_BACKSPACE -> if (ctrl) deleteWordLeft(state) else deleteSelectionOrBackspace(state)
+        InputConstants.KEYCODE_DELETE -> if (ctrl) deleteWordRight(state) else deleteSelectionOrForwardDelete(state)
+        InputConstants.KEYCODE_A -> if (ctrl) selectAll(state) else null
         else -> null
     }
 }

@@ -10,7 +10,7 @@
     "ClientPacketMixin",
     "EntityRenderDispatcherMixin",
     "HudMixin",
-    "ItemInHandRendererMixin",
+    "FirstPersonHandsAndItemsRendererMixin",
     "ItemModelResolverMixin",
     "MinecraftMixin",
     "SectionCompilerMixin",

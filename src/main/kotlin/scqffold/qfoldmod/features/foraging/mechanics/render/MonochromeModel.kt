@@ -66,7 +66,8 @@ class FlatQuads(val sprite: TextureAtlasSprite) {
     private fun flatten(quad: BakedQuad): BakedQuad {
         val info = quad.materialInfo()
         val flatInfo = BakedQuad.MaterialInfo(
-            sprite, ChunkSectionLayer.SOLID, info.itemRenderType(), -1, info.shade(), info.lightEmission()
+            sprite, ChunkSectionLayer.SOLID, info.itemRenderType(), info.itemGlintRenderType(),
+            info.itemGlintSpecialRenderType(), -1, info.shadeDirectionOverride(), info.lightEmission()
         )
         return BakedQuad(
             quad.position0(), quad.position1(), quad.position2(), quad.position3(),
