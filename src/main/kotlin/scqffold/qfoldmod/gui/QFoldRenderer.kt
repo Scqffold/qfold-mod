@@ -288,6 +288,10 @@ object QFoldRenderer {
     private fun dropProgress(feature: Setting, animProgress: Map<Setting, Float>) =
         animProgress.getOrDefault(feature, if (feature.expanded) 1f else 0f)
 
+    // Top-level rows are always main height, even config-less groups (SubSetting) that addons put there.
+    private fun rowHeight(feature: Setting, isSub: Boolean) =
+        if (isSub) feature.contentHeight else maxOf(feature.contentHeight, FEATURE_HEIGHT)
+
     // Fills dropHeights with each open dropdown's full (unanimated) height; returns the list's visible height.
     private fun measureHeight(
         features: List<Setting>, isSub: Boolean,
@@ -296,7 +300,7 @@ object QFoldRenderer {
         val padding = if (isSub) FEATURE_PADDING_SUB else FEATURE_PADDING
         var total = 0
         features.forEach { feature ->
-            total += feature.contentHeight + padding
+            total += rowHeight(feature, isSub) + padding
             val progress = dropProgress(feature, animProgress)
             if (feature.dropdown.isNotEmpty() && progress > 0f) {
                 val full = measureHeight(feature.dropdown, true, animProgress, dropHeights)
@@ -372,7 +376,7 @@ object QFoldRenderer {
         var lastToggleY = -1
 
         features.forEach { feature ->
-            val rowHeight = feature.contentHeight
+            val rowHeight = rowHeight(feature, isSub)
             val rowY1 = y
             val rowY2 = y + rowHeight
 
@@ -386,8 +390,15 @@ object QFoldRenderer {
             lastToggleY = toggleY
 
             val hasToggleCircle = feature is Toggleable
+            // A group without a toggle (any depth) gets a ring-less dot for the stems to connect to.
+            val hasDot = !hasToggleCircle && feature.dropdown.isNotEmpty()
+            if (hasDot) ToggleRenderer.drawDot(graphics, toggleX, toggleY, radius, toggleColor)
             if (isSub) {
-                val stemEndX = if (hasToggleCircle) toggleX - radius else toggleX + radius
+                val stemEndX = when {
+                    hasToggleCircle -> toggleX - radius
+                    hasDot -> toggleX - ToggleRenderer.dotExtent(radius)
+                    else -> toggleX + radius
+                }
                 graphics.fill(parentToggleX, toggleY, stemEndX, toggleY + 1, lineColor)
             }
 
@@ -437,7 +448,11 @@ object QFoldRenderer {
                 graphics.disableScissor()
 
                 if (childLastToggleY >= 0) {
-                    val stemStartY = if (hasToggleCircle) toggleY + radius else toggleY
+                    val stemStartY = when {
+                        hasToggleCircle -> toggleY + radius
+                        hasDot -> toggleY + ToggleRenderer.dotExtent(radius) + 1
+                        else -> toggleY
+                    }
                     graphics.fill(toggleX, stemStartY, toggleX + 1, minOf(childLastToggleY, clipBottom), lineColor)
                 }
 
