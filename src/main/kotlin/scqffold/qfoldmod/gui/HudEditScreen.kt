@@ -127,12 +127,16 @@ class HudEditScreen(private val previous: QFoldScreen) : Screen(Component.litera
     }
 
     override fun keyPressed(keyEvent: KeyEvent): Boolean {
-        if (keyEvent.key == 256) {
-            HudRegistry.isEditing = false
+        if (keyEvent.isEscape) {
             minecraft.gui.setScreen(previous)
             return true
         }
         return super.keyPressed(keyEvent)
+    }
+
+    override fun removed() {
+        HudRegistry.isEditing = false
+        super.removed()
     }
 
     override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
