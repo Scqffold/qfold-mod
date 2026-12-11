@@ -1,5 +1,6 @@
 package scqffold.qfoldmod.core.events
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -9,6 +10,7 @@ import net.minecraft.network.chat.Component
 
 object ClientTickEvent : Event
 object DisconnectEvent : Event
+object ClientStoppingEvent : Event
 class ScreenInitEvent(val screen: Screen) : Event
 
 object ClientEvents {
@@ -19,6 +21,7 @@ object ClientEvents {
 
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { EventBus.post(ClientTickEvent) }
+        ClientLifecycleEvents.CLIENT_STOPPING.register { EventBus.post(ClientStoppingEvent) }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> EventBus.post(DisconnectEvent) }
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ -> EventBus.post(ScreenInitEvent(screen)) }
         ClientReceiveMessageEvents.ALLOW_GAME.register { message, overlay ->

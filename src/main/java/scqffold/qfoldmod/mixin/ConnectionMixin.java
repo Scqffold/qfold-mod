@@ -19,7 +19,7 @@ public class ConnectionMixin {
         try {
             PacketReceiveEvent.INSTANCE.fire(packet);
         } catch (Throwable t) {
-            org.slf4j.LoggerFactory.getLogger("qfold-crash-debug").error("Exception in onChannelRead", t);
+            org.slf4j.LoggerFactory.getLogger("qfold-packets").error("Error handling packet {}", packet.getClass().getSimpleName(), t);
         }
     }
 }

@@ -1,15 +1,17 @@
-package scqffold.qfoldmod.core.utils.hypixel
+package scqffold.qfoldmod.core.utils.skyblock
 
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.slf4j.LoggerFactory
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
-object HypixelApi {
+object PriceApi {
+    private val logger = LoggerFactory.getLogger("qfold-prices")
 
     private val client = HttpClient.newHttpClient()
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -31,7 +33,7 @@ object HypixelApi {
 
                 onComplete(prices)
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.warn("Failed to fetch lowest BIN prices", e)
             }
         }
     }
@@ -50,7 +52,7 @@ object HypixelApi {
 
             array.minOfOrNull { it.asJsonObject.get("startingBid").asDouble }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.warn("Failed to fetch lowest BIN for {}: {}", itemId, e.toString())
             null
         }
     }
@@ -76,7 +78,7 @@ object HypixelApi {
 
                 onComplete(prices)
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.warn("Failed to fetch bazaar prices: {}", e.toString())
             }
         }
     }

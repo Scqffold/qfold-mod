@@ -28,7 +28,7 @@ object DianaPrices {
             val loaded = json.entrySet().associate { it.key to it.value.asDouble }
             DianaDrops.npcPrices + loaded
         } catch (e: Exception) {
-            e.printStackTrace()
+            ConfigManager.backupUnreadable(dianaPricesFile, e)
             DianaDefaults.prices
         }
     }

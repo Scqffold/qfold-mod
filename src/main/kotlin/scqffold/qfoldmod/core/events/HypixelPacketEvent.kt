@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory
 import java.util.concurrent.ConcurrentHashMap
 
 @PublishedApi
-internal val logger = LoggerFactory.getLogger("qfold-crash-debug")
+internal val logger = LoggerFactory.getLogger("qfold-hypixel")
 
 object HypixelPacketEvent {
     private val listeners = ConcurrentHashMap<Class<*>, ListenerList<(ClientboundHypixelPacket) -> Unit>>()

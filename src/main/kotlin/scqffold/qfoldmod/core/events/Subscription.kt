@@ -92,6 +92,6 @@ class ListenerList<L : Any> {
     }
 
     private companion object {
-        val LOGGER: Logger = LoggerFactory.getLogger("qfold-mod/listeners")
+        val LOGGER: Logger = LoggerFactory.getLogger("qfold-listeners")
     }
 }

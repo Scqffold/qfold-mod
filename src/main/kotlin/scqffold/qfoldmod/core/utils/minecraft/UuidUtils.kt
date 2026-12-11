@@ -3,6 +3,7 @@ package scqffold.qfoldmod.core.utils.minecraft
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import net.minecraft.client.Minecraft
+import org.slf4j.LoggerFactory
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -14,6 +15,7 @@ object UuidUtils {
     private val cache = ConcurrentHashMap<UUID, String>()
     private val httpClient = HttpClient.newHttpClient()
     private val gson = Gson()
+    private val logger = LoggerFactory.getLogger("qfold-uuid")
 
     fun cachedUsername(uuid: UUID): String? = cache[uuid]
 
@@ -46,7 +48,7 @@ object UuidUtils {
                 Minecraft.getInstance().execute { onResolved(name) }
             }
             .exceptionally { e ->
-                e.printStackTrace()
+                logger.warn("Failed to resolve username for {}: {}", uuid, e.toString())
                 null
             }
     }
