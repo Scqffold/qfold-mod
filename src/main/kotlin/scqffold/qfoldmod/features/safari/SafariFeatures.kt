@@ -10,7 +10,7 @@ object SafariFeatures {
     private val logger = LoggerFactory.getLogger("qfold-safari")
     private var isEnabled = false
 
-    val scope = ConfigManager.runtimeToggles.child("dungeons")
+    val scope = ConfigManager.runtimeToggles.child("safari")
 
     val category = Category(
         name = "Safari", listOf(
