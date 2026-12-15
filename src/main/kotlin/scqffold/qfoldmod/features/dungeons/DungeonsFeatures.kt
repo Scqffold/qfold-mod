@@ -18,27 +18,41 @@ import scqffold.qfoldmod.features.dungeons.mechanics.ShowTerminalHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter
 import scqffold.qfoldmod.features.master.MasterFeatures
 import scqffold.qfoldmod.gui.Category
+import scqffold.qfoldmod.gui.Setting
+import scqffold.qfoldmod.gui.SubSetting
 
 object DungeonsFeatures : FeatureCategory(MasterFeatures.dungeonsFeature) {
     val scope = ConfigManager.runtimeToggles.child("dungeons")
 
     override val utils = listOf(DungeonUtils, Phase3Utils)
     override val features = listOf(
-        CrystalSpawnTimer,
-        LastBreathTracker,
         RTCADisplay,
-        TerminalTitleFilter,
+        CrystalSpawnTimer,
+        ExplosiveShot,
+        LastBreathTracker,
+        ShowLeverHitboxes,
+        HighlightItemDrops,
+        // Phase 3 ---------
         SSTimer,
         I4Timer,
         I4IncompleteWarning,
-        ExplosiveShot,
-        ShowExtraStats,
-        HighlightItemDrops,
+        TerminalTitleFilter,
         ShowTerminalHitboxes,
-        ShowLeverHitboxes
+        // -----------------
+        ShowExtraStats
     )
 
+    private val phase3Features = listOf(SSTimer, I4Timer, I4IncompleteWarning, TerminalTitleFilter, ShowTerminalHitboxes)
+
     val category: Category by lazy {
-        Category("Dungeons", features.map { it.setting })
+        val phase3 = SubSetting(name = "Phase 3", dropdown = phase3Features.map { it.setting })
+        val settings = mutableListOf<Setting>()
+        for (feature in features) {
+            when {
+                feature !in phase3Features -> settings += feature.setting
+                phase3 !in settings -> settings += phase3
+            }
+        }
+        Category("Dungeons", settings)
     }
 }
