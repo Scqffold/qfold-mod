@@ -4,6 +4,7 @@ import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.lifecycle.FeatureCategory
 import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
+import scqffold.qfoldmod.features.dungeons.data.ClassXpTracker
 import scqffold.qfoldmod.features.dungeons.mechanics.CrystalSpawnTimer
 import scqffold.qfoldmod.features.dungeons.mechanics.EndOfRun
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
@@ -24,7 +25,7 @@ import scqffold.qfoldmod.gui.SubSetting
 object DungeonsFeatures : FeatureCategory(MasterFeatures.dungeonsFeature) {
     val scope = ConfigManager.runtimeToggles.child("dungeons")
 
-    override val utils = listOf(DungeonUtils, Phase3Utils)
+    override val utils = listOf(DungeonUtils, Phase3Utils, ClassXpTracker)
     override val features = listOf(
         RTCADisplay,
         CrystalSpawnTimer,

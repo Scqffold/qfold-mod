@@ -10,6 +10,7 @@ import scqffold.qfoldmod.config.diana.DianaData
 import scqffold.qfoldmod.config.diana.DianaPbs
 import scqffold.qfoldmod.config.diana.DianaPrices
 import scqffold.qfoldmod.config.diana.DianaSession
+import scqffold.qfoldmod.config.dungeons.DungeonsClassXp
 import scqffold.qfoldmod.config.dungeons.DungeonsPbs
 import scqffold.qfoldmod.core.events.ListenerList
 import scqffold.qfoldmod.core.events.Subscription
@@ -134,6 +135,7 @@ class ConfigManager(private val configFile: File) {
             DianaData.init()
             DianaPbs.init()
             DungeonsPbs.init()
+            DungeonsClassXp.init()
         }
 
         fun backupUnreadable(file: File, error: Exception) {

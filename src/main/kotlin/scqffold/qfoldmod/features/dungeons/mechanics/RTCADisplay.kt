@@ -7,10 +7,10 @@ import scqffold.qfoldmod.core.events.onEvent
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import scqffold.qfoldmod.config.ConfigManager
 import scqffold.qfoldmod.core.utils.minecraft.HudTextRendererUtils
-import scqffold.qfoldmod.core.utils.minecraft.MenuScraperUtils
+import scqffold.qfoldmod.core.utils.skyblock.LocationUtils
 import scqffold.qfoldmod.features.dungeons.DungeonsFeatures
+import scqffold.qfoldmod.features.dungeons.data.ClassXpTracker
 import scqffold.qfoldmod.features.dungeons.data.DungeonsClass
-import scqffold.qfoldmod.features.dungeons.data.DungeonsClassData
 import scqffold.qfoldmod.features.dungeons.data.DungeonsOptimizationSolver
 import scqffold.qfoldmod.features.dungeons.data.DungeonsXP
 import scqffold.qfoldmod.gui.BoolSetting
@@ -33,6 +33,13 @@ object RTCADisplay : Feature() {
     )
 
     private const val DEFAULT_CLASS_XP_PER_RUN = "420000"
+
+    private val persistFeature = BoolSetting(
+        name = "Persist on menu close",
+        description = "(WIP) Numbers may be inaccurate",
+        scope = scope,
+        key = "persist"
+    )
 
     private val classXpPerRunFeature = NumberSetting(
         name = "XP per run:",
@@ -58,17 +65,14 @@ object RTCADisplay : Feature() {
         name = "RTCA Display",
         description = "Displays optimal XP gain for class average in the Dungeoneering skill menu",
         scope = scope,
-        dropdown = listOf(displayAsRunsFeature)
+        dropdown = listOf(persistFeature, displayAsRunsFeature)
     )
 
-    private val TARGET_SLOTS = listOf(29, 30, 31, 32, 33)
     private val formatter = NumberFormat.getInstance(Locale.US)
 
-    @Volatile
+    private var menuOpen = false
     private var displayLines = listOf<String>()
-
-    @Volatile
-    private var shouldRender = false
+    private var linesKey: Triple<Map<DungeonsClass, Double>, Boolean, Long>? = null
 
     private const val LINE_COUNT = 9
     private const val LINE_HEIGHT = 11
@@ -107,45 +111,29 @@ object RTCADisplay : Feature() {
             draw = { graphics ->
                 if (HudRegistry.isEditing) {
                     drawPlaceholder(graphics)
-                } else if (shouldRender && displayLines.isNotEmpty()) {
-                    draw(graphics)
+                } else if (menuOpen || (persistFeature.value && LocationUtils.isOnSkyblock)) {
+                    val totals = ClassXpTracker.totalXp
+                    if (totals != null) {
+                        updateLines(totals)
+                        draw(graphics)
+                    }
                 }
             }
         ))
 
-        track(MenuScraperUtils.registerMenuHook("Dungeoneering", TARGET_SLOTS) { rawSnapshots ->
-            if (!active) return@registerMenuHook
-            val xpLeftMap = mutableMapOf<DungeonsClass, Long>()
-            for (snapshot in rawSnapshots) {
-                val cleanName = snapshot.displayName.replace("§[0-9a-fk-orxX]".toRegex(), "").trim()
-                val baseClassName = cleanName.split(" ")[0]
-                val verifiedClass = DungeonsClass.fromRawName(baseClassName) ?: continue
-                val extractedData = DungeonsClassData.fromLore(verifiedClass, snapshot.displayName, snapshot.loreLines)
-                val currentLevel = extractedData.currentLevel
-                val remainingXp = if (currentLevel >= 50) 0L else DungeonsXP.getXpLeftToMax(currentLevel, extractedData.currentXp)
-                xpLeftMap[verifiedClass] = remainingXp
-            }
-            if (xpLeftMap.size == 5) {
-                val optimalPlan = DungeonsOptimizationSolver.calculateOptimalPlan(xpLeftMap)
-                updateDisplayLinesCache(optimalPlan)
-                shouldRender = true
-            }
-        })
-
         track(onEvent<ScreenInitEvent> { event ->
             val screen = event.screen
             if (screen.title.string == "Dungeoneering") {
-                ScreenEvents.remove(screen).register {
-                    shouldRender = false
-                    displayLines = emptyList()
-                }
+                menuOpen = true
+                ScreenEvents.remove(screen).register { menuOpen = false }
             }
         })
     }
 
     override fun onStop() {
-        shouldRender = false
+        menuOpen = false
         displayLines = emptyList()
+        linesKey = null
     }
 
     private fun draw(graphics: GuiGraphicsExtractor) {
@@ -202,7 +190,12 @@ object RTCADisplay : Feature() {
         pose.popMatrix()
     }
 
-    private fun updateDisplayLinesCache(optimalGrindPlan: Map<DungeonsClass, Long>) {
+    private fun updateLines(totals: Map<DungeonsClass, Double>) {
+        val key = Triple(totals, displayAsRuns, classXpPerRun)
+        if (key == linesKey) return
+        linesKey = key
+        val xpLeft = totals.mapValues { (_, xp) -> ceil(DungeonsXP.MAX_CATA_XP - xp).toLong().coerceAtLeast(0L) }
+        val optimalGrindPlan = DungeonsOptimizationSolver.calculateOptimalPlan(xpLeft)
         val newLines = mutableListOf<String>()
         var totalActiveGrind = 0L
         val divider = if (displayAsRuns) DIVIDER_RUNS else DIVIDER_XP

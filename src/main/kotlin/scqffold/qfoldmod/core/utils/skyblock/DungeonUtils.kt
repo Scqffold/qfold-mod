@@ -28,6 +28,7 @@ object DungeonUtils : Util() {
     val runExtraStatsRegex = Regex("^> EXTRA STATS <$")
     val runBitsRegex = Regex("^\\+[\\d,]+ Bits$")
     val runExperienceRegex = Regex("^\\+[\\d,.]+ .*Experience.*$")
+    val runClassExperienceRegex = Regex("^\\+([\\d,.]+) (Healer|Mage|Berserk|Archer|Tank) Experience(?: \\(Team Bonus\\))?$")
     val runStatLineRegex = Regex("^[A-Za-z ]+: [\\d,]+$")
     val runSecretsRegex = Regex("^Secrets Found: ([\\d,]+)$")
 
