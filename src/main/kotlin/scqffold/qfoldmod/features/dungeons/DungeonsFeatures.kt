@@ -5,6 +5,7 @@ import scqffold.qfoldmod.core.lifecycle.FeatureCategory
 import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.mechanics.CrystalSpawnTimer
+import scqffold.qfoldmod.features.dungeons.mechanics.EndOfRun
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
 import scqffold.qfoldmod.features.dungeons.mechanics.HighlightItemDrops
 import scqffold.qfoldmod.features.dungeons.mechanics.I4IncompleteWarning
@@ -12,7 +13,6 @@ import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
 import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
-import scqffold.qfoldmod.features.dungeons.mechanics.ShowExtraStats
 import scqffold.qfoldmod.features.dungeons.mechanics.ShowLeverHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.ShowTerminalHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter
@@ -39,7 +39,7 @@ object DungeonsFeatures : FeatureCategory(MasterFeatures.dungeonsFeature) {
         TerminalTitleFilter,
         ShowTerminalHitboxes,
         // -----------------
-        ShowExtraStats
+        EndOfRun
     )
 
     private val phase3Features = listOf(SSTimer, I4Timer, I4IncompleteWarning, TerminalTitleFilter, ShowTerminalHitboxes)

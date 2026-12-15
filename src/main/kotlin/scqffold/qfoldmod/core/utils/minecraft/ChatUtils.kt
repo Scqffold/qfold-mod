@@ -1,6 +1,7 @@
 package scqffold.qfoldmod.core.utils.minecraft
 
 import net.minecraft.ChatFormatting
+import net.minecraft.client.multiplayer.chat.GuiMessage
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
@@ -59,6 +60,44 @@ object ChatUtils {
         messages.removeFirst()
         chat.`qfold$refreshTrimmedMessages`()
         return true
+    }
+
+    fun replaceMessage(old: Component, new: Component): Boolean {
+        val chat = mc.gui.hud.chat as ChatComponentAccessor
+        val messages = chat.`qfold$getAllMessages`()
+        val index = messages.indexOfFirst { it.content() === old }
+        if (index < 0) return false
+        val message = messages[index]
+        messages[index] = GuiMessage(message.addedTime(), new, message.signature(), message.source(), message.tag())
+        chat.`qfold$refreshTrimmedMessages`()
+        return true
+    }
+
+    fun recolor(component: Component, color: ChatFormatting): MutableComponent {
+        val result = Component.empty()
+        component.visit({ style: Style, text: String ->
+            var current = style
+            val piece = StringBuilder()
+            fun flush() {
+                if (piece.isNotEmpty()) result.append(Component.literal(piece.toString()).withStyle(current.withColor(color)))
+                piece.clear()
+            }
+            var i = 0
+            while (i < text.length) {
+                val format = if (text[i] == '§' && i + 1 < text.length) ChatFormatting.getByCode(text[i + 1]) else null
+                if (format != null) {
+                    flush()
+                    current = if (format == ChatFormatting.RESET) Style.EMPTY else current.applyLegacyFormat(format)
+                    i += 2
+                } else {
+                    piece.append(text[i])
+                    i++
+                }
+            }
+            flush()
+            Optional.empty<Unit>()
+        }, Style.EMPTY)
+        return result
     }
 
     fun colorAt(component: Component, index: Int): TextColor? {

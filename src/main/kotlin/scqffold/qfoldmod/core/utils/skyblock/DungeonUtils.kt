@@ -18,7 +18,18 @@ object DungeonUtils : Util() {
     private val P3StartRegex = Regex("\\[BOSS] Goldor: Who dares trespass into my domain\\?")
     private val P4StartRegex = Regex("\\[BOSS] Necron: You went further than any human before, congratulations\\.")
     private val P5StartRegex = Regex("\\[BOSS] Necron: All this, for nothing\\.\\.\\.")
-    private val RunEndRegex = Regex("^\\s*☠ Defeated (.+) in 0?([\\dhms ]+?)\\s*(\\(NEW RECORD!\\))?$")
+
+    val runSeparatorRegex = Regex("^▬+$")
+    val runSummaryTitleRegex = Regex("^(.*The Catacombs) - (?!.* Stats$)(.+)$")
+    val runStatsTitleRegex = Regex("^(.*The Catacombs) - (.+) Stats$")
+    val runScoreRegex = Regex("^Team Score: (\\d+) \\((.+)\\)$")
+    val runDefeatedRegex = Regex("^☠ Defeated (.+) in (.+?)( \\(NEW RECORD!\\))?$")
+    val runNewRecordRegex = Regex("^\\(NEW RECORD!\\)$")
+    val runExtraStatsRegex = Regex("^> EXTRA STATS <$")
+    val runBitsRegex = Regex("^\\+[\\d,]+ Bits$")
+    val runExperienceRegex = Regex("^\\+[\\d,.]+ .*Experience.*$")
+    val runStatLineRegex = Regex("^[A-Za-z ]+: [\\d,]+$")
+    val runSecretsRegex = Regex("^Secrets Found: ([\\d,]+)$")
 
     private val phaseStartTriggers = listOf(
         P1StartRegex to 1,
@@ -59,7 +70,7 @@ object DungeonUtils : Util() {
                 }
             }
 
-            if (ChatUtils.regex(cleanText, RunEndRegex) != null) {
+            if (runDefeatedRegex.matches(cleanText)) {
                 triggerRunEnd()
             }
         })
