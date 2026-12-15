@@ -19,7 +19,6 @@ object HighlightItemDrops : Feature() {
 
     override val setting = MainSetting(
         name = "Highlight Item Drops",
-        description = "Highlights dropped secret items in dungeons: green in pickup range, red out of range",
         scope = scope
     )
 
