@@ -13,6 +13,7 @@ import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
 import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
 import scqffold.qfoldmod.features.dungeons.mechanics.ShowExtraStats
+import scqffold.qfoldmod.features.dungeons.mechanics.ShowLeverHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.ShowTerminalHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter
 import scqffold.qfoldmod.features.master.MasterFeatures
@@ -33,7 +34,8 @@ object DungeonsFeatures : FeatureCategory(MasterFeatures.dungeonsFeature) {
         ExplosiveShot,
         ShowExtraStats,
         HighlightItemDrops,
-        ShowTerminalHitboxes
+        ShowTerminalHitboxes,
+        ShowLeverHitboxes
     )
 
     val category: Category by lazy {
