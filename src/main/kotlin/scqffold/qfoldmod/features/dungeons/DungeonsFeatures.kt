@@ -14,6 +14,7 @@ import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
 import scqffold.qfoldmod.features.dungeons.mechanics.RTCADisplay
 import scqffold.qfoldmod.features.dungeons.mechanics.SSTimer
+import scqffold.qfoldmod.features.dungeons.mechanics.ShowBatHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.ShowLeverHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.ShowTerminalHitboxes
 import scqffold.qfoldmod.features.dungeons.mechanics.TerminalTitleFilter
@@ -32,6 +33,7 @@ object DungeonsFeatures : FeatureCategory(MasterFeatures.dungeonsFeature) {
         ExplosiveShot,
         LastBreathTracker,
         ShowLeverHitboxes,
+        ShowBatHitboxes,
         HighlightItemDrops,
         // Phase 3 ---------
         SSTimer,
