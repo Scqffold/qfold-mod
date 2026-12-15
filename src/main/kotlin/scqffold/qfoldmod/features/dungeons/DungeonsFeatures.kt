@@ -6,6 +6,7 @@ import scqffold.qfoldmod.core.utils.skyblock.DungeonUtils
 import scqffold.qfoldmod.core.utils.skyblock.Phase3Utils
 import scqffold.qfoldmod.features.dungeons.mechanics.CrystalSpawnTimer
 import scqffold.qfoldmod.features.dungeons.mechanics.ExplosiveShot
+import scqffold.qfoldmod.features.dungeons.mechanics.HighlightItemDrops
 import scqffold.qfoldmod.features.dungeons.mechanics.I4IncompleteWarning
 import scqffold.qfoldmod.features.dungeons.mechanics.I4Timer
 import scqffold.qfoldmod.features.dungeons.mechanics.LastBreathTracker
@@ -29,7 +30,8 @@ object DungeonsFeatures : FeatureCategory(MasterFeatures.dungeonsFeature) {
         I4Timer,
         I4IncompleteWarning,
         ExplosiveShot,
-        ShowExtraStats
+        ShowExtraStats,
+        HighlightItemDrops
     )
 
     val category: Category by lazy {
